@@ -10,7 +10,10 @@ OUT = ROOT / "notes" / "vaibhav" / "week1" / "day4_references_1_to_9_verificatio
 
 def field(body, name):
     m = re.search(rf"\b{name}\s*=\s*[{{\"](.+?)[}}\"]\s*,?\s*(?:\n|$)", body, re.S | re.I)
-    return re.sub(r"\s+", " ", m.group(1)).strip("{} ") if m else ""
+    if not m:
+        return ""
+    v = re.sub(r"\s+", " ", m.group(1)).replace("\\&", "&")
+    return v.replace("{", "").replace("}", "").strip()
 
 
 def main():

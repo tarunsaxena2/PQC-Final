@@ -77,6 +77,11 @@ def zeroise(buf) -> bool:
     return False
 
 
+def zeroise_all(*bufs) -> int:
+    """Best-effort wipe of several buffers; returns how many were actually wiped."""
+    return sum(1 for b in bufs if zeroise(b))
+
+
 # ---- simulated-QKD key file (hybrid-qkdsim mode only) -----------------------
 # This file is a SIMULATION of a key delivered by QKD. It is shared out of band.
 # It is not quantum security. Format: MAGIC(8) | length(1) | key | check(4)

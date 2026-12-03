@@ -1,6 +1,6 @@
 ﻿import sys, os
 sys.path.insert(0, "code")
-import container as c
+import container as c # type: ignore
 
 def test_header_round_trip():
     h = c.Header(level=2, mode=c.MODE_HYBRID_QKDSIM, kem_ct=os.urandom(1088), body_len=123, gcm=True)

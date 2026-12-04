@@ -1,10 +1,11 @@
-﻿"""Audio layer (Week 2 Day 2): QIM on mid-band DCT, dither, keyed permutation.
+﻿"""Audio layer: QIM on mid-band DCT, dither, keyed permutation, clipping guard.
 
 Frozen two-phase interface:
   embed_header / extract_header : fixed sequential positions, no key
   embed_body   / extract_body   : keyed-permuted positions, header positions skipped
   capacity(clip)                : total capacity in bytes
 Values FRAME, LO, HI, DELTA match code/pqc_stego_benchmark.py (provisional until E6).
+Week 2 Day 3: dither on/off switch and clipping guard added (defaults keep old behaviour).
 """
 import numpy as np
 from scipy.fft import dct, idct
@@ -12,10 +13,15 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 FRAME, LO, HI, DELTA = 1024, 32, 512, 6.0
 BAND = HI - LO
+INT16_MAX, INT16_MIN = 32767, -32768
 
 
 class PayloadTooLargeError(ValueError):
     pass
+
+
+class ClippingError(ValueError):
+    """Embedding would push samples outside the int16 range (bits would be corrupted)."""
 
 
 def capacity(clip, step=DELTA):
@@ -53,12 +59,22 @@ def _qim_set(X, F, pos, bits, step):
     X[:, LO:HI] = flat.reshape(F, BAND)
 
 
-def _write(clip, X, F, dither_seed):
+def clipping_count(y):
+    """Number of samples that would fall outside int16 after rounding."""
+    r = np.rint(y)
+    return int(np.sum((r > INT16_MAX) | (r < INT16_MIN)))
+
+
+def _write(clip, X, F, dither_seed, dither=True, guard=True):
     y = idct(X, type=2, norm="ortho", axis=1)
-    # sub-LSB dither: uniform +/-0.5 before rounding to int16
-    y = y + np.random.default_rng(dither_seed).uniform(-0.5, 0.5, y.shape)
+    if dither:
+        # sub-LSB dither: uniform +/-0.5 before rounding to int16
+        y = y + np.random.default_rng(dither_seed).uniform(-0.5, 0.5, y.shape)
+    n_clip = clipping_count(y)
+    if guard and n_clip:
+        raise ClippingError(f"{n_clip} samples would clip; no output produced")
     out = clip.copy()
-    out[:F * FRAME] = np.clip(np.rint(y), -32768, 32767).astype(np.int16).reshape(-1)
+    out[:F * FRAME] = np.clip(np.rint(y), INT16_MIN, INT16_MAX).astype(np.int16).reshape(-1)
     return out
 
 
@@ -73,13 +89,13 @@ def _body_positions(n_frames, k_perm, header_len):
     return perm[perm >= 8 * header_len]
 
 
-def embed_header(clip, header, step=DELTA, dither_seed=1):
+def embed_header(clip, header, step=DELTA, dither_seed=1, dither=True, guard=True):
     bits = _bits(header)
     F, X = _transform(clip)
     if len(bits) > F * BAND:
         raise PayloadTooLargeError("header larger than clip capacity")
     _qim_set(X, F, np.arange(len(bits)), bits, step)
-    return _write(clip, X, F, dither_seed)
+    return _write(clip, X, F, dither_seed, dither, guard)
 
 
 def extract_header(stego, n_bytes, step=DELTA):
@@ -87,7 +103,8 @@ def extract_header(stego, n_bytes, step=DELTA):
     return np.packbits(bits).tobytes()
 
 
-def embed_body(clip, body, k_perm, step=DELTA, header_len=0, dither_seed=2):
+def embed_body(clip, body, k_perm, step=DELTA, header_len=0, dither_seed=2,
+               dither=True, guard=True):
     bits = _bits(body)
     F, X = _transform(clip)
     pos = _body_positions(F, k_perm, header_len)
@@ -95,7 +112,7 @@ def embed_body(clip, body, k_perm, step=DELTA, header_len=0, dither_seed=2):
         raise PayloadTooLargeError(
             f"body {len(bits) // 8} B exceeds free capacity {len(pos) // 8} B")
     _qim_set(X, F, pos[:len(bits)], bits, step)
-    return _write(clip, X, F, dither_seed)
+    return _write(clip, X, F, dither_seed, dither, guard)
 
 
 def extract_body(stego, k_perm, step=DELTA, header_len=0, body_len=0):

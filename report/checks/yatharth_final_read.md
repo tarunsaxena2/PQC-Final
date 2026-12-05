@@ -1,0 +1,11 @@
+﻿# Final read-through (Yatharth, Week 4 Day 2)
+- [ ] No ____ or DRAFT left in my sections
+- [ ] One capacity figure everywhere (code value), with the 4.7 note
+- [ ] K_perm used as the symbol everywhere
+- [ ] Final step, N, band, dither identical in 4.5 to 4.7, 5.4, 5.5, 6.6, Table 4.2
+- [ ] 6.9 states MP3, resampling and trimming results exactly as measured, including failures
+- [ ] 6.12b states the magic-value finding as measured and does not claim undetectability
+- [ ] PSNR/SNR described as objective measures only (no perceptual claim without a listening test)
+- [ ] Windows and Python 3.14 only; no Linux wording
+- [ ] Every number has a claims-register row, ticked
+- [ ] Figures 4.1 and 3.2 and Table 4.2 from Day 1 are referenced correctly

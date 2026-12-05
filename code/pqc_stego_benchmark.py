@@ -863,7 +863,43 @@ DEFAULT_CFG = dict(seconds=20, audio_path=None, trials=10, pipe_trials=5, payloa
 # ==========================================================================
 # 7.  Excel export (native charts)
 # ==========================================================================
+def _proc_peak_mib():
+    """Process-level peak working set in MiB (Windows peak_wset), None if psutil is missing."""
+    try:
+        import psutil
+        mi = psutil.Process().memory_info()
+        return getattr(mi, "peak_wset", mi.rss) / 2**20
+    except Exception:
+        return None
+
+
+_PROC_BASELINE_MIB = _proc_peak_mib()   # idle baseline: measured when the module is loaded
+
+
+def add_v7_fields(res, mem_mode="in-process"):
+    """V7-5 / V7-6 columns. Safe to call twice (never overwrites a value that is already set)."""
+    peak = _proc_peak_mib()
+    for p in res.get("pipeline", []):
+        tot = p.get("t_total_ms") or 0
+        pay = p.get("payload_bytes") or 0
+        wire = p.get("wire_bytes") or 0
+        p.setdefault("rho", (p["t_kx_ms"] / tot) if tot else None)
+        p.setdefault("wire_pct_payload", (100.0 * wire / pay) if pay else None)
+        p.setdefault("wire_pct_16kib", 100.0 * wire / 16384)
+        p.setdefault("proc_baseline_mib", _PROC_BASELINE_MIB)
+        p.setdefault("proc_delta_mib", (max(0.0, peak - _PROC_BASELINE_MIB)
+                                        if peak is not None and _PROC_BASELINE_MIB is not None else None))
+        p.setdefault("mem_mode", mem_mode)
+    for x in res.get("kex", []):
+        name = str(x.get("scheme", ""))
+        x.setdefault("b_pqc_bytes", x.get("wire_bytes") if name.startswith("ML-KEM") else None)
+        x.setdefault("b_qkd_bytes", x.get("wire_bytes") if name.startswith("BB84") else None)
+        x.setdefault("proc_peak_mib", peak)
+        x.setdefault("mem_mode", mem_mode)
+
+
 def save_excel(res, path):
+    add_v7_fields(res)
     from openpyxl import Workbook
     from openpyxl.chart import BarChart, LineChart, Reference
     from openpyxl.styles import Alignment, Font, PatternFill
@@ -916,7 +952,8 @@ def save_excel(res, path):
     # KeyExchange
     ws = wb.create_sheet("KeyExchange")
     H = ["scheme", "backend", "pk_bytes", "sk_bytes", "ct_bytes", "wire_bytes", "ss_bytes", "keygen_ms",
-         "encaps_ms", "decaps_ms", "total_ms", "total_std_ms", "peak_mem_kib", "trials"]
+         "encaps_ms", "decaps_ms", "total_ms", "total_std_ms", "peak_mem_kib", "trials",
+         "b_pqc_bytes", "b_qkd_bytes", "proc_peak_mib", "mem_mode"]
     for x in res["kex"]:
         x["label"] = f"{x['scheme']} [{x['backend']}]"
     H2 = ["label"] + H
@@ -937,7 +974,8 @@ def save_excel(res, path):
     ws = wb.create_sheet("Pipeline")
     PH = ["scheme", "backend", "payload_bytes", "embedded_bits", "capacity_bits", "util_pct", "wire_bytes",
           "t_kx_ms", "t_kdf_ms", "t_aes_ms", "t_embed_ms", "t_extract_ms", "t_total_ms", "t_total_std_ms",
-          "snr_db", "psnr_db", "ber", "ok", "pipeline_peak_mib"]
+          "snr_db", "psnr_db", "ber", "ok", "pipeline_peak_mib",
+          "rho", "wire_pct_payload", "wire_pct_16kib", "proc_baseline_mib", "proc_delta_mib", "mem_mode"]
     table(ws, res["pipeline"], PH)
     ws2 = wb.create_sheet("Pipeline_Pivot")
     schemes = list(dict.fromkeys(p["scheme"] for p in res["pipeline"]))

@@ -3,3 +3,4 @@ __pycache__/
 scratch/test_clips/
 references/pdfs/
 audio/stego_tmp/
+audio/stego_samples/*.wav

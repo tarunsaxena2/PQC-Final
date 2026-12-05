@@ -1,0 +1,13 @@
+clip,step,dither,peak,status,BER,PSNR_dB
+music1.wav,6.0,on,17283,ok,0.0,87.1
+music1.wav,6.0,off,17283,ok,0.0,87.28
+music2.wav,6.0,on,32149,ok,0.0,87.12
+music2.wav,6.0,off,32149,ok,0.0,87.3
+music3.wav,6.0,on,30855,ok,0.0,87.05
+music3.wav,6.0,off,30855,ok,0.0,87.22
+speech1.wav,6.0,on,10819,ok,0.0,86.96
+speech1.wav,6.0,off,10819,ok,0.0,87.13
+speech2.wav,6.0,on,19061,ok,0.0,86.94
+speech2.wav,6.0,off,19061,ok,0.0,87.12
+speech3.wav,6.0,on,8069,ok,0.0,86.71
+speech3.wav,6.0,off,8069,ok,0.0,86.87

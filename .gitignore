@@ -8,3 +8,7 @@ references_local/
 keys/
 *.dk.enc
 sim_qkd.key
+scratch/test_clips/
+references/pdfs/
+# Week 3: dry runs are not data
+results/vaibhav/dry_run/

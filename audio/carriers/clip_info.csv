@@ -1,0 +1,7 @@
+file,type,fs_hz,channels,dtype,samples,seconds,peak,peak_dBFS,clipped_samples,format_ok,capacity_bytes,sha256_first8,source,url,licence,access_date
+music1.wav,music,44100,1,int16,882000,20.0,17283,-5.56,0,True,51660,693a598b,,,,
+music2.wav,music,44100,1,int16,882000,20.0,32149,-0.17,0,True,51660,616b554d,,,,
+music3.wav,music,44100,1,int16,882000,20.0,30855,-0.52,0,True,51660,09238d23,,,,
+speech1.wav,speech,44100,1,int16,882000,20.0,10819,-9.63,0,True,51660,acda633c,,,,
+speech2.wav,speech,44100,1,int16,882000,20.0,19061,-4.71,0,True,51660,562ad7de,,,,
+speech3.wav,speech,44100,1,int16,882000,20.0,8069,-12.17,0,True,51660,99e63069,,,,

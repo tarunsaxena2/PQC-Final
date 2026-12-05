@@ -1,0 +1,4 @@
+payload_KiB,BER,PSNR_dB,SNR_dB,dither,stage
+1,0.0,96.09,75.83,on (code default),in-memory int16 (same values a 16-bit WAV would store)
+4,0.0,92.48,72.22,on (code default),in-memory int16 (same values a 16-bit WAV would store)
+16,0.0,87.4,67.14,on (code default),in-memory int16 (same values a 16-bit WAV would store)

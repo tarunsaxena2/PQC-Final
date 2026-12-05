@@ -14,7 +14,7 @@ accepted_bad = []
 
 def hdr(n, gcm=False, ct=None, mode=0):
     return c.Header(level=2, mode=mode, kem_ct=ct if ct is not None else bytes(1088),
-                    body_len=n, gcm=gcm)
+                    body_len=c.body_length(n, gcm), gcm=gcm)
 
 
 def attempt(name, fn, should_fail):
@@ -84,3 +84,5 @@ if __name__ == "__main__":
         print("  -", n)
     if accepted_bad:
         print("If the tamper and wrong-key cases are accepted, pack/unpack is probably still the stub.")
+
+

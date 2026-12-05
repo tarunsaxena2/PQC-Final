@@ -96,3 +96,26 @@ def unpack(body_bits, keys, header):
             raise ContainerError(_AUTH_FAIL) from None
     finally:
         zeroise(k_aes, k_mac, padded)
+
+
+# ---- byte-level adapters (the audio layer's embed_body / extract_body take bytes) ----
+def bits_to_bytes(bits):
+    """Body bits (0/1 array, length a multiple of 8) -> bytes, most significant bit first."""
+    bits = np.asarray(bits, dtype=np.uint8)
+    if bits.size % 8:
+        raise ContainerError("bit length is not a multiple of 8")
+    return np.packbits(bits).tobytes()
+
+
+def bytes_to_bits(data):
+    return np.unpackbits(np.frombuffer(bytes(data), dtype=np.uint8))
+
+
+def pack_bytes(file_bytes, keys, header):
+    """Same as pack(), but returns the body as bytes (length == header.body_len)."""
+    return bits_to_bytes(pack(file_bytes, keys, header))
+
+
+def unpack_bytes(body_bytes, keys, header):
+    """Same as unpack(), but takes the body as bytes."""
+    return unpack(bytes_to_bits(body_bytes), keys, header)

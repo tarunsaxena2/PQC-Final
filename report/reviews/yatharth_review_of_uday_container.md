@@ -1,4 +1,4 @@
-﻿# Ring review: Uday's container layer (reviewer: Yatharth Raghuvanshi)
+# Ring review: Uday's container layer (reviewer: Yatharth Raghuvanshi)
 Date: 2026-12-05 | Commit reviewed: ffd4ce8 yatharth
 
 ## Summary

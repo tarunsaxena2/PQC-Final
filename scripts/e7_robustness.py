@@ -1,4 +1,4 @@
-﻿"""E7: robustness of the stego signal to noise, trimming, resampling and MP3.
+"""E7: robustness of the stego signal to noise, trimming, resampling and MP3.
 
 Run: py -3.14 scripts/e7_robustness.py --step 6
 Each clip is embedded once (1099 B header + 16 KiB body), then attacked, then extracted

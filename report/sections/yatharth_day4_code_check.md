@@ -1,4 +1,4 @@
-﻿# Statement-vs-code check (Yatharth, Week 3 Day 4)
+# Statement-vs-code check (Yatharth, Week 3 Day 4)
 | Statement in draft | Code location | Matches? (Y/N) | Fix |
 |---|---|---|---|
 | N = 1024, band 32..512 (or final E6 values) | audio_core.py: FRAME, LO, HI | | |

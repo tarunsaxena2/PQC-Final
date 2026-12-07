@@ -1,4 +1,4 @@
-﻿"""E9: statistical steganalysis of QIM, cover vs stego at 10, 30 and 63 percent of capacity.
+"""E9: statistical steganalysis of QIM, cover vs stego at 10, 30 and 63 percent of capacity.
 
 Run: py -3.14 scripts/e9_steganalysis.py --step 6
 Statistics on the mid-band DCT coefficients, v = coefficient / step:

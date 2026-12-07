@@ -1,4 +1,4 @@
-﻿# E5 result: imperceptibility (Yatharth)
+# E5 result: imperceptibility (Yatharth)
 Setup: 6 real clips (3 speech, 3 music), step ____, 30 trials each, random 1099 B header + 16 KiB body, random K_perm and dither seed per trial, dither on, Python 3.14.x, machine in versions.txt.
 Data: e5_raw.csv (180 rows), e5_summary.csv
 

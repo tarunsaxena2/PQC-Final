@@ -1,4 +1,4 @@
-﻿"""Print the numbers you will say aloud. Run: py -3.14 scripts/rehearsal_numbers.py"""
+"""Print the numbers you will say aloud. Run: py -3.14 scripts/rehearsal_numbers.py"""
 import csv
 import sys
 from pathlib import Path

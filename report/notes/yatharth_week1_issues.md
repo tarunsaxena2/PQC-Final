@@ -1,4 +1,4 @@
-﻿# Week 1 issues (Yatharth)
+# Week 1 issues (Yatharth)
 | Module | Issue | Severity | Owner | Status |
 |---|---|---|---|---|
 | environment | Python 3.13 default; 3.14.10 used via py -3.14 | low | Yatharth | closed |

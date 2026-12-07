@@ -1,4 +1,4 @@
-﻿"""Figure 4.1: QIM with step D. Bit 0 -> even multiples of D, bit 1 -> odd multiples.
+"""Figure 4.1: QIM with step D. Bit 0 -> even multiples of D, bit 1 -> odd multiples.
 Run: py -3.14 scripts/fig_4_1_qim.py --step 6
 """
 import argparse

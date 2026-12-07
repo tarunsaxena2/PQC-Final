@@ -1,4 +1,4 @@
-﻿ID,section,claim,workbook_cell,owner,status,old_run_flag
+ID,section,claim,workbook_cell,owner,status,old_run_flag
 Y-01,4.7,Capacity of a 20 s clip = ____ B,capacity_table.csv,Yatharth,open,no
 Y-02,6.6,Mean PSNR across clips at final step = ____ to ____ dB,e5_summary.csv,Yatharth,open,no
 Y-03,6.6,Mean SNR across clips = ____ to ____ dB,e5_summary.csv,Yatharth,open,no

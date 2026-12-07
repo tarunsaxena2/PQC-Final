@@ -1,4 +1,4 @@
-﻿"""Week 1 Day 3: BER and PSNR for 1, 4, 16 KiB on a 20 s synthetic carrier.
+"""Week 1 Day 3: BER and PSNR for 1, 4, 16 KiB on a 20 s synthetic carrier.
 Uses the real functions from code/pqc_stego_benchmark.py."""
 import csv
 import sys

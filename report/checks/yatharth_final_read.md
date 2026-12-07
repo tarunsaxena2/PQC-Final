@@ -1,4 +1,4 @@
-﻿# Final read-through (Yatharth, Week 4 Day 2)
+# Final read-through (Yatharth, Week 4 Day 2)
 - [ ] No ____ or DRAFT left in my sections
 - [ ] One capacity figure everywhere (code value), with the 4.7 note
 - [ ] K_perm used as the symbol everywhere

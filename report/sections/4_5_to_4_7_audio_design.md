@@ -1,4 +1,4 @@
-﻿# 4.5 to 4.7 (Yatharth) - DRAFT. Match headings and equation numbers to the report.
+# 4.5 to 4.7 (Yatharth) - DRAFT. Match headings and equation numbers to the report.
 Notation (from report/specs/notation_sheet.md): N = frame size, lo..hi = band limits, step = QIM step, K_perm, C = capacity.
 Final values from E6: N ____, band ____ to ____, step ____, dither ____.
 

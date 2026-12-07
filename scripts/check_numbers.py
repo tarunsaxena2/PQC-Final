@@ -1,4 +1,4 @@
-﻿"""Print the final numbers from the result CSVs for the claims check.
+"""Print the final numbers from the result CSVs for the claims check.
 Run: py -3.14 scripts/check_numbers.py
 """
 import csv

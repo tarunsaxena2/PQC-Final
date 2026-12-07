@@ -1,4 +1,4 @@
-﻿"""Week 3 Day 4: check report equations against the code and the real clips.
+"""Week 3 Day 4: check report equations against the code and the real clips.
 Run: py -3.14 scripts/eq_check.py --step 6
 """
 import argparse

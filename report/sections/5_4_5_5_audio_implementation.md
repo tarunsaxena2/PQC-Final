@@ -1,4 +1,4 @@
-﻿# 5.4 and 5.5 (Yatharth) - DRAFT. Re-extract all snippets from the frozen repo in Week 4 Day 1.
+# 5.4 and 5.5 (Yatharth) - DRAFT. Re-extract all snippets from the frozen repo in Week 4 Day 1.
 
 ## 5.4 Audio layer implementation (Python 3.14, Windows, numpy, scipy)
 - Module code/audio_layer/audio_core.py. Interface: embed_header, extract_header, embed_body, extract_body, capacity, check_fits, embed_all, free_body_bytes, max_file_bytes.

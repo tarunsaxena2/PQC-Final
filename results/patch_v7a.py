@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 p = Path("code/pqc_stego_benchmark.py")
 s = p.read_text(encoding="utf-8")
 

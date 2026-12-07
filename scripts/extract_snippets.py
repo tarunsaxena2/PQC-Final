@@ -1,4 +1,4 @@
-﻿"""Y11: extract report snippets from the frozen audio_core.py (and container header code).
+"""Y11: extract report snippets from the frozen audio_core.py (and container header code).
 Run: py -3.14 scripts/extract_snippets.py
 """
 import ast
@@ -10,7 +10,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 def grab(path, names, outfile, title):
-    src = path.read_text(encoding="utf-8")
+    src = path.read_text(encoding="utf-8-sig")
     lines = src.splitlines()
     tree = ast.parse(src)
     parts = [f"# {title}", f"# source: {path.relative_to(ROOT).as_posix()}", ""]
@@ -40,3 +40,4 @@ grab(core, ["check_fits", "embed_all", "free_body_bytes", "max_file_bytes"], "5_
      "Capacity check before embedding")
 grab(ROOT / "code" / "container.py", ["MAGIC", "Header", "header_encode", "header_decode"],
      "5_4_container_header.txt", "Container header (Uday)")
+

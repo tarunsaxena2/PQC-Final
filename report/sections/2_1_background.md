@@ -1,4 +1,4 @@
-﻿# 2.1 (Yatharth) - DRAFT
+# 2.1 (Yatharth) - DRAFT
 Heading in the report: ____ (check the report; the plan places Tarun's QKD paragraphs in 2.1 and 1.2)
 
 Points to cover, each with a source you have opened:

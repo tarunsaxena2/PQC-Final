@@ -50,7 +50,7 @@ def cmd_backends(args):
 def cmd_keygen(args):
     pw = _passphrase(args, confirm=not args.passphrase_env)
     info = generate_receiver_keys(args.level, args.out, pw, backend=args.backend,
-                                  restrict=args.restrict_acl, overwrite=args.overwrite)
+                                  restrict=args.restrict_acl, overwrite=args.overwrite, hybrid=args.hybrid_x25519)
     print(f"ML-KEM back-end: {info['label']}")
     print(f"Public key  (share with the sender): {info['ek_path']}")
     print(f"Secret key  (keep private, encrypted): {info['dk_path']}")
@@ -90,6 +90,7 @@ def main(argv=None):
     k.add_argument("--passphrase-env", default=None, help=f"read the passphrase (min {MIN_PASSPHRASE} chars) from this variable")
     k.add_argument("--restrict-acl", action="store_true", help="Windows: also restrict the dk file with icacls")
     k.add_argument("--overwrite", action="store_true")
+    k.add_argument("--hybrid-x25519", action="store_true", help="hybrid X25519 + ML-KEM-768 key pair (level 768 only)")
     k.set_defaults(fn=cmd_keygen)
     s = sub.add_parser("selftest")
     s.add_argument("--backend", default="auto", choices=("auto",) + ALL_NAMES)

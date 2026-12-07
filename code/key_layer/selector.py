@@ -15,6 +15,8 @@ from .interface import KeyLayerError, check_level
 
 DK_FIPS = 0   # full FIPS 203 decapsulation key (liboqs, pure-Python)
 DK_SEED = 1   # 64-byte seed (OpenSSL / cryptography wheel)
+DK_HYBRID_FIPS = 2   # hybrid-x25519 blob: FIPS 203 dk + 32-byte X25519 private key
+DK_HYBRID_SEED = 3   # hybrid-x25519 blob: 64-byte seed + 32-byte X25519 private key (OpenSSL)
 
 AUTO_ORDER = ("liboqs", "pure-python")          # OpenSSL only on request
 ALL_NAMES = ("liboqs", "openssl", "pure-python")

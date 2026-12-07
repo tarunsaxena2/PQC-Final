@@ -1,4 +1,4 @@
-﻿"""Container -> audio -> container round trip using Uday's byte adapters."""
+"""Container -> audio -> container round trip using Uday's byte adapters."""
 import sys
 from pathlib import Path
 import numpy as np

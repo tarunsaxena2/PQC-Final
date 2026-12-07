@@ -1,4 +1,4 @@
-﻿# Cross-check of 4.5 to 4.7 against frozen code (Yatharth, Week 4 Day 2)
+# Cross-check of 4.5 to 4.7 against frozen code (Yatharth, Week 4 Day 2)
 Code tag: audio-layer-final | Step ____ | N ____ | band ____ to ____
 | Statement in 4.5 to 4.7 | Code (file, function) | Matches (Y/N) | Fix made |
 |---|---|---|---|

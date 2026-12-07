@@ -1,4 +1,4 @@
-﻿"""Week 2 Day 3: WAV round trip on 6 clips, dither on/off. Optional arg: step size."""
+"""Week 2 Day 3: WAV round trip on 6 clips, dither on/off. Optional arg: step size."""
 import csv
 import sys
 from pathlib import Path

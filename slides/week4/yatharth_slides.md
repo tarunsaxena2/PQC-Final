@@ -1,4 +1,4 @@
-﻿# Yatharth: audio layer slides (3 to 4)
+# Yatharth: audio layer slides (3 to 4)
 
 ## Slide A: Audio embedding
 - Pipeline: file -> AES + HMAC -> bits -> keyed permutation -> QIM on mid-band DCT -> dither -> 16-bit WAV

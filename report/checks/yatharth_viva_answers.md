@@ -1,4 +1,4 @@
-﻿# Viva answers, audio layer (Yatharth). Say only what your results show.
+# Viva answers, audio layer (Yatharth). Say only what your results show.
 
 1. Why QIM and not LSB? QIM embeds by moving a DCT coefficient to a lattice point of the bit's parity and extracts blindly. Reason from your sources: ____ (cite Chen and Wornell, page ____).
 2. Why mid-band (coefficients ____ to ____)? Low band is more audible, high band is more fragile. Evidence: E6, ____.

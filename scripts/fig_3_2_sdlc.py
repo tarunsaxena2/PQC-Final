@@ -1,4 +1,4 @@
-﻿"""Figure 3.2: development process. EDIT phases to match the report's SDLC model."""
+"""Figure 3.2: development process. EDIT phases to match the report's SDLC model."""
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")

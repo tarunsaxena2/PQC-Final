@@ -1,4 +1,4 @@
-﻿"""Week 4 Day 4: demo set. Original and stego WAV per clip, with PSNR, SNR, BER.
+"""Week 4 Day 4: demo set. Original and stego WAV per clip, with PSNR, SNR, BER.
 Run: py -3.14 scripts/make_demo_set.py --step 6
 """
 import argparse

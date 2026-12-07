@@ -1,4 +1,4 @@
-﻿# Table 4.2 (Yatharth) - rebuilt Week 4 Day 1 from final files
+# Table 4.2 (Yatharth) - rebuilt Week 4 Day 1 from final files
 | Item | Value | Source file |
 |---|---|---|
 | Operating system | ____ | versions.txt |

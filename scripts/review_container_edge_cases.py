@@ -1,4 +1,4 @@
-﻿"""Week 2 Day 5: edge-case probe of Uday's container layer (real signatures)."""
+"""Week 2 Day 5: edge-case probe of Uday's container layer (real signatures)."""
 import sys
 from pathlib import Path
 import numpy as np

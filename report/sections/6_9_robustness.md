@@ -1,4 +1,4 @@
-﻿# 6.9 Robustness (E7) (Yatharth) - DRAFT
+# 6.9 Robustness (E7) (Yatharth) - DRAFT
 Data: e7_summary.csv, e7_raw.csv. Step ____, 6 clips, one embed per clip.
 
 | Attack | BER mean | BER min..max | Clips with BER 0 |

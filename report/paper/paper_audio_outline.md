@@ -1,4 +1,4 @@
-﻿# Research paper draft (4 to 6 pages), audio-layer parts (Yatharth) - only if required
+# Research paper draft (4 to 6 pages), audio-layer parts (Yatharth) - only if required
 Title (agree with the team): ____
 Abstract (150 words or fewer, final numbers only): ____
 

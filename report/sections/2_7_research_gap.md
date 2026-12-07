@@ -1,4 +1,4 @@
-﻿# 2.7 Research gap (Yatharth) - REWRITE for the final contributions [Y9]
+# 2.7 Research gap (Yatharth) - REWRITE for the final contributions [Y9]
 Replace the old text. It must match Chapter 1 contributions (Vaibhav) and Chapter 7.
 
 Draft (edit to the final facts; every claim below must be true of the final system):

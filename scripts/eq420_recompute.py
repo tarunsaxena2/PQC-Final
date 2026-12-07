@@ -1,4 +1,4 @@
-﻿"""Y3: measured coefficient noise on real clips, P_err = 2Q(step/(2 sigma)).
+"""Y3: measured coefficient noise on real clips, P_err = 2Q(step/(2 sigma)).
 Run: py -3.14 scripts/eq420_recompute.py --step 6
 """
 import argparse

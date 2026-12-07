@@ -1,4 +1,4 @@
-﻿# 2.5 Audio steganography related work (Yatharth) - DRAFT
+# 2.5 Audio steganography related work (Yatharth) - DRAFT
 Known plan issue: [28] is an image-steganography survey but is cited for audio claims here and in 6.10.4. Find an audio-steganography source or reword. Source found: ____ (opened, title/authors/year/DOI checked)
 
 Subsections:

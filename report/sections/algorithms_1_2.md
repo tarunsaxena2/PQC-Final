@@ -1,4 +1,4 @@
-﻿# Algorithms 1 and 2 for container v1 (Yatharth) - audio-layer view
+# Algorithms 1 and 2 for container v1 (Yatharth) - audio-layer view
 Check each line against code/audio_layer/audio_core.py and code/container.py in the frozen repo.
 
 ## Algorithm 1: Hide (audio side)

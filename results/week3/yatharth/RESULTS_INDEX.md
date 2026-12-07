@@ -1,4 +1,4 @@
-﻿# Audio layer results (Yatharth) - frozen Week 3 Day 5
+# Audio layer results (Yatharth) - frozen Week 3 Day 5
 Versions: versions.txt | Final step ____ | N ____ | band ____ to ____ | dither ____ | Python 3.14.x
 | Experiment | Files | Headline |
 |---|---|---|

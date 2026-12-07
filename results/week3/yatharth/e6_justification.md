@@ -1,4 +1,4 @@
-﻿# E6 result: final QIM parameters (Yatharth)
+# E6 result: final QIM parameters (Yatharth)
 Machine: see versions.txt | Clips: 6 real (3 speech, 3 music) | Payload: 1,099 B header + 16 KiB body | Test K_perm fixed | Python 3.14.x
 
 ## Data

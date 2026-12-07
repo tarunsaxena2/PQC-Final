@@ -1,4 +1,4 @@
-﻿"""E6: QIM step-size sweep (and optional band/frame sweep) on the 6 real clips.
+"""E6: QIM step-size sweep (and optional band/frame sweep) on the 6 real clips.
 
   py -3.14 scripts/e6_step_sweep.py step
   py -3.14 scripts/e6_step_sweep.py band --step 8

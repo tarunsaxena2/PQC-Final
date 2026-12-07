@@ -1,4 +1,4 @@
-﻿"""E5: imperceptibility on the 6 real clips. SNR, PSNR, BER over N trials.
+"""E5: imperceptibility on the 6 real clips. SNR, PSNR, BER over N trials.
 
 Run: py -3.14 scripts/e5_imperceptibility.py --step 6 --trials 30
 Each trial: random 1099 B header + 16 KiB body, random K_perm, random dither seed.

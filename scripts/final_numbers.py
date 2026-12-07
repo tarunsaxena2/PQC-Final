@@ -1,4 +1,4 @@
-﻿"""Collect the final audio-layer numbers from the result files into one markdown table.
+"""Collect the final audio-layer numbers from the result files into one markdown table.
 Run: py -3.14 scripts/final_numbers.py
 """
 import csv

@@ -1,4 +1,4 @@
-﻿# 6.12b Steganographic detectability (Yatharth) - DRAFT
+# 6.12b Steganographic detectability (Yatharth) - DRAFT
 Data: results/week3/yatharth/e9_results.csv, e9_offset_hist.png, e7_summary.csv. Step ____, 6 clips, one trial each, fixed seed.
 
 ## What is hidden and where

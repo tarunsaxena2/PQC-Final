@@ -1,4 +1,4 @@
-﻿
+
 ## Final values after E6 (Week 3 Day 1)
 | Symbol | Code name | Final value |
 |---|---|---|

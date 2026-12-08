@@ -1,4 +1,4 @@
-﻿import re, sys
+import re, sys
 from pathlib import Path
 
 bib = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")

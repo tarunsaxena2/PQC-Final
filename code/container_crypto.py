@@ -1,4 +1,4 @@
-﻿"""container_crypto.py - body encryption + integrity (encrypt-then-MAC).
+"""container_crypto.py - body encryption + integrity (encrypt-then-MAC).
 
 Default: AES-128-CBC (PKCS7) + HMAC-SHA256 over header + IV + ciphertext.
 Option : AES-128-GCM with the header as AAD.

@@ -1,4 +1,4 @@
-﻿# Reading notes: existing AES-CBC / HMAC code (pqc_stego_benchmark.py, Tarun's branch)
+# Reading notes: existing AES-CBC / HMAC code (pqc_stego_benchmark.py, Tarun's branch)
 
 Answer each from the code, with the line number:
 1. Is there a MAC at all? Is it checked before decryption?

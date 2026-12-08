@@ -1,4 +1,4 @@
-﻿Subject: Week 2 progress note, audio layer (Yatharth Raghuvanshi)
+Subject: Week 2 progress note, audio layer (Yatharth Raghuvanshi)
 
 Respected Sir,
 

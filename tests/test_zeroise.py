@@ -1,4 +1,4 @@
-﻿import os
+import os
 import container as c
 from helpers import make_header
 

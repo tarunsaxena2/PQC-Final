@@ -1,0 +1,30 @@
+# Header and body, two phases
+# source: code/audio_layer/audio_core.py
+
+def embed_header(clip, header, step=DELTA, dither_seed=1, dither=True, guard=True):
+    bits = _bits(header)
+    F, X = _transform(clip)
+    if len(bits) > F * BAND:
+        raise PayloadTooLargeError("header larger than clip capacity")
+    _qim_set(X, F, np.arange(len(bits)), bits, step)
+    return _write(clip, X, F, dither_seed, dither, guard)
+
+def extract_header(stego, n_bytes, step=DELTA):
+    bits = _read(stego, np.arange(8 * n_bytes), step)
+    return np.packbits(bits).tobytes()
+
+def embed_body(clip, body, k_perm, step=DELTA, header_len=0, dither_seed=2,
+               dither=True, guard=True):
+    bits = _bits(body)
+    F, X = _transform(clip)
+    pos = _body_positions(F, k_perm, header_len)
+    if len(bits) > len(pos):
+        raise PayloadTooLargeError(
+            f"body {len(bits) // 8} B exceeds free capacity {len(pos) // 8} B")
+    _qim_set(X, F, pos[:len(bits)], bits, step)
+    return _write(clip, X, F, dither_seed, dither, guard)
+
+def extract_body(stego, k_perm, step=DELTA, header_len=0, body_len=0):
+    F = len(stego) // FRAME
+    pos = _body_positions(F, k_perm, header_len)[:8 * body_len]
+    return np.packbits(_read(stego, pos, step)).tobytes()

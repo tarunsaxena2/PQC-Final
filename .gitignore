@@ -12,3 +12,5 @@ scratch/test_clips/
 references/pdfs/
 # Week 3: dry runs are not data
 results/vaibhav/dry_run/
+audio/stego_tmp/
+audio/stego_samples/*.wav

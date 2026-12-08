@@ -8,9 +8,9 @@ import sys
 from pathlib import Path
 from scipy.io import wavfile
 
-ROOT = Path(_file_).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code" / "audio_layer"))
-import audio_core as a
+import audio_core as a # type: ignore
 
 ap = argparse.ArgumentParser()
 ap.add_argument("mode", choices=["hide", "extract"])
@@ -37,3 +37,4 @@ else:
         sys.exit("No valid message found (wrong step or not a stego file).")
     body = a.extract_body(s, k_perm, args.step, 4, n)
     print("message:", body.decode("utf-8", errors="replace"))
+

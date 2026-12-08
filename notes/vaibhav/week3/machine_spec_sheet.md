@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| date | 2026-12-08 14:58:30 |
+| date | 2026-12-08 19:41:37 |
 | python | 3.14.5 |
 | platform | Windows-11-10.0.26300-SP0 |
 | cpu | 12th Gen Intel(R) Core(TM) i5-12450H |
@@ -18,10 +18,11 @@
 | liboqs_version | 0.16.0 |
 | backend_filter | n/a |
 | mem_mode | isolated |
-| power_plan | High performance |
+| power_plan | Balanced |
 
 ## Pre-flight check
-- clean
+- WARNING: power plan is 'Balanced', not High performance
+- WARNING: laptop is running on battery
 
 ## Manual steps before a timing window
 - [ ] Plug in the charger (no battery power).

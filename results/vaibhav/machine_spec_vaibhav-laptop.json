@@ -1,6 +1,6 @@
 {
   "meta": {
-    "date": "2026-12-08 14:58:30",
+    "date": "2026-12-08 19:41:37",
     "python": "3.14.5",
     "platform": "Windows-11-10.0.26300-SP0",
     "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
@@ -16,12 +16,15 @@
     "liboqs_version": "0.16.0",
     "backend_filter": "n/a",
     "mem_mode": "isolated",
-    "power_plan": "High performance",
+    "power_plan": "Balanced",
     "windows_version": "10.0.26300",
     "timing": "time.perf_counter, warm-ups first, population stdev",
     "sk_bytes_note": "sk_bytes is the FIPS 203 dk size; OpenSSL keeps a 64-byte seed instead",
     "wrapper_note": "rows use key_layer back-ends (liboqs: a new liboqs context per call, as in the team script)",
     "dry_run": false
   },
-  "preflight_warnings": []
+  "preflight_warnings": [
+    "power plan is 'Balanced', not High performance",
+    "laptop is running on battery"
+  ]
 }

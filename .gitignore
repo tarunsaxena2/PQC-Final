@@ -1,16 +1,7 @@
-venv/
+.venv/
 __pycache__/
 *.pyc
-.pytest_cache/
-references_local/
-
-# Week 2: never commit secret keys
+pqc_stego_results.xlsx
+tmp_test/
 keys/
-*.dk.enc
-sim_qkd.key
-scratch/test_clips/
-references/pdfs/
-# Week 3: dry runs are not data
-results/vaibhav/dry_run/
-audio/stego_tmp/
-audio/stego_samples/*.wav
+dk_*.bin

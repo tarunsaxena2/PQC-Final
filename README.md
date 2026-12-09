@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # PQC Stego project - Tarun (Tool and Benchmark Lead): complete package, Week 1 + Week 2 + facade interface v2
 
 One package for everything made so far for plan v7. It replaces the earlier week1_remaining, week2_remaining, week1_week2 and facade_v2_update zips.
@@ -81,3 +82,6 @@ It also takes the screenshots, runs the inventory and machine-spec tools, update
 - Refs 28 to 36: checked on their source pages (docs\week1\day4\refs_28_36_verification.csv). Still yours: open each source and write your own opened_on date, add the report sentences to claim_check_T13.md, library requests, and add references_PQC_add_35_36.bib to references_PQC.bib. QKD note part D is a draft and needs your own access date. Parts A, B, C come from teammates.
 - Timing machine and the way you run E2 on Vaibhav's machine are not decided. B_QKD must be compared with Eq. 6.2 (report about 739 B, code about 946 B). Capacity: console 51,660 B, Excel Summary 51,652 B.
 - E5 to E9, the merge script for per-experiment JSON files, and all of Week 3 and Week 4 are not started.
+=======
+# PQC-Final
+>>>>>>> origin/main

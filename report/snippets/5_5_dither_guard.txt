@@ -1,0 +1,19 @@
+# Dither and clipping guard
+# source: code/audio_layer/audio_core.py
+
+def clipping_count(y):
+    """Number of samples that would fall outside int16 after rounding."""
+    r = np.rint(y)
+    return int(np.sum((r > INT16_MAX) | (r < INT16_MIN)))
+
+def _write(clip, X, F, dither_seed, dither=True, guard=True):
+    y = idct(X, type=2, norm="ortho", axis=1)
+    if dither:
+        # sub-LSB dither: uniform +/-0.5 before rounding to int16
+        y = y + np.random.default_rng(dither_seed).uniform(-0.5, 0.5, y.shape)
+    n_clip = clipping_count(y)
+    if guard and n_clip:
+        raise ClippingError(f"{n_clip} samples would clip; no output produced")
+    out = clip.copy()
+    out[:F * FRAME] = np.clip(np.rint(y), INT16_MIN, INT16_MAX).astype(np.int16).reshape(-1)
+    return out

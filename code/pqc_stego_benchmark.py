@@ -13,7 +13,11 @@ What this program does
        reconciliation, SHA-256 privacy amplification)
      * ML-KEM-512 / 768 / 1024 (FIPS 203) through the first back-end that works:
          a) liboqs-python  (import oqs)            <- recommended
+<<<<<<< HEAD
          b) cryptography (OpenSSL ML-KEM, tested with 50.0.2) <- native fallback
+=======
+         b) cryptography >= 47 (OpenSSL ML-KEM)     <- native fallback
+>>>>>>> origin/main
          c) built-in pure-Python reference ML-KEM   <- always available (slow)
      * Hybrid:  HKDF( ss_ML-KEM || K_BB84 )
 2. Secret-key hierarchy: HKDF-SHA256 -> 128-bit AES key + 128-bit permutation key
@@ -30,8 +34,11 @@ Usage
   CLI :  python pqc_stego_benchmark.py --cli --trials 10 --out results.xlsx
          python pqc_stego_benchmark.py --cli --quick           (fast smoke test)
          python pqc_stego_benchmark.py --selftest              (ML-KEM checks)
+<<<<<<< HEAD
          python pqc_stego_benchmark.py --cli --only E1,E4 --backend openssl
          python pqc_stego_benchmark.py --cli --isolate         (fresh python process per experiment)
+=======
+>>>>>>> origin/main
 
 Install:  pip install numpy scipy cryptography openpyxl matplotlib
 Optional: pip install liboqs-python   (needs the liboqs C library)
@@ -46,12 +53,17 @@ import statistics
 import sys
 import threading
 import time
+<<<<<<< HEAD
 import subprocess
 import tempfile
 import tracemalloc
 import queue
 from importlib import metadata as _md
 from pathlib import Path
+=======
+import tracemalloc
+import queue
+>>>>>>> origin/main
 from datetime import datetime
 
 import numpy as np
@@ -59,10 +71,13 @@ from scipy.fft import dct, idct
 from cryptography.hazmat.primitives import hashes, padding, serialization
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+<<<<<<< HEAD
 try:
     import psutil
 except Exception:  # optional: process-level memory columns stay empty
     psutil = None
+=======
+>>>>>>> origin/main
 
 # --------------------------------------------------------------------------
 # Optional native ML-KEM back-ends
@@ -76,9 +91,12 @@ except Exception:
 
 try:
     from cryptography.hazmat.primitives.asymmetric import mlkem as _mlkem
+<<<<<<< HEAD
     # The module can import while the OpenSSL inside the wheel has no ML-KEM
     # (seen on a Windows wheel). Probe once, so the flag is only True if it works.
     _mlkem.MLKEM768PrivateKey.from_seed_bytes(bytes(64))
+=======
+>>>>>>> origin/main
     HAVE_OPENSSL_MLKEM = True
 except Exception:
     _mlkem = None
@@ -705,6 +723,7 @@ def mean_std(vals):
     return (statistics.fmean(vals), statistics.pstdev(vals) if len(vals) > 1 else 0.0)
 
 
+<<<<<<< HEAD
 def pkg_ver(name):
     try:
         return _md.version(name)
@@ -747,6 +766,8 @@ def scrub(obj):
     return obj
 
 
+=======
+>>>>>>> origin/main
 def peak_mem_kib(fn, *a):
     tracemalloc.start()
     tracemalloc.reset_peak()
@@ -761,25 +782,39 @@ def peak_mem_kib(fn, *a):
 # ==========================================================================
 def run_all(cfg, log=print, progress=lambda f: None, stop=lambda: False):
     rng = np.random.default_rng(cfg.get("seed", 2026))
+<<<<<<< HEAD
     res = dict(meta={}, kex=[], pipeline_raw=[], pipeline=[], ablation=[], qber=[], selftest="", skipped=[])
+=======
+    res = dict(meta={}, kex=[], pipeline_raw=[], pipeline=[], ablation=[], qber=[], selftest="")
+>>>>>>> origin/main
     res["meta"] = dict(
         date=datetime.now().strftime("%Y-%m-%d %H:%M:%S"), python=platform.python_version(),
         platform=platform.platform(), cpu=platform.processor() or platform.machine(),
         numpy=np.__version__, liboqs=HAVE_OQS, openssl_mlkem=HAVE_OPENSSL_MLKEM,
+<<<<<<< HEAD
         cryptography=pkg_ver("cryptography"), scipy=pkg_ver("scipy"), psutil=pkg_ver("psutil"),
         liboqs_python=pkg_ver("liboqs-python"), only=cfg.get("only"), backend_filter=cfg.get("backend", "auto"),
+=======
+>>>>>>> origin/main
         config={k: v for k, v in cfg.items() if k != "audio_path"})
     audio = load_audio(cfg["audio_path"]) if cfg.get("audio_path") else make_synthetic_audio(cfg["seconds"])
     cap = capacity_bits(len(audio))
     res["meta"]["audio_samples"] = int(len(audio))
     res["meta"]["capacity_bytes"] = int(cap // 8) - 8
     log(f"Audio: {len(audio)} samples, capacity {cap // 8} bytes")
+<<<<<<< HEAD
     res["meta"].update(zip(("proc_baseline_mib", "proc_peak_mib", "proc_mem_kind"), proc_mem()))
     res["meta"]["mem_mode"] = "isolated" if cfg.get("isolated") else "in-process"
     res["selftest"] = "skipped (worker)" if cfg.get("skip_selftest") else ("PASS" if selftest(log) else "FAIL")
 
     T = cfg["trials"]
     levels = cfg.get("levels") or [512, 768, 1024]
+=======
+    res["selftest"] = "PASS" if selftest(log) else "FAIL"
+
+    T = cfg["trials"]
+    levels = [512, 768, 1024]
+>>>>>>> origin/main
     jobs = (len(levels) * 3 + 1) + 4 * len(cfg["payload_kb"]) + 4 + len(cfg["qber_sweep"])
     done = [0]
 
@@ -787,6 +822,7 @@ def run_all(cfg, log=print, progress=lambda f: None, stop=lambda: False):
         done[0] += 1
         progress(min(1.0, done[0] / jobs))
 
+<<<<<<< HEAD
     sel = cfg.get("only")
     want = lambda e: (not sel) or (e in sel)
     be_filter = cfg.get("backend", "auto")
@@ -806,17 +842,27 @@ def run_all(cfg, log=print, progress=lambda f: None, stop=lambda: False):
     if want("E1"):
         log("E1: key-exchange benchmark")
     for lvl in (levels if want("E1") else []):
+=======
+    # ---- E1: key-exchange micro-benchmark ------------------------------
+    log("E1: key-exchange benchmark")
+    for lvl in levels:
+>>>>>>> origin/main
         for be in available_backends(lvl):
             if stop():
                 return res
             if be == "pure" and cfg.get("skip_pure"):
                 continue
+<<<<<<< HEAD
             if be_filter not in ("auto", be):
                 continue
             kem = KEM(lvl, be)
             for _ in range(cfg.get("warmups", 1)):
                 kem.encaps(kem.keygen()[0])  # warm-up
             mem0 = proc_mem()
+=======
+            kem = KEM(lvl, be)
+            kem.encaps(kem.keygen()[0])  # warm-up
+>>>>>>> origin/main
             kg, en, de = [], [], []
             for _ in range(T if be != "pure" else max(3, T // 3)):
                 (pk, sk), a = tm(kem.keygen)
@@ -831,6 +877,7 @@ def run_all(cfg, log=print, progress=lambda f: None, stop=lambda: False):
                 ct_bytes=SIZES[lvl][2], wire_bytes=SIZES[lvl][0] + SIZES[lvl][2], ss_bytes=32,
                 keygen_ms=mean_std(kg)[0], encaps_ms=mean_std(en)[0], decaps_ms=mean_std(de)[0],
                 total_ms=mean_std(tot)[0], total_std_ms=mean_std(tot)[1], peak_mem_kib=mem,
+<<<<<<< HEAD
                 trials=len(tot), b_pqc_bytes=SIZES[lvl][0] + SIZES[lvl][2], **memcols(mem0, cfg)))
             log(f"  ML-KEM-{lvl:<4} [{be:7}] total {mean_std(tot)[0]:9.3f} ms")
             tick()
@@ -1005,15 +1052,122 @@ def run_isolated(cfg, log=print, progress=lambda f: None, stop=lambda: False):
         for k in ("kex", "pipeline_raw", "pipeline", "ablation", "qber"):
             res[k].extend(part.get(k, []))
         progress((i + 1) / len(tasks))
+=======
+                trials=len(tot)))
+            log(f"  ML-KEM-{lvl:<4} [{be:7}] total {mean_std(tot)[0]:9.3f} ms")
+            tick()
+    qt, qb, qs = [], [], []
+    for _ in range(T):
+        (k, st), t = tm(bb84_exchange, cfg["qkd_qubits"], cfg["qber"], rng)
+        qt.append(t); qb.append(st["classical_bytes"]); qs.append(st["sessions"])
+    qmem = peak_mem_kib(bb84_exchange, cfg["qkd_qubits"], cfg["qber"], rng)
+    res["kex"].insert(0, dict(
+        scheme="BB84-sim", backend="simulation", pk_bytes=0, sk_bytes=0, ct_bytes=0,
+        wire_bytes=int(statistics.fmean(qb)), ss_bytes=16, keygen_ms=0.0, encaps_ms=0.0,
+        decaps_ms=0.0, total_ms=mean_std(qt)[0], total_std_ms=mean_std(qt)[1],
+        peak_mem_kib=qmem, trials=T, qubits=cfg["qkd_qubits"],
+        sessions=statistics.fmean(qs)))
+    log(f"  BB84-sim ({cfg['qkd_qubits']} qubits)    total {mean_std(qt)[0]:9.3f} ms, "
+        f"classical {statistics.fmean(qb):.0f} B")
+    tick()
+
+    # ---- E2: end-to-end pipeline ---------------------------------------
+    log("E2: end-to-end steganography pipeline")
+    nat768, nat1024 = best_native_backend(768), best_native_backend(1024)
+    schemes = [("QKD", 768, "simulation"), ("PQC", 768, nat768),
+               ("PQC", 1024, nat1024), ("HYBRID", 768, nat768)]
+    pipe_mem = {}
+    for kb in cfg["payload_kb"]:
+        payload = make_payload(kb * 1024)
+        if (len(payload) + 40) * 8 > cap:
+            log(f"  skip {kb} KB (exceeds capacity)")
+            continue
+        for sch, lvl, be in schemes:
+            if stop():
+                return res
+            run_pipeline_once(audio, payload, sch, lvl, be, cfg, rng)  # warm-up
+            rows = []
+            for _ in range(cfg["pipe_trials"]):
+                r, _, _ = run_pipeline_once(audio, payload, sch, lvl, be, cfg, rng)
+                rows.append(r)
+                res["pipeline_raw"].append(dict(r, trial=len(rows)))
+            agg = dict(rows[0])
+            for key in ("t_kx_ms", "t_kdf_ms", "t_aes_ms", "t_embed_ms", "t_extract_ms",
+                        "t_total_ms", "snr_db", "psnr_db", "ber", "wire_bytes"):
+                agg[key] = mean_std([r[key] for r in rows])[0]
+            agg["t_total_std_ms"] = mean_std([r["t_total_ms"] for r in rows])[1]
+            agg["ok"] = all(r["ok"] for r in rows)
+            agg["util_pct"] = 100.0 * agg["embedded_bits"] / agg["capacity_bits"]
+            if kb == cfg["payload_kb"][min(2, len(cfg["payload_kb"]) - 1)]:
+                key = (sch, lvl)
+                pipe_mem[key] = peak_mem_kib(run_pipeline_once, audio, payload, sch, lvl, be, cfg, rng) / 1024.0
+            agg["pipeline_peak_mib"] = pipe_mem.get((sch, lvl), None)
+            res["pipeline"].append(agg)
+            log(f"  {kb:>3} KB  {agg['scheme']:<34} total {agg['t_total_ms']:8.1f} ms  "
+                f"PSNR {agg['psnr_db']:.1f} dB  BER {agg['ber']:.0e}  ok={agg['ok']}")
+            tick()
+    for row in res["pipeline"]:  # back-fill memory for all rows of same scheme
+        for (sch, lvl), mib in pipe_mem.items():
+            if row["scheme"] == scheme_label(sch, lvl):
+                row["pipeline_peak_mib"] = mib
+
+    # ---- E3: ablation --------------------------------------------------
+    log("E3: ablation (encryption / permutation)")
+    kb = cfg["payload_kb"][min(2, len(cfg["payload_kb"]) - 1)]
+    payload = make_payload(kb * 1024)
+    variants = [("A0  Plain + sequential QIM", False, False), ("A1  Plain + permuted QIM", False, True),
+                ("A2  AES-CBC + sequential QIM", True, False), ("A3  AES-CBC + permuted QIM (proposed)", True, True)]
+    for name, enc, perm in variants:
+        ts, ps, ents, locs, oks = [], [], [], [], []
+        for _ in range(cfg["pipe_trials"]):
+            r, stego, bits = run_pipeline_once(audio, payload, "PQC", 768, nat768, cfg, rng,
+                                               encrypt=enc, permute=perm)
+            ts.append(r["t_total_ms"]); ps.append(r["psnr_db"]); oks.append(r["ok"])
+            ents.append(r["entropy_bits_per_byte"] if enc else byte_entropy(payload))
+            k_perm = derive_keys(os.urandom(32))[1]
+            _, pos = embed_bits(audio, bits, k_perm, sequential=not perm)
+            locs.append(locality(pos))
+        res["ablation"].append(dict(
+            variant=name, encrypt=enc, permute=perm, total_ms=mean_std(ts)[0],
+            psnr_db=mean_std(ps)[0], entropy=mean_std(ents)[0], locality=mean_std(locs)[0],
+            ok=all(oks)))
+        log(f"  {name:<40} PSNR {mean_std(ps)[0]:.2f}  H={mean_std(ents)[0]:.3f}  loc={mean_std(locs)[0]:.4f}")
+        tick()
+
+    # ---- E4: QBER sweep -------------------------------------------------
+    log("E4: BB84 QBER sweep")
+    for qb_ in cfg["qber_sweep"]:
+        if stop():
+            return res
+        rows = []
+        for _ in range(max(3, T // 2)):
+            (k, st), t = tm(bb84_exchange, cfg["qber_sweep_qubits"], qb_, rng)
+            rows.append((t, st))
+        okr = sum(1 for _, s in rows if s["ok"]) / len(rows)
+        res["qber"].append(dict(
+            qber_pct=100 * qb_, time_ms=statistics.fmean(t for t, _ in rows),
+            sifted=statistics.fmean(s["sifted"] for _, s in rows),
+            leaked=statistics.fmean(s["leaked"] for _, s in rows),
+            classical_bytes=statistics.fmean(s["classical_bytes"] for _, s in rows),
+            sessions=statistics.fmean(s["sessions"] for _, s in rows), success_rate=okr))
+        log(f"  QBER {100 * qb_:4.1f}%: {res['qber'][-1]['time_ms']:.1f} ms, success {okr:.0%}")
+        tick()
+>>>>>>> origin/main
     progress(1.0)
     return res
 
 
+<<<<<<< HEAD
 DEFAULT_CFG = dict(seconds=20, audio_path=None, trials=30, pipe_trials=30, payload_kb=[1, 4, 8, 16, 32],
                    qkd_qubits=2048, qber=0.02, qber_sweep=[0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.09, 0.11],
                    qber_sweep_qubits=8192, seed=2026, skip_pure=False,
                    warmups=3, qber_trials=30, only=None, backend="auto", isolated=False,
                    skip_selftest=False, levels=None, e2_schemes=None)
+=======
+DEFAULT_CFG = dict(seconds=20, audio_path=None, trials=10, pipe_trials=5, payload_kb=[1, 4, 8, 16, 32],
+                   qkd_qubits=2048, qber=0.02, qber_sweep=[0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.09, 0.11],
+                   qber_sweep_qubits=8192, seed=2026, skip_pure=False)
+>>>>>>> origin/main
 
 
 # ==========================================================================
@@ -1049,9 +1203,14 @@ def save_excel(res, path):
     ws["A1"].font = Font(bold=True, size=13)
     r = 3
     m = res["meta"]
+<<<<<<< HEAD
     for k in ("date", "python", "platform", "cpu", "numpy", "cryptography", "scipy", "psutil",
               "liboqs", "liboqs_python", "openssl_mlkem", "audio_samples", "capacity_bytes",
               "only", "backend_filter", "proc_mem_kind", "proc_baseline_mib", "mem_mode"):
+=======
+    for k in ("date", "python", "platform", "cpu", "numpy", "liboqs", "openssl_mlkem",
+              "audio_samples", "capacity_bytes"):
+>>>>>>> origin/main
         ws.cell(r, 1, k); ws.cell(r, 2, str(m.get(k))); r += 1
     for k, v in m["config"].items():
         ws.cell(r, 1, "cfg." + k); ws.cell(r, 2, str(v)); r += 1
@@ -1067,21 +1226,28 @@ def save_excel(res, path):
         ws.cell(r, 1, "Wire bytes: BB84 classical channel"); ws.cell(r, 2, qkd["wire_bytes"]); r += 1
         ws.cell(r, 1, "Wire bytes: ML-KEM-768 (ek+ct)"); ws.cell(r, 2, b["wire_bytes"]); r += 1
         ws.cell(r, 1, "Note: BB84 row is classical post-processing only; real QKD also needs a dedicated quantum link.")
+<<<<<<< HEAD
         r += 2
         ws.cell(r, 1, "B_PQC bytes (ML-KEM-768: public key + ciphertext)"); ws.cell(r, 2, b["wire_bytes"]); r += 1
         ws.cell(r, 1, "B_QKD bytes (BB84 classical channel, mean over trials)"); ws.cell(r, 2, qkd["wire_bytes"]); r += 1
         ws.cell(r, 1, "B_PQC / B_QKD"); ws.cell(r, 2, round(b["wire_bytes"] / max(1, qkd["wire_bytes"]), 2)); r += 1
         ws.cell(r, 1, "B_QKD counting rule used by the code")
         ws.cell(r, 2, "2*(n//8) basis bits + sample//8 + 1 + ceil(leaked/8), summed over retry sessions. Match to Eq. 6.2 before quoting."); r += 1
+=======
+>>>>>>> origin/main
     ws.column_dimensions["A"].width = 52
     ws.column_dimensions["B"].width = 60
 
     # KeyExchange
     ws = wb.create_sheet("KeyExchange")
     H = ["scheme", "backend", "pk_bytes", "sk_bytes", "ct_bytes", "wire_bytes", "ss_bytes", "keygen_ms",
+<<<<<<< HEAD
          "encaps_ms", "decaps_ms", "total_ms", "total_std_ms", "peak_mem_kib", "trials",
          "b_pqc_bytes", "b_qkd_bytes", "proc_baseline_mib", "proc_peak_mib", "proc_delta_mib",
          "proc_mem_kind", "mem_mode", "qubits", "sessions", "bb84_ms"]
+=======
+         "encaps_ms", "decaps_ms", "total_ms", "total_std_ms", "peak_mem_kib", "trials"]
+>>>>>>> origin/main
     for x in res["kex"]:
         x["label"] = f"{x['scheme']} [{x['backend']}]"
     H2 = ["label"] + H
@@ -1102,8 +1268,12 @@ def save_excel(res, path):
     ws = wb.create_sheet("Pipeline")
     PH = ["scheme", "backend", "payload_bytes", "embedded_bits", "capacity_bits", "util_pct", "wire_bytes",
           "t_kx_ms", "t_kdf_ms", "t_aes_ms", "t_embed_ms", "t_extract_ms", "t_total_ms", "t_total_std_ms",
+<<<<<<< HEAD
           "snr_db", "psnr_db", "ber", "ok", "pipeline_peak_mib", "rho", "wire_pct_payload", "wire_pct_16kib",
           "proc_baseline_mib", "proc_peak_mib", "proc_delta_mib", "proc_mem_kind", "mem_mode"]
+=======
+          "snr_db", "psnr_db", "ber", "ok", "pipeline_peak_mib"]
+>>>>>>> origin/main
     table(ws, res["pipeline"], PH)
     ws2 = wb.create_sheet("Pipeline_Pivot")
     schemes = list(dict.fromkeys(p["scheme"] for p in res["pipeline"]))
@@ -1111,8 +1281,12 @@ def save_excel(res, path):
     for title, key, r0, anchor, ytitle in (
             ("Total latency vs payload size", "t_total_ms", 1, "H1", "ms"),
             ("Key-exchange latency vs payload size", "t_kx_ms", len(kbs) + 4, "H20", "ms"),
+<<<<<<< HEAD
             ("PSNR vs payload size", "psnr_db", 2 * len(kbs) + 7, "H39", "dB"),
             ("Latency share rho = T_kx / T_total", "rho", 3 * len(kbs) + 10, "H58", "ratio")):
+=======
+            ("PSNR vs payload size", "psnr_db", 2 * len(kbs) + 7, "H39", "dB")):
+>>>>>>> origin/main
         ws2.cell(r0, 1, title).font = Font(bold=True)
         ws2.cell(r0 + 1, 1, "payload (KiB)")
         for j, s in enumerate(schemes):
@@ -1150,7 +1324,11 @@ def save_excel(res, path):
 
     # QBER sweep
     ws = wb.create_sheet("QBER_Sweep")
+<<<<<<< HEAD
     QH = ["qber_pct", "time_ms", "sifted", "leaked", "classical_bytes", "sessions", "success_rate", "time_std_ms", "trials"]
+=======
+    QH = ["qber_pct", "time_ms", "sifted", "leaked", "classical_bytes", "sessions", "success_rate"]
+>>>>>>> origin/main
     last = table(ws, res["qber"], QH)
     for ttl, col, anchor in (("BB84 post-processing time vs QBER", 2, "J2"),
                              ("Disclosed (leaked) bits vs QBER", 4, "J20")):
@@ -1203,11 +1381,16 @@ def run_gui():
     from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
     root = tk.Tk()
+<<<<<<< HEAD
     root.title("PQC (ML-KEM) vs QKD-Sim Steganography - Benchmark / Keygen / Hide / Extract")
+=======
+    root.title("PQC (ML-KEM) vs QKD-Sim Steganography Benchmark")
+>>>>>>> origin/main
     root.geometry("1250x820")
     q = queue.Queue()
     state = dict(stop=False, res=None, canvas=None)
 
+<<<<<<< HEAD
     main_nb = ttk.Notebook(root)
     main_nb.pack(fill="both", expand=True)
     bench = ttk.Frame(main_nb)
@@ -1222,6 +1405,18 @@ def run_gui():
         ptrials=tk.StringVar(value="30"), payload=tk.StringVar(value="1,4,8,16,32"),
         qubits=tk.StringVar(value="2048"), qber=tk.StringVar(value="2.0"),
         out=tk.StringVar(value=str(Path("pqc_stego_results.xlsx").resolve())),
+=======
+    left = ttk.Frame(root, padding=8)
+    left.pack(side="left", fill="y")
+    right = ttk.Frame(root, padding=8)
+    right.pack(side="right", fill="both", expand=True)
+
+    vars_ = dict(
+        audio=tk.StringVar(value=""), seconds=tk.StringVar(value="20"), trials=tk.StringVar(value="10"),
+        ptrials=tk.StringVar(value="5"), payload=tk.StringVar(value="1,4,8,16,32"),
+        qubits=tk.StringVar(value="2048"), qber=tk.StringVar(value="2.0"),
+        out=tk.StringVar(value=os.path.abspath("pqc_stego_results.xlsx")),
+>>>>>>> origin/main
         skip_pure=tk.BooleanVar(value=False))
 
     def row(label, key, r, browse=None):
@@ -1339,11 +1534,14 @@ def run_gui():
     run_btn.grid(row=11, column=0, pady=6, sticky="w")
     ttk.Button(left, text="Stop", command=lambda: state.update(stop=True)).grid(row=11, column=1, sticky="w")
     ttk.Button(left, text="ML-KEM self-test", command=run_selftest).grid(row=13, column=0, columnspan=2, sticky="w")
+<<<<<<< HEAD
     try:
         import gui_tabs  # Keygen / Hide / Extract tabs (mock facade until integration day)
         gui_tabs.build_tabs(root, notebook=main_nb)
     except Exception as err:
         log(f"Keygen/Hide/Extract tabs not loaded: {err}")
+=======
+>>>>>>> origin/main
     poll()
     root.mainloop()
 
@@ -1362,6 +1560,7 @@ def main():
     ap.add_argument("--out", default="pqc_stego_results.xlsx")
     ap.add_argument("--json", default=None)
     ap.add_argument("--skip-pure", action="store_true")
+<<<<<<< HEAD
     ap.add_argument("--only", default=None, help="comma list of experiments, e.g. E1,E2,E4")
     ap.add_argument("--backend", default="auto", choices=["auto", "liboqs", "openssl", "pure", "simulation"])
     ap.add_argument("--isolate", action="store_true", help="run each experiment in a fresh python process")
@@ -1375,12 +1574,16 @@ def main():
         wres = scrub(run_all(wcfg))
         Path(a.worker_out).write_text(json.dumps(wres, default=str), encoding="utf-8")
         return
+=======
+    a = ap.parse_args()
+>>>>>>> origin/main
     if a.selftest:
         sys.exit(0 if selftest() else 1)
     if not a.cli:
         run_gui()
         return
     cfg = dict(DEFAULT_CFG)
+<<<<<<< HEAD
     only = [x.strip().upper() for x in a.only.split(",") if x.strip()] if a.only else None
     if only:
         bad = [x for x in only if x not in ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9")]
@@ -1397,6 +1600,18 @@ def main():
     print("Excel written:", a.out)
     if a.json:
         Path(a.json).write_text(json.dumps(scrub(res), indent=1, default=str), encoding="utf-8")
+=======
+    cfg.update(trials=a.trials, pipe_trials=a.pipe_trials, audio_path=a.audio, skip_pure=a.skip_pure)
+    if a.quick:
+        cfg.update(trials=3, pipe_trials=2, payload_kb=[1, 4], seconds=8,
+                   qber_sweep=[0.01, 0.03], qber_sweep_qubits=4096, skip_pure=True)
+    res = run_all(cfg)
+    save_excel(res, a.out)
+    print("Excel written:", a.out)
+    if a.json:
+        with open(a.json, "w") as f:
+            json.dump(res, f, indent=1, default=str)
+>>>>>>> origin/main
         print("JSON written:", a.json)
 
 

@@ -1,0 +1,17 @@
+ID,section,claim,workbook_cell,owner,status,old_run_flag
+Y-01,4.7,Capacity of a 20 s clip = ____ B,capacity_table.csv,Yatharth,open,no
+Y-02,6.6,Mean PSNR across clips at final step = ____ to ____ dB,e5_summary.csv,Yatharth,open,no
+Y-03,6.6,Mean SNR across clips = ____ to ____ dB,e5_summary.csv,Yatharth,open,no
+Y-04,6.6,BER after embedding = ____ over 180 trials,e5_raw.csv,Yatharth,open,no
+Y-05,6.6,Measured coefficient noise sigma = ____ LSB,eq420_recompute.csv,Yatharth,open,no
+Y-06,6.6,Predicted P_err (Eq. 4.20) = ____,eq420_recompute.csv,Yatharth,open,no
+Y-07,6.6,Measured MSE / predicted MSE ratio = ____,eq_check_mse.csv,Yatharth,open,no
+Y-08,6.9,Extraction survives noise up to ____ LSB,e7_summary.csv,Yatharth,open,no
+Y-09,6.9,MP3 128 kbit/s BER = ____,e7_summary.csv,Yatharth,open,no
+Y-10,6.9,Resampling BER = ____,e7_summary.csv,Yatharth,open,no
+Y-11,6.9,Trimming BER or failure = ____,e7_summary.csv,Yatharth,open,no
+Y-12,6.12b,Parity Cramer's V range = ____,e9_results.csv,Yatharth,open,no
+Y-13,6.12b,Magic PQCS read from stego at true step on ____ of ____ files,e9_results.csv,Yatharth,open,no
+Y-14,6.12b,Header-region Cramer's V = ____,e9_results.csv,Yatharth,open,no
+Y-15,4.8/Table 4.2,Chosen step = ____; N = ____; band = ____ to ____,e6_justification.md,Yatharth,open,no
+Y-16,6.6,Dither effect on PSNR / BER = ____,e6_step_summary.csv,Yatharth,open,no

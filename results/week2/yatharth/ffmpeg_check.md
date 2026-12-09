@@ -1,4 +1,4 @@
-﻿# ffmpeg check (Week 2 Day 1)
+# ffmpeg check (Week 2 Day 1)
 - Installed with: winget install --id Gyan.FFmpeg -e
 - ffmpeg on PATH in a new PowerShell window: ____ (yes/no)
 - Version line: ____ (see ffmpeg_version.txt)

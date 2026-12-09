@@ -1,4 +1,4 @@
-﻿# Week 2 Day 3: WAV round trip and dither (Yatharth)
+# Week 2 Day 3: WAV round trip and dither (Yatharth)
 Source data: wav_dither.csv (step ____, 6 clips, header 1120 B + body 16 KiB, fixed test K_perm).
 
 | Clip | Peak | BER dither on | PSNR on (dB) | BER dither off | PSNR off (dB) | Status |

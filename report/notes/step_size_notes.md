@@ -1,4 +1,4 @@
-﻿# Step-size notes (feeds E6)
+# Step-size notes (feeds E6)
 Author: Yatharth Raghuvanshi | Status: DRAFT | These are hypotheses for E6 to test, not results.
 
 ## Sources read (fill after opening them)

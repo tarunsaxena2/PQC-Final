@@ -1,0 +1,219 @@
+﻿=== argparse + main ===
+
+> code\pqc_stego_benchmark.py:38:import argparse
+  code\pqc_stego_benchmark.py:39:import hashlib
+  code\pqc_stego_benchmark.py:40:import json
+  code\pqc_stego_benchmark.py:41:import os
+> code\pqc_stego_benchmark.py:1029:def run_gui():
+  code\pqc_stego_benchmark.py:1030:    try:
+  code\pqc_stego_benchmark.py:1031:        import tkinter as tk
+  code\pqc_stego_benchmark.py:1032:        from tkinter import ttk, filedialog, messagebox
+> code\pqc_stego_benchmark.py:1178:def main():
+> code\pqc_stego_benchmark.py:1179:    ap = argparse.ArgumentParser()
+> code\pqc_stego_benchmark.py:1180:    ap.add_argument("--cli", action="store_true")
+> code\pqc_stego_benchmark.py:1181:    ap.add_argument("--selftest", action="store_true")
+> code\pqc_stego_benchmark.py:1182:    ap.add_argument("--quick", action="store_true")
+> code\pqc_stego_benchmark.py:1183:    ap.add_argument("--trials", type=int, default=DEFAULT_CFG["trials"])
+> code\pqc_stego_benchmark.py:1184:    ap.add_argument("--pipe-trials", type=int, default=DEFAULT_CFG["pipe_trials"])
+> code\pqc_stego_benchmark.py:1185:    ap.add_argument("--audio", default=None)
+> code\pqc_stego_benchmark.py:1186:    ap.add_argument("--out", default="pqc_stego_results.xlsx")
+> code\pqc_stego_benchmark.py:1187:    ap.add_argument("--json", default=None)
+> code\pqc_stego_benchmark.py:1188:    ap.add_argument("--skip-pure", action="store_true")
+> code\pqc_stego_benchmark.py:1189:    a = ap.parse_args()
+  code\pqc_stego_benchmark.py:1190:    if a.selftest:
+  code\pqc_stego_benchmark.py:1191:        sys.exit(0 if selftest() else 1)
+  code\pqc_stego_benchmark.py:1192:    if not a.cli:
+
+
+
+=== pipeline rows ===
+
+  code\pqc_stego_benchmark.py:45:import threading
+  code\pqc_stego_benchmark.py:46:import time
+> code\pqc_stego_benchmark.py:47:import tracemalloc
+  code\pqc_stego_benchmark.py:48:import queue
+  code\pqc_stego_benchmark.py:49:from datetime import datetime
+  code\pqc_stego_benchmark.py:629:
+  code\pqc_stego_benchmark.py:630:def key_exchange(scheme, level, backend, cfg, rng):
+> code\pqc_stego_benchmark.py:631:    """Returns (ikm, wire_bytes, t_ms, detail)"""
+  code\pqc_stego_benchmark.py:632:    parts, wire, t_ms, det = [], 0, 0.0, {}
+  code\pqc_stego_benchmark.py:633:    if scheme in ("PQC", "HYBRID"):
+  code\pqc_stego_benchmark.py:652:
+  code\pqc_stego_benchmark.py:653:
+> code\pqc_stego_benchmark.py:654:def run_pipeline_once(audio, payload, scheme, level, backend, cfg, rng,
+  code\pqc_stego_benchmark.py:655:                      encrypt=True, permute=True):
+  code\pqc_stego_benchmark.py:656:    ikm, wire, t_kx, det = key_exchange(scheme, level, backend, cfg, rng)
+  code\pqc_stego_benchmark.py:676:        scheme=scheme_label(scheme, level), backend=backend if scheme != "QKD" else 
+"simulation",
+  code\pqc_stego_benchmark.py:677:        payload_bytes=len(payload), embedded_bits=len(bits),
+> code\pqc_stego_benchmark.py:678:        capacity_bits=capacity_bits(len(audio)), wire_bytes=wire,
+> code\pqc_stego_benchmark.py:679:        t_kx_ms=t_kx, t_kdf_ms=t_kdf, t_aes_ms=t_enc + t_dec, t_embed_ms=t_emb,
+> code\pqc_stego_benchmark.py:680:        t_extract_ms=t_ext, t_total_ms=t_kx + t_kdf + t_enc + t_dec + t_emb + t_ext,
+  code\pqc_stego_benchmark.py:681:        snr_db=snr_db(audio, stego), psnr_db=psnr_db(audio, stego), ber=ber, 
+ok=bool(ok),
+  code\pqc_stego_benchmark.py:682:        entropy_bits_per_byte=byte_entropy(ct), **det), stego, bits
+  code\pqc_stego_benchmark.py:694:
+  code\pqc_stego_benchmark.py:695:def peak_mem_kib(fn, *a):
+> code\pqc_stego_benchmark.py:696:    tracemalloc.start()
+> code\pqc_stego_benchmark.py:697:    tracemalloc.reset_peak()
+  code\pqc_stego_benchmark.py:698:    fn(*a)
+> code\pqc_stego_benchmark.py:699:    peak = tracemalloc.get_traced_memory()[1]
+> code\pqc_stego_benchmark.py:700:    tracemalloc.stop()
+  code\pqc_stego_benchmark.py:701:    return peak / 1024.0
+  code\pqc_stego_benchmark.py:702:
+  code\pqc_stego_benchmark.py:750:            res["kex"].append(dict(
+  code\pqc_stego_benchmark.py:751:                scheme=f"ML-KEM-{lvl}", backend=be, pk_bytes=SIZES[lvl][0], 
+sk_bytes=SIZES[lvl][1],
+> code\pqc_stego_benchmark.py:752:                ct_bytes=SIZES[lvl][2], wire_bytes=SIZES[lvl][0] + SIZES[lvl][2], 
+ss_bytes=32,
+  code\pqc_stego_benchmark.py:753:                keygen_ms=mean_std(kg)[0], encaps_ms=mean_std(en)[0], 
+decaps_ms=mean_std(de)[0],
+  code\pqc_stego_benchmark.py:754:                total_ms=mean_std(tot)[0], total_std_ms=mean_std(tot)[1], 
+peak_mem_kib=mem,
+  code\pqc_stego_benchmark.py:763:    res["kex"].insert(0, dict(
+  code\pqc_stego_benchmark.py:764:        scheme="BB84-sim", backend="simulation", pk_bytes=0, sk_bytes=0, ct_bytes=0,
+> code\pqc_stego_benchmark.py:765:        wire_bytes=int(statistics.fmean(qb)), ss_bytes=16, keygen_ms=0.0, 
+encaps_ms=0.0,
+  code\pqc_stego_benchmark.py:766:        decaps_ms=0.0, total_ms=mean_std(qt)[0], total_std_ms=mean_std(qt)[1],
+  code\pqc_stego_benchmark.py:767:        peak_mem_kib=qmem, trials=T, qubits=cfg["qkd_qubits"],
+  code\pqc_stego_benchmark.py:792:                res["pipeline_raw"].append(dict(r, trial=len(rows)))
+  code\pqc_stego_benchmark.py:793:            agg = dict(rows[0])
+> code\pqc_stego_benchmark.py:794:            for key in ("t_kx_ms", "t_kdf_ms", "t_aes_ms", "t_embed_ms", 
+"t_extract_ms",
+> code\pqc_stego_benchmark.py:795:                        "t_total_ms", "snr_db", "psnr_db", "ber", "wire_bytes"):
+  code\pqc_stego_benchmark.py:796:                agg[key] = mean_std([r[key] for r in rows])[0]
+> code\pqc_stego_benchmark.py:797:            agg["t_total_std_ms"] = mean_std([r["t_total_ms"] for r in rows])[1]
+  code\pqc_stego_benchmark.py:798:            agg["ok"] = all(r["ok"] for r in rows)
+  code\pqc_stego_benchmark.py:799:            agg["util_pct"] = 100.0 * agg["embedded_bits"] / agg["capacity_bits"]
+  code\pqc_stego_benchmark.py:803:            agg["pipeline_peak_mib"] = pipe_mem.get((sch, lvl), None)
+  code\pqc_stego_benchmark.py:804:            res["pipeline"].append(agg)
+> code\pqc_stego_benchmark.py:805:            log(f"  {kb:>3} KB  {agg['scheme']:<34} total {agg['t_total_ms']:8.1f} ms  
+"
+  code\pqc_stego_benchmark.py:806:                f"PSNR {agg['psnr_db']:.1f} dB  BER {agg['ber']:.0e}  ok={agg['ok']}")
+  code\pqc_stego_benchmark.py:807:            tick()
+  code\pqc_stego_benchmark.py:822:            r, stego, bits = run_pipeline_once(audio, payload, "PQC", 768, nat768, 
+cfg, rng,
+  code\pqc_stego_benchmark.py:823:                                               encrypt=enc, permute=perm)
+> code\pqc_stego_benchmark.py:824:            ts.append(r["t_total_ms"]); ps.append(r["psnr_db"]); oks.append(r["ok"])
+  code\pqc_stego_benchmark.py:825:            ents.append(r["entropy_bits_per_byte"] if enc else byte_entropy(payload))
+  code\pqc_stego_benchmark.py:826:            k_perm = derive_keys(os.urandom(32))[1]
+  code\pqc_stego_benchmark.py:864:# 7.  Excel export (native charts)
+  code\pqc_stego_benchmark.py:865:# ==========================================================================
+> code\pqc_stego_benchmark.py:866:def save_excel(res, path):
+  code\pqc_stego_benchmark.py:867:    from openpyxl import Workbook
+  code\pqc_stego_benchmark.py:868:    from openpyxl.chart import BarChart, LineChart, Reference
+  code\pqc_stego_benchmark.py:908:        ws.cell(r, 1, "Headline comparison (ML-KEM-768 vs BB84-sim)").font = 
+Font(bold=True); r += 1
+  code\pqc_stego_benchmark.py:909:        ws.cell(r, 1, "Key-exchange time speed-up (x)"); ws.cell(r, 2, 
+round(qkd["total_ms"] / b["total_ms"], 1)); r += 1
+> code\pqc_stego_benchmark.py:910:        ws.cell(r, 1, "Wire bytes: BB84 classical channel"); ws.cell(r, 2, 
+qkd["wire_bytes"]); r += 1
+> code\pqc_stego_benchmark.py:911:        ws.cell(r, 1, "Wire bytes: ML-KEM-768 (ek+ct)"); ws.cell(r, 2, 
+b["wire_bytes"]); r += 1
+  code\pqc_stego_benchmark.py:912:        ws.cell(r, 1, "Note: BB84 row is classical post-processing only; real QKD also 
+needs a dedicated quantum link.")
+  code\pqc_stego_benchmark.py:913:    ws.column_dimensions["A"].width = 52
+  code\pqc_stego_benchmark.py:916:    # KeyExchange
+  code\pqc_stego_benchmark.py:917:    ws = wb.create_sheet("KeyExchange")
+> code\pqc_stego_benchmark.py:918:    H = ["scheme", "backend", "pk_bytes", "sk_bytes", "ct_bytes", "wire_bytes", 
+"ss_bytes", "keygen_ms",
+  code\pqc_stego_benchmark.py:919:         "encaps_ms", "decaps_ms", "total_ms", "total_std_ms", "peak_mem_kib", 
+"trials"]
+  code\pqc_stego_benchmark.py:920:    for x in res["kex"]:
+  code\pqc_stego_benchmark.py:936:    # Pipeline + pivots
+  code\pqc_stego_benchmark.py:937:    ws = wb.create_sheet("Pipeline")
+> code\pqc_stego_benchmark.py:938:    PH = ["scheme", "backend", "payload_bytes", "embedded_bits", "capacity_bits", 
+"util_pct", "wire_bytes",
+> code\pqc_stego_benchmark.py:939:          "t_kx_ms", "t_kdf_ms", "t_aes_ms", "t_embed_ms", "t_extract_ms", 
+"t_total_ms", "t_total_std_ms",
+  code\pqc_stego_benchmark.py:940:          "snr_db", "psnr_db", "ber", "ok", "pipeline_peak_mib"]
+  code\pqc_stego_benchmark.py:941:    table(ws, res["pipeline"], PH)
+  code\pqc_stego_benchmark.py:944:    kbs = sorted(set(p["payload_bytes"] for p in res["pipeline"]))
+  code\pqc_stego_benchmark.py:945:    for title, key, r0, anchor, ytitle in (
+> code\pqc_stego_benchmark.py:946:            ("Total latency vs payload size", "t_total_ms", 1, "H1", "ms"),
+> code\pqc_stego_benchmark.py:947:            ("Key-exchange latency vs payload size", "t_kx_ms", len(kbs) + 4, "H20", 
+"ms"),
+  code\pqc_stego_benchmark.py:948:            ("PSNR vs payload size", "psnr_db", 2 * len(kbs) + 7, "H39", "dB")):
+  code\pqc_stego_benchmark.py:949:        ws2.cell(r0, 1, title).font = Font(bold=True)
+  code\pqc_stego_benchmark.py:1011:    a1.bar([f"{x['scheme']}\n{x['backend']}" for x in kx], [x["total_ms"] for x in 
+kx], color="#2F5597")
+  code\pqc_stego_benchmark.py:1012:    a1.set_yscale("log"); a1.set_ylabel("ms"); a1.set_title("Key-exchange time"); 
+a1.tick_params(labelsize=6)
+> code\pqc_stego_benchmark.py:1013:    a2.bar([f"{x['scheme']}" for x in kx], [x["wire_bytes"] for x in kx], 
+color="#C55A11")
+  code\pqc_stego_benchmark.py:1014:    a2.set_ylabel("bytes"); a2.set_title("Wire overhead"); a2.tick_params(labelsize=6)
+  code\pqc_stego_benchmark.py:1015:    schemes = list(dict.fromkeys(p["scheme"] for p in res["pipeline"]))
+  code\pqc_stego_benchmark.py:1016:    for s in schemes:
+  code\pqc_stego_benchmark.py:1017:        rows = [p for p in res["pipeline"] if p["scheme"] == s]
+> code\pqc_stego_benchmark.py:1018:        a3.plot([p["payload_bytes"] / 1024 for p in rows], [p["t_total_ms"] for p in 
+rows], "o-", label=s)
+  code\pqc_stego_benchmark.py:1019:        a4.plot([p["payload_bytes"] / 1024 for p in rows], [p["psnr_db"] for p in 
+rows], "s-", label=s)
+  code\pqc_stego_benchmark.py:1020:    a3.set_xlabel("payload (KiB)"); a3.set_ylabel("ms"); a3.set_title("End-to-end 
+latency"); a3.legend(fontsize=6)
+  code\pqc_stego_benchmark.py:1144:                    tree.delete(*tree.get_children()); 
+tree2.delete(*tree2.get_children())
+  code\pqc_stego_benchmark.py:1145:                    for x in res["kex"]:
+> code\pqc_stego_benchmark.py:1146:                        tree.insert("", "end", values=(x["scheme"], x["backend"], 
+x["wire_bytes"],
+  code\pqc_stego_benchmark.py:1147:                                    f"{x['keygen_ms']:.3f}", f"{x['encaps_ms']:.3f}", 
+f"{x['decaps_ms']:.3f}",
+  code\pqc_stego_benchmark.py:1148:                                    f"{x['total_ms']:.3f}", 
+f"{x['peak_mem_kib']:.1f}"))
+  code\pqc_stego_benchmark.py:1149:                    for p in res["pipeline"]:
+  code\pqc_stego_benchmark.py:1150:                        tree2.insert("", "end", values=(p["scheme"], 
+p["payload_bytes"] // 1024,
+> code\pqc_stego_benchmark.py:1151:                                     f"{p['t_total_ms']:.1f}", f"{p['t_kx_ms']:.2f}", 
+f"{p['psnr_db']:.1f}",
+  code\pqc_stego_benchmark.py:1152:                                     f"{p['ber']:.0e}", p["ok"]))
+  code\pqc_stego_benchmark.py:1153:                    if state["canvas"]:
+
+
+
+=== tests 55-100 ===
+    _, d = quick
+    data = json.loads((d / "q.json").read_text(encoding="utf-8"))
+    assert not (all_keys(data) & SECRET_KEYS)
+
+
+def test_workbook_has_v7_columns(quick):
+    openpyxl = pytest.importorskip("openpyxl")
+    _, d = quick
+    wb = openpyxl.load_workbook(d / "q.xlsx")
+    pipe = [c.value for c in wb["Pipeline"][1]]
+    kex = [c.value for c in wb["KeyExchange"][1]]
+    for col in ("rho", "wire_pct_payload", "wire_pct_16kib", "proc_baseline_mib", "proc_delta_mib", "mem_mode"):
+        assert col in pipe, col
+    for col in ("b_pqc_bytes", "b_qkd_bytes", "proc_peak_mib"):
+        assert col in kex, col
+    summary = " ".join(str(c.value) for row in wb["Summary"].iter_rows() for c in row if c.value is not None)
+    for name in ("cryptography", "scipy", "psutil"):
+        assert name in summary, name
+
+
+def test_only_flag_runs_one_experiment(tmp_path):
+    out = tmp_path / "e4.json"
+    proc = run("--cli", "--quick", "--only", "E4", "--out", str(tmp_path / "e4.xlsx"), "--json", str(out))
+    assert proc.returncode == 0
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["qber"] and not data["kex"] and not data["pipeline"]
+
+
+def test_unknown_experiment_is_rejected():
+    assert run("--cli", "--only", "E12").returncode == 2
+
+
+def test_unimplemented_experiment_is_reported_as_skipped(tmp_path):
+    out = tmp_path / "s.json"
+    assert run("--cli", "--quick", "--only", "E4,E5", "--out", str(tmp_path / "s.xlsx"), "--json", str(out)).returncode == 0
+    assert "E5" in json.loads(out.read_text(encoding="utf-8"))["skipped"]
+
+
+def test_isolate_merges_experiments_from_fresh_processes(tmp_path):
+    out = tmp_path / "iso.json"
+    proc = run("--cli", "--quick", "--isolate", "--only", "E1,E4", "--out", str(tmp_path / "iso.xlsx"), "--json", str(out))
+    assert proc.returncode == 0, proc.stderr[-500:]
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert len(data["kex"]) >= 2 and data["qber"]
+    assert all(r["mem_mode"] == "isolated" for r in data["kex"])
+    assert not data["skipped"]

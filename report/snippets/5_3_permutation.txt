@@ -1,0 +1,14 @@
+# Keyed permutation
+# source: code/audio_layer/audio_core.py
+
+def perm_from_key(k_perm, m):
+    """pi = argsort( AES-128-CTR_{K_perm}(0) read as m uint64 values )."""
+    if len(k_perm) != 16:
+        raise ValueError("k_perm must be 16 bytes")
+    enc = Cipher(algorithms.AES(bytes(k_perm)), modes.CTR(b"\x00" * 16)).encryptor()
+    ks = enc.update(bytes(8 * m))
+    return np.argsort(np.frombuffer(ks, dtype=np.uint64), kind="stable")
+
+def _body_positions(n_frames, k_perm, header_len):
+    perm = perm_from_key(k_perm, n_frames * BAND)
+    return perm[perm >= 8 * header_len]

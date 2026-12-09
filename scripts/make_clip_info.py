@@ -1,4 +1,4 @@
-﻿"""Week 2 Day 1: measure carrier WAVs and merge with sources.csv -> clip_info.csv"""
+"""Week 2 Day 1: measure carrier WAVs and merge with sources.csv -> clip_info.csv"""
 import csv
 import hashlib
 from pathlib import Path

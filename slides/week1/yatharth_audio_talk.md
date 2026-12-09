@@ -1,4 +1,4 @@
-﻿# Audio layer talk (10 min) | Yatharth Raghuvanshi | Week 1 Day 5
+# Audio layer talk (10 min) | Yatharth Raghuvanshi | Week 1 Day 5
 
 ## 1. Where the audio layer sits (1 min)
 file -> AES + HMAC (Uday) -> bits -> keyed permutation -> QIM on DCT -> dither -> 16-bit WAV.

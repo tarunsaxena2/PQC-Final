@@ -1,4 +1,4 @@
-﻿
+
 ## Change log
 - Week 2 Day 2: extract_header(stego, n_bytes, step) now takes n_bytes. The receiver first reads a fixed-size prefix
   (for example 8 bytes), decodes level and mode, then reads the full header. Header positions are sequential, so a prefix read is valid.

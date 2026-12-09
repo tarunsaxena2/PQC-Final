@@ -1,4 +1,4 @@
-﻿"""Week 2 Day 4: maximum file size per clip, per ML-KEM level, with header and MAC overhead."""
+"""Week 2 Day 4: maximum file size per clip, per ML-KEM level, with header and MAC overhead."""
 import csv
 import sys
 from pathlib import Path

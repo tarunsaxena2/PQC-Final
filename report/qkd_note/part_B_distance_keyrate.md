@@ -1,4 +1,4 @@
-﻿# QKD note, Part B: distance limits and key rate
+# QKD note, Part B: distance limits and key rate
 Author: Yatharth Raghuvanshi | Status: DRAFT
 Rule: every figure comes from a source you have opened, with its access date. No figures from memory.
 

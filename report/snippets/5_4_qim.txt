@@ -1,0 +1,20 @@
+# QIM embed and extract (core)
+# source: code/audio_layer/audio_core.py
+
+def capacity(clip, step=DELTA):
+    """Total capacity in bytes (header + body): frames * band coefficients / 8."""
+    return (len(clip) // FRAME) * BAND // 8
+
+def _qim_set(X, F, pos, bits, step):
+    flat = X[:, LO:HI].reshape(-1).copy()
+    v = flat[pos] / step
+    q = np.rint(v)
+    wrong = (q % 2).astype(np.int8) != bits
+    q = np.where(wrong, q + np.where(v >= q, 1.0, -1.0), q)
+    flat[pos] = q * step
+    X[:, LO:HI] = flat.reshape(F, BAND)
+
+def _read(stego, pos, step):
+    F, X = _transform(stego)
+    flat = X[:, LO:HI].reshape(-1)
+    return (np.rint(flat[pos] / step) % 2).astype(np.uint8)

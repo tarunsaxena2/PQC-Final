@@ -1,4 +1,4 @@
-"""Audio layer: QIM on mid-band DCT, dither, keyed permutation, clipping guard.
+﻿"""Audio layer: QIM on mid-band DCT, dither, keyed permutation, clipping guard.
 
 Frozen two-phase interface:
   embed_header / extract_header : fixed sequential positions, no key

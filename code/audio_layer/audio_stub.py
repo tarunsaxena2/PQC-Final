@@ -1,4 +1,4 @@
-"""Audio-layer stub (Week 1 Day 2). Stores bytes, no real embedding."""
+﻿"""Audio-layer stub (Week 1 Day 2). Stores bytes, no real embedding."""
 
 CAPACITY_BYTES = 51_652  # 20 s clip, same figure as the real code
 

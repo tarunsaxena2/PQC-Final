@@ -1,4 +1,4 @@
-﻿import csv
+import csv
 import statistics
 from pathlib import Path
 

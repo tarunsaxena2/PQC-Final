@@ -1,4 +1,4 @@
-﻿import hmac, hashlib, os, sys
+import hmac, hashlib, os, sys
 from pathlib import Path
 from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes

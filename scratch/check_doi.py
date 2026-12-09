@@ -1,4 +1,4 @@
-﻿import sys, json, urllib.request
+import sys, json, urllib.request
 for doi in sys.argv[1:]:
     req = urllib.request.Request(f"https://api.crossref.org/works/{doi}",
                                  headers={"User-Agent": "pqc-ref-check (student project)"})

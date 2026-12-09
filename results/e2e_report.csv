@@ -1,0 +1,14 @@
+id,owner_if_fail,check,result,detail
+E2E-01,Vaibhav (key layer),keygen at 512 / 768 / 1024,PASS,
+E2E-02,Tarun (facade glue),"round trip, mode pqc, ML-KEM-768",PASS,
+E2E-03,"Vaibhav (key layer, hybrid)","round trip, mode hybrid-x25519, ML-KEM-768",PASS,
+E2E-04,"Vaibhav (key layer, hybrid)","round trip, mode hybrid-qkdsim, ML-KEM-768",PASS,
+E2E-05,Vaibhav (key layer),round trip pqc at 512 and 1024,PASS,
+E2E-06,Uday (container),empty payload round trip,PASS,
+E2E-07,"Uday (container, T11)",hybrid-qkdsim extract without key file fails cleanly,PASS,
+E2E-08,"Uday (container, T11)","wrong dk fails cleanly, no output file",PASS,
+E2E-09,"Yatharth (audio, T10)","payload too large: error, no partial output",PASS,
+E2E-10,"Uday (container, T6)",one flipped bit is rejected,SKIP,mock has no MAC
+E2E-11,Vaibhav (key layer),passphrase shorter than 8 characters is rejected,PASS,
+E2E-12,"Vaibhav (key layer, dk storage)","wrong passphrase fails cleanly, no output file",PASS,
+E2E-13,Tarun (facade glue),level 512/768/1024 maps to header 1/2/3 in one place,PASS,

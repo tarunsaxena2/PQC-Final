@@ -1,0 +1,65 @@
+ID,section,claim,value,source,owner,status,old_run_flag
+V001,6.2,"ML-KEM-512 [liboqs] mean key-exchange time (ms, 100 trials)",0.424 +- 0.034,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-512,liboqs].total_ms",Vaibhav,open,no
+V002,6.3,ML-KEM-512 [liboqs] wire bytes,1568,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-512,liboqs].wire_bytes",Vaibhav,open,no
+V003,6.4,ML-KEM-512 [liboqs] process memory delta (MiB),0.2,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-512,liboqs].proc_delta_mib",Vaibhav,open,no
+V004,6.2,"ML-KEM-512 [pure] mean key-exchange time (ms, 100 trials)",5.656 +- 0.190,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-512,pure].total_ms",Vaibhav,open,no
+V005,6.3,ML-KEM-512 [pure] wire bytes,1568,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-512,pure].wire_bytes",Vaibhav,open,no
+V006,6.4,ML-KEM-512 [pure] process memory delta (MiB),0.16,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-512,pure].proc_delta_mib",Vaibhav,open,no
+V007,6.2,"ML-KEM-768 [liboqs] mean key-exchange time (ms, 100 trials)",0.622 +- 0.053,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-768,liboqs].total_ms",Vaibhav,open,no
+V008,6.3,ML-KEM-768 [liboqs] wire bytes,2272,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-768,liboqs].wire_bytes",Vaibhav,open,no
+V009,6.4,ML-KEM-768 [liboqs] process memory delta (MiB),0.2,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-768,liboqs].proc_delta_mib",Vaibhav,open,no
+V010,6.2,"ML-KEM-768 [openssl] mean key-exchange time (ms, 100 trials)",0.341 +- 0.025,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-768,openssl].total_ms",Vaibhav,open,no
+V011,6.3,ML-KEM-768 [openssl] wire bytes,2272,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-768,openssl].wire_bytes",Vaibhav,open,no
+V012,6.4,ML-KEM-768 [openssl] process memory delta (MiB),0.1,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-768,openssl].proc_delta_mib",Vaibhav,open,no
+V013,6.2,"ML-KEM-768 [pure] mean key-exchange time (ms, 100 trials)",8.770 +- 0.261,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-768,pure].total_ms",Vaibhav,open,no
+V014,6.3,ML-KEM-768 [pure] wire bytes,2272,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-768,pure].wire_bytes",Vaibhav,open,no
+V015,6.4,ML-KEM-768 [pure] process memory delta (MiB),0.34,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-768,pure].proc_delta_mib",Vaibhav,open,no
+V016,6.2,"ML-KEM-1024 [liboqs] mean key-exchange time (ms, 100 trials)",0.844 +- 0.022,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-1024,liboqs].total_ms",Vaibhav,open,no
+V017,6.3,ML-KEM-1024 [liboqs] wire bytes,3136,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-1024,liboqs].wire_bytes",Vaibhav,open,no
+V018,6.4,ML-KEM-1024 [liboqs] process memory delta (MiB),0.2,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-1024,liboqs].proc_delta_mib",Vaibhav,open,no
+V019,6.2,"ML-KEM-1024 [openssl] mean key-exchange time (ms, 100 trials)",0.471 +- 0.038,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-1024,openssl].total_ms",Vaibhav,open,no
+V020,6.3,ML-KEM-1024 [openssl] wire bytes,3136,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-1024,openssl].wire_bytes",Vaibhav,open,no
+V021,6.4,ML-KEM-1024 [openssl] process memory delta (MiB),0.1,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-1024,openssl].proc_delta_mib",Vaibhav,open,no
+V022,6.2,"ML-KEM-1024 [pure] mean key-exchange time (ms, 100 trials)",12.539 +- 0.446,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-1024,pure].total_ms",Vaibhav,open,no
+V023,6.3,ML-KEM-1024 [pure] wire bytes,3136,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-1024,pure].wire_bytes",Vaibhav,open,no
+V024,6.4,ML-KEM-1024 [pure] process memory delta (MiB),0.31,"e1_vaibhav-laptop_20261208.json :: kex[ML-KEM-1024,pure].proc_delta_mib",Vaibhav,open,no
+V025,6.2,"X25519+ML-KEM-768 [liboqs] mean key-exchange time (ms, 100 trials)",0.750 +- 0.015,"e1_vaibhav-laptop_20261208.json :: kex[X25519+ML-KEM-768,liboqs].total_ms",Vaibhav,open,no
+V026,6.3,X25519+ML-KEM-768 [liboqs] wire bytes,2336,"e1_vaibhav-laptop_20261208.json :: kex[X25519+ML-KEM-768,liboqs].wire_bytes",Vaibhav,open,no
+V027,6.4,X25519+ML-KEM-768 [liboqs] process memory delta (MiB),2.04,"e1_vaibhav-laptop_20261208.json :: kex[X25519+ML-KEM-768,liboqs].proc_delta_mib",Vaibhav,open,no
+V028,6.2,"X25519+ML-KEM-768 [openssl] mean key-exchange time (ms, 100 trials)",0.499 +- 0.057,"e1_vaibhav-laptop_20261208.json :: kex[X25519+ML-KEM-768,openssl].total_ms",Vaibhav,open,no
+V029,6.3,X25519+ML-KEM-768 [openssl] wire bytes,2336,"e1_vaibhav-laptop_20261208.json :: kex[X25519+ML-KEM-768,openssl].wire_bytes",Vaibhav,open,no
+V030,6.4,X25519+ML-KEM-768 [openssl] process memory delta (MiB),0.33,"e1_vaibhav-laptop_20261208.json :: kex[X25519+ML-KEM-768,openssl].proc_delta_mib",Vaibhav,open,no
+V031,6.2,"X25519+ML-KEM-768 [pure] mean key-exchange time (ms, 100 trials)",8.937 +- 0.186,"e1_vaibhav-laptop_20261208.json :: kex[X25519+ML-KEM-768,pure].total_ms",Vaibhav,open,no
+V032,6.3,X25519+ML-KEM-768 [pure] wire bytes,2336,"e1_vaibhav-laptop_20261208.json :: kex[X25519+ML-KEM-768,pure].wire_bytes",Vaibhav,open,no
+V033,6.4,X25519+ML-KEM-768 [pure] process memory delta (MiB),2.25,"e1_vaibhav-laptop_20261208.json :: kex[X25519+ML-KEM-768,pure].proc_delta_mib",Vaibhav,open,no
+V034,6.2,"BB84-sim [simulation] mean key-exchange time (ms, 100 trials)",0.718 +- 0.305,"e1_vaibhav-laptop_20261208.json :: kex[BB84-sim,simulation].total_ms",Vaibhav,open,no
+V035,6.3,BB84-sim [simulation] wire bytes,648,"e1_vaibhav-laptop_20261208.json :: kex[BB84-sim,simulation].wire_bytes",Vaibhav,open,no
+V036,6.4,BB84-sim [simulation] process memory delta (MiB),0.88,"e1_vaibhav-laptop_20261208.json :: kex[BB84-sim,simulation].proc_delta_mib",Vaibhav,open,no
+V037,6.2,"Hybrid(ML-KEM-768+BB84-sim) [liboqs] mean key-exchange time (ms, 100 trials)",1.499 +- 0.273,"e1_vaibhav-laptop_20261208.json :: kex[Hybrid(ML-KEM-768+BB84-sim),liboqs].total_ms",Vaibhav,open,no
+V038,6.3,Hybrid(ML-KEM-768+BB84-sim) [liboqs] wire bytes,2920,"e1_vaibhav-laptop_20261208.json :: kex[Hybrid(ML-KEM-768+BB84-sim),liboqs].wire_bytes",Vaibhav,open,no
+V039,6.4,Hybrid(ML-KEM-768+BB84-sim) [liboqs] process memory delta (MiB),1.8,"e1_vaibhav-laptop_20261208.json :: kex[Hybrid(ML-KEM-768+BB84-sim),liboqs].proc_delta_mib",Vaibhav,open,no
+V040,"6.3, abstract",BB84-sim classical traffic per exchange (B),648.9,e1_vaibhav-laptop_20261208.json :: kex[BB84-sim].b_qkd_bytes,Vaibhav,open,no
+V041,"abstract, 6.11",key-exchange share of pipeline time rho: minimum,0.0049,e2_vaibhav-laptop_20261208.json :: pipeline[*].rho,Vaibhav,open,no
+V042,"abstract, 6.11",key-exchange share of pipeline time rho: maximum,0.0126,e2_vaibhav-laptop_20261208.json :: pipeline[*].rho,Vaibhav,open,no
+V043,6.5,end-to-end pipeline time range (ms),128.8 to 150.2,e2_vaibhav-laptop_20261208.json :: pipeline[*].t_total_ms,Vaibhav,open,no
+V044,"6.3, 6.5",Hybrid (ML-KEM-768 + BB84-sim) mean wire bytes across payload sizes,2921,e2_vaibhav-laptop_20261208.json :: pipeline[Hybrid (ML-KEM-768 + BB84-sim)].wire_bytes,Vaibhav,open,no
+V045,"6.3, 6.5",PQC (ML-KEM-1024) mean wire bytes across payload sizes,3136,e2_vaibhav-laptop_20261208.json :: pipeline[PQC (ML-KEM-1024)].wire_bytes,Vaibhav,open,no
+V046,"6.3, 6.5",PQC (ML-KEM-768) mean wire bytes across payload sizes,2272,e2_vaibhav-laptop_20261208.json :: pipeline[PQC (ML-KEM-768)].wire_bytes,Vaibhav,open,no
+V047,"6.3, 6.5",QKD (BB84-sim) mean wire bytes across payload sizes,649,e2_vaibhav-laptop_20261208.json :: pipeline[QKD (BB84-sim)].wire_bytes,Vaibhav,open,no
+V048,6.5,PSNR range over all E2 rows (dB),84.4 to 95.9,e2_vaibhav-laptop_20261208.json :: pipeline[*].psnr_db,Vaibhav,open,no
+V049,6.5,all E2 round trips correct,True,e2_vaibhav-laptop_20261208.json :: pipeline[*].ok,Vaibhav,open,no
+V050,6.7,E4 at QBER 0.0%: success rate / mean sessions,100% / 1.00,"e4_vaibhav-laptop_20261208.json :: qber[0.0].success_rate,sessions",Vaibhav,open,no
+V051,6.7,E4 at QBER 0.5%: success rate / mean sessions,100% / 1.00,"e4_vaibhav-laptop_20261208.json :: qber[0.5].success_rate,sessions",Vaibhav,open,no
+V052,6.7,E4 at QBER 1.0%: success rate / mean sessions,100% / 1.10,"e4_vaibhav-laptop_20261208.json :: qber[1.0].success_rate,sessions",Vaibhav,open,no
+V053,6.7,E4 at QBER 2.0%: success rate / mean sessions,100% / 1.07,"e4_vaibhav-laptop_20261208.json :: qber[2.0].success_rate,sessions",Vaibhav,open,no
+V054,6.7,E4 at QBER 3.0%: success rate / mean sessions,100% / 1.00,"e4_vaibhav-laptop_20261208.json :: qber[3.0].success_rate,sessions",Vaibhav,open,no
+V055,6.7,E4 at QBER 5.0%: success rate / mean sessions,100% / 1.00,"e4_vaibhav-laptop_20261208.json :: qber[5.0].success_rate,sessions",Vaibhav,open,no
+V056,6.7,E4 at QBER 7.0%: success rate / mean sessions,100% / 1.00,"e4_vaibhav-laptop_20261208.json :: qber[7.0].success_rate,sessions",Vaibhav,open,no
+V057,6.7,E4 at QBER 9.0%: success rate / mean sessions,100% / 1.00,"e4_vaibhav-laptop_20261208.json :: qber[9.0].success_rate,sessions",Vaibhav,open,no
+V058,6.7,E4 at QBER 11.0%: success rate / mean sessions,90% / 2.60,"e4_vaibhav-laptop_20261208.json :: qber[11.0].success_rate,sessions",Vaibhav,open,no
+V059,6.7,E4 at QBER 13.0%: success rate / mean sessions,0% / 6.00,"e4_vaibhav-laptop_20261208.json :: qber[13.0].success_rate,sessions",Vaibhav,open,no
+V060,6.7,BB84 abort limit on the QBER estimate,0.11,e4_vaibhav-laptop_20261208.json :: meta.abort_qber,Vaibhav,open,no
+V061,"4.1, Table 4.1",ML-KEM-512 sizes ek / dk / ct / ss (B),800 / 1632 / 768 / 32,e1_vaibhav-laptop_20261208.json :: FIPS 203 (code: key_layer.FIPS203_SIZES),Vaibhav,open,no
+V062,"4.1, Table 4.1",ML-KEM-768 sizes ek / dk / ct / ss (B),1184 / 2400 / 1088 / 32,e1_vaibhav-laptop_20261208.json :: FIPS 203 (code: key_layer.FIPS203_SIZES),Vaibhav,open,no
+V063,"4.1, Table 4.1",ML-KEM-1024 sizes ek / dk / ct / ss (B),1568 / 3168 / 1568 / 32,e1_vaibhav-laptop_20261208.json :: FIPS 203 (code: key_layer.FIPS203_SIZES),Vaibhav,open,no
+V064,Table 4.2,"machine, Python, liboqs and package versions",12th Gen Intel(R) Core(TM) i5-12450H; Python 3.14.5; liboqs 0.16.0; cryptography 50.0.2; numpy 2.5.5; scipy 1.18.1; psutil 7.2.2,e1_vaibhav-laptop_20261208.json :: meta,Vaibhav,open,no

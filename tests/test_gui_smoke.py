@@ -1,0 +1,89 @@
+"""T12: GUI smoke test (keygen, hide, extract, benchmark tab). Skipped where no display is available."""
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+pytest.importorskip("container_header")
+tk = pytest.importorskip("tkinter")
+from scipy.io import wavfile  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
+import gui_real as G  # noqa: E402
+
+PW = "gui-test-passphrase"
+
+
+@pytest.fixture()
+def app(tmp_path):
+    try:
+        a = G.App(interactive=False)
+    except tk.TclError:
+        pytest.skip("no display available for Tk")
+    a.v["backend"].set("pure-python")
+    a.refresh_banner()                      # the dropdown event does this for a person; a test must call it
+    yield a
+    a.destroy()
+
+
+@pytest.fixture()
+def files(tmp_path):
+    wavfile.write(str(tmp_path / "c.wav"), 44100, np.random.default_rng(2).normal(0, 1500, 8 * 44100).astype(np.int16))
+    (tmp_path / "m.txt").write_bytes(b"gui secret " * 40)
+    return tmp_path
+
+
+def test_four_tabs_and_banner(app):
+    assert list(app.tabs) == ["Keygen", "Hide", "Extract", "Benchmark"]
+    assert "back-end" in app.v["banner"].get() and "pure-python" in app.v["banner"].get()
+
+
+def test_keygen_hide_extract_through_the_gui(app, files):
+    app.v["kg_out"].set(str(files / "k"))
+    app.v["kg_pass"].set(PW)
+    app.v["kg_pass2"].set(PW)
+    app.run_keygen()
+    assert app.v["status"].get().startswith("OK") and app.v["kg_pass"].get() == ""        # passphrase cleared
+    app.v["hy_carrier"].set(str(files / "c.wav"))
+    app.v["hy_file"].set(str(files / "m.txt"))
+    app.v["hy_out"].set(str(files / "s.wav"))
+    app.show_capacity()
+    assert "20640" in app.v["info"].get()
+    app.run_hide()
+    assert app.v["status"].get().startswith("OK") and (files / "s.wav").exists()
+    app.v["ex_out"].set(str(files / "o.txt"))
+    app.v["ex_pass"].set("not the passphrase")
+    app.run_extract()
+    assert app.v["status"].get().startswith("Error") and "Wrong passphrase" in app.v["status"].get()
+    assert not (files / "o.txt").exists() and app.v["ex_pass"].get() == ""
+    app.v["ex_pass"].set(PW)
+    app.run_extract()
+    assert app.v["status"].get().startswith("OK")
+    assert (files / "o.txt").read_bytes() == (files / "m.txt").read_bytes()
+
+
+def test_errors_are_shown_not_raised(app, files):
+    app.v["kg_pass"].set("short")
+    app.v["kg_pass2"].set("short")
+    app.run_keygen()
+    assert "at least 8" in app.v["status"].get()
+    app.v["kg_pass"].set(PW)
+    app.v["kg_pass2"].set("different one")
+    app.run_keygen()
+    assert "differ" in app.v["status"].get()
+    app.v["hy_carrier"].set(str(files / "missing.wav"))
+    app.run_hide()
+    assert app.v["status"].get().startswith("Error")
+
+
+def test_benchmark_tab_runs_a_command_and_logs_output(app):
+    app.run_benchmark(command=[sys.executable, "-c", "print('bench ok')"])
+    t0 = time.time()
+    while app._bench_running and time.time() - t0 < 20:
+        app.update()
+        time.sleep(0.05)
+    app.update()
+    assert not app._bench_running
+    assert "bench ok" in app.log.get("1.0", "end") and "benchmark finished" in app.v["status"].get()

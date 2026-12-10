@@ -5,3 +5,9 @@ pqc_stego_results.xlsx
 tmp_test/
 keys/
 dk_*.bin
+
+# Week 4: demo output and builds
+demo_out/
+dist/
+build/
+*.spec

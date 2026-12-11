@@ -43,6 +43,7 @@ class App(tk.Tk):
         cb.bind("<<ComboboxSelected>>", lambda e: self.refresh_banner())
         ttk.Label(top, textvariable=self.v["banner"], foreground="#444").pack(side="left", padx=8)
         nb = ttk.Notebook(self)
+        self.nb = nb
         nb.pack(fill="both", expand=True, padx=8, pady=4)
         self.tabs = {}
         for name, builder in (("Keygen", self._tab_keygen), ("Hide", self._tab_hide), ("Extract", self._tab_extract),
@@ -99,6 +100,10 @@ class App(tk.Tk):
         ttk.Label(f, text="Quick benchmark check (3 trials, a dry run: not report data).\nThe real timing runs use tools\\harness.py "
                           "on a quiet machine.", justify="left").pack(anchor="w")
         ttk.Button(f, text="Run quick benchmark (E1 + E4, dry run)", command=self.run_benchmark).pack(anchor="w", pady=8)
+
+    def select_tab(self, name):
+        self.nb.select(self.tabs[name])
+        self.update_idletasks()
 
     # ------------------------------------------------------------------ status helpers
     def say(self, text):
@@ -216,9 +221,14 @@ class App(tk.Tk):
         self.after(100, self._poll)
 
 
-def main():
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if "--screenshots" in argv:                       # python code\gui_real.py --screenshots [--out DIR]
+        import gui_screenshots
+        out = argv[argv.index("--out") + 1] if "--out" in argv else None
+        return gui_screenshots.main(out)
     App().mainloop()
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

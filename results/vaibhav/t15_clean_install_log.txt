@@ -1,0 +1,192 @@
+T15 clean install, branch dev-vaibhav 
+Cloning into 'C:\Users\Lenovo\AppData\Local\Temp\pqc_clean_test'...
+Updating files:   6% (29/440)Updating files:   7% (31/440)Updating files:   8% (36/440)Updating files:   9% (40/440)Updating files:  10% (44/440)Updating files:  11% (49/440)Updating files:  12% (53/440)Updating files:  13% (58/440)Updating files:  14% (62/440)Updating files:  15% (66/440)Updating files:  16% (71/440)Updating files:  17% (75/440)Updating files:  18% (80/440)Updating files:  19% (84/440)Updating files:  20% (88/440)Updating files:  21% (93/440)Updating files:  22% (97/440)Updating files:  23% (102/440)Updating files:  24% (106/440)Updating files:  25% (110/440)Updating files:  26% (115/440)Updating files:  27% (119/440)Updating files:  28% (124/440)Updating files:  29% (128/440)Updating files:  30% (132/440)Updating files:  31% (137/440)Updating files:  32% (141/440)Updating files:  33% (146/440)Updating files:  34% (150/440)Updating files:  35% (154/440)Updating files:  36% (159/440)Updating files:  37% (163/440)Updating files:  38% (168/440)Updating files:  39% (172/440)Updating files:  40% (176/440)Updating files:  41% (181/440)Updating files:  42% (185/440)Updating files:  43% (190/440)Updating files:  44% (194/440)Updating files:  45% (198/440)Updating files:  46% (203/440)Updating files:  47% (207/440)Updating files:  48% (212/440)Updating files:  49% (216/440)Updating files:  50% (220/440)Updating files:  51% (225/440)Updating files:  52% (229/440)Updating files:  53% (234/440)Updating files:  54% (238/440)Updating files:  55% (242/440)Updating files:  56% (247/440)Updating files:  57% (251/440)Updating files:  58% (256/440)Updating files:  59% (260/440)Updating files:  60% (264/440)Updating files:  61% (269/440)Updating files:  62% (273/440)Updating files:  63% (278/440)Updating files:  64% (282/440)Updating files:  65% (286/440)Updating files:  66% (291/440)Updating files:  67% (295/440)Updating files:  68% (300/440)Updating files:  69% (304/440)Updating files:  70% (308/440)Updating files:  71% (313/440)Updating files:  72% (317/440)Updating files:  73% (322/440)Updating files:  74% (326/440)Updating files:  75% (330/440)Updating files:  76% (335/440)Updating files:  77% (339/440)Updating files:  78% (344/440)Updating files:  79% (348/440)Updating files:  80% (352/440)Updating files:  81% (357/440)Updating files:  82% (361/440)Updating files:  83% (366/440)Updating files:  84% (370/440)Updating files:  85% (374/440)Updating files:  86% (379/440)Updating files:  87% (383/440)Updating files:  88% (388/440)Updating files:  89% (392/440)Updating files:  90% (396/440)Updating files:  91% (401/440)Updating files:  92% (405/440)Updating files:  93% (410/440)Updating files:  94% (414/440)Updating files:  95% (418/440)Updating files:  96% (423/440)Updating files:  97% (427/440)Updating files:  98% (432/440)Updating files:  99% (436/440)Updating files: 100% (440/440)Updating files: 100% (440/440), done.
+Requirement already satisfied: pip in .\venv\Lib\site-packages (26.1.1)
+Collecting pip
+  Downloading pip-26.3.1-py3-none-any.whl.metadata (4.6 kB)
+Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+   ---------------------------------------- 2.0/2.0 MB 4.3 MB/s  0:00:00
+Installing collected packages: pip
+  Attempting uninstall: pip
+    Found existing installation: pip 26.1.1
+    Uninstalling pip-26.1.1:
+      Successfully uninstalled pip-26.1.1
+Successfully installed pip-26.3.1
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting numpy==2.5.5 (from -r requirements.txt (line 4))
+  Using cached numpy-2.5.5-cp314-cp314-win_amd64.whl.metadata (6.6 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting scipy==1.18.1 (from -r requirements.txt (line 5))
+  Using cached scipy-1.18.1-cp314-cp314-win_amd64.whl.metadata (61 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting cryptography==50.0.2 (from -r requirements.txt (line 6))
+  Using cached cryptography-50.0.2-cp311-abi3-win_amd64.whl.metadata (4.4 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting openpyxl==3.1.5 (from -r requirements.txt (line 7))
+  Using cached openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting matplotlib==3.11.2 (from -r requirements.txt (line 8))
+  Using cached matplotlib-3.11.2-cp314-cp314-win_amd64.whl.metadata (80 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting psutil==7.2.2 (from -r requirements.txt (line 9))
+  Using cached psutil-7.2.2-cp37-abi3-win_amd64.whl.metadata (22 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting pytest==9.2.0 (from -r requirements.txt (line 10))
+  Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting liboqs-python==0.16.0.2 (from -r requirements.txt (line 11))
+  Using cached liboqs_python-0.16.0.2-py3-none-any.whl.metadata (14 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting cffi>=2.0.0 (from cryptography==50.0.2->-r requirements.txt (line 6))
+  Using cached cffi-2.1.1-cp314-cp314-win_amd64.whl.metadata (2.6 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting et-xmlfile (from openpyxl==3.1.5->-r requirements.txt (line 7))
+  Using cached et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting contourpy>=1.0.1 (from matplotlib==3.11.2->-r requirements.txt (line 8))
+  Using cached contourpy-1.4.0-cp314-cp314-win_amd64.whl.metadata (3.8 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting cycler>=0.10 (from matplotlib==3.11.2->-r requirements.txt (line 8))
+  Using cached cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting fonttools>=4.28.2 (from matplotlib==3.11.2->-r requirements.txt (line 8))
+  Using cached fonttools-4.69.1-cp314-cp314-win_amd64.whl.metadata (150 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting kiwisolver>=1.3.1 (from matplotlib==3.11.2->-r requirements.txt (line 8))
+  Using cached kiwisolver-1.5.1-cp314-cp314-win_amd64.whl.metadata (5.2 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting packaging>=20.0 (from matplotlib==3.11.2->-r requirements.txt (line 8))
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting pillow>=9 (from matplotlib==3.11.2->-r requirements.txt (line 8))
+  Using cached pillow-13.0.0-cp314-cp314-win_amd64.whl.metadata (9.3 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting pyparsing>=3 (from matplotlib==3.11.2->-r requirements.txt (line 8))
+  Using cached pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting python-dateutil>=2.7 (from matplotlib==3.11.2->-r requirements.txt (line 8))
+  Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting colorama>=0.4 (from pytest==9.2.0->-r requirements.txt (line 10))
+  Using cached colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting iniconfig>=2 (from pytest==9.2.0->-r requirements.txt (line 10))
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting pluggy<2,>=1.6 (from pytest==9.2.0->-r requirements.txt (line 10))
+  Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting pygments>=2.15 (from pytest==9.2.0->-r requirements.txt (line 10))
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2->-r requirements.txt (line 6))
+  Using cached pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+WARNING: Cache entry deserialization failed, entry ignored
+WARNING: Cache entry deserialization failed, entry ignored
+Collecting tzdata (from python-dateutil>=2.7->matplotlib==3.11.2->-r requirements.txt (line 8))
+  Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Using cached numpy-2.5.5-cp314-cp314-win_amd64.whl (12.7 MB)
+Using cached scipy-1.18.1-cp314-cp314-win_amd64.whl (37.4 MB)
+Using cached cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+Using cached openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+Using cached matplotlib-3.11.2-cp314-cp314-win_amd64.whl (9.5 MB)
+Using cached psutil-7.2.2-cp37-abi3-win_amd64.whl (137 kB)
+Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+Using cached liboqs_python-0.16.0.2-py3-none-any.whl (21 kB)
+Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Using cached cffi-2.1.1-cp314-cp314-win_amd64.whl (187 kB)
+Using cached colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Using cached contourpy-1.4.0-cp314-cp314-win_amd64.whl (240 kB)
+Using cached cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Using cached fonttools-4.69.1-cp314-cp314-win_amd64.whl (3.0 MB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached kiwisolver-1.5.1-cp314-cp314-win_amd64.whl (72 kB)
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Using cached pillow-13.0.0-cp314-cp314-win_amd64.whl (7.3 MB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Using cached pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Using cached et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyparsing, pygments, pycparser, psutil, pluggy, pillow, packaging, numpy, liboqs-python, kiwisolver, iniconfig, fonttools, et-xmlfile, cycler, colorama, scipy, python-dateutil, pytest, openpyxl, contourpy, cffi, matplotlib, cryptography
+
+Successfully installed cffi-2.1.1 colorama-0.4.6 contourpy-1.4.0 cryptography-50.0.2 cycler-0.12.1 et-xmlfile-2.0.0 fonttools-4.69.1 iniconfig-2.3.1 kiwisolver-1.5.1 liboqs-python-0.16.0.2 matplotlib-3.11.2 numpy-2.5.5 openpyxl-3.1.5 packaging-26.4 pillow-13.0.0 pluggy-1.7.0 psutil-7.2.2 pycparser-3.12 pygments-2.21.0 pyparsing-3.3.3 pytest-9.2.0 python-dateutil-4.0.0 scipy-1.18.1 tzdata-2026.6
+liboqs-python faulthandler is disabled
+liboqs 0.16.0
+........................................................................ [ 24%]
+........................s.s............................................. [ 48%]
+......................s................................................. [ 72%]
+........................................................................ [ 96%]
+...........                                                              [100%]
+296 passed, 3 skipped in 135.89s (0:02:15)
+liboqs-python faulthandler is disabled
+ML-KEM back-end: liboqs
+carrier capacity: 25800 B, payload 1500 B
+  PASS  liboqs / pqc / CBC+HMAC 
+  PASS  liboqs / pqc / GCM 
+  PASS  liboqs / hybrid-x25519 / CBC+HMAC 
+  PASS  liboqs / hybrid-x25519 / GCM 
+  PASS  liboqs / hybrid-qkdsim / CBC+HMAC 
+  PASS  liboqs / hybrid-qkdsim / GCM 
+  PASS  pure-python / pqc / CBC+HMAC 
+  PASS  pure-python / pqc / GCM 
+  PASS  pure-python / hybrid-x25519 / CBC+HMAC 
+  PASS  pure-python / hybrid-x25519 / GCM 
+  PASS  pure-python / hybrid-qkdsim / CBC+HMAC 
+  PASS  pure-python / hybrid-qkdsim / GCM 
+  PASS  wrong passphrase is refused 
+  PASS  wrong key pair is refused 
+  PASS  missing QKD key file is refused 
+  PASS  payload too large is refused, no output 
+  PASS  no output after any failure 
+
+17 passed, 0 failed, 0 skipped
+
+=== Which ML-KEM back-end is active ===
+liboqs-python faulthandler is disabled
+ML-KEM back-end: liboqs
+Carrier: speech1.wav   capacity 51660 bytes
+
+=== 1. Receiver creates the key pair (the secret key is stored encrypted with the passphrase) ===
+public key: receiver_768.ek
+secret key: receiver_768.dk.enc (encrypted)
+
+=== 2. Sender hides the file inside the audio (mode pqc, AES-CBC + HMAC) ===
+hidden 1220 bytes; stego file stego.wav; PSNR original vs stego: 93.8 dB (higher = less audible change)
+
+=== 3. Receiver extracts the file with the right key and passphrase ===
+recovered file identical to the original: True
+
+=== 4. Failure cases: nothing is written and the error does not leak anything ===
+wrong passphrase         refused: Wrong passphrase, or the secret key file is damaged.
+another receiver's key   refused: wrong key, wrong QKD key file, or damaged stego file (authentication failed)
+tampered audio           refused: wrong key, wrong QKD key file, or damaged stego file (authentication failed)
+
+No output files after failures: True
+
+DEMO PASSED
+CLEAN INSTALL TEST PASSED 

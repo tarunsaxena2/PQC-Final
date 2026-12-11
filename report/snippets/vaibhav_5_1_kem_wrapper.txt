@@ -1,0 +1,50 @@
+# from code/key_layer/liboqs_backend.py  (commit 446fd1a, nearest tag week3-key-layer)
+
+def keygen(level: int = 768):
+    check_level(level)
+    oqs = _oqs()
+    with oqs.KeyEncapsulation(f"ML-KEM-{level}") as kem:
+        ek = kem.generate_keypair()
+        dk = kem.export_secret_key()
+    return bytes(ek), bytes(dk)
+
+def encaps(ek: bytes):
+    oqs = _oqs()
+    level = {800: 512, 1184: 768, 1568: 1024}.get(len(ek))
+    if level is None:
+        raise KeyLayerError("encapsulation key has an unknown length")
+    with oqs.KeyEncapsulation(f"ML-KEM-{level}") as kem:
+        ct, ss = kem.encap_secret(ek)
+    return bytes(ct), bytes(ss)
+
+def decaps(dk: bytes, ct: bytes):
+    oqs = _oqs()
+    level = {1632: 512, 2400: 768, 3168: 1024}.get(len(dk))
+    if level is None:
+        raise KeyLayerError("decapsulation key has an unknown length")
+    with oqs.KeyEncapsulation(f"ML-KEM-{level}", dk) as kem:
+        return bytes(kem.decap_secret(ct))
+
+# from code/key_layer/selector.py  (commit 446fd1a, nearest tag week3-key-layer)
+
+def select_backend(name: str = "auto", level: int = 768) -> Backend:
+    """name: 'auto' (liboqs, then pure-Python), or 'liboqs' / 'openssl' / 'pure-python'."""
+    check_level(level)
+    if name in (None, "auto"):
+        for n in AUTO_ORDER:
+            try:
+                b = _probe(n)
+            except Exception:
+                continue
+            if level in b.levels:
+                return b
+        raise KeyLayerError("no ML-KEM back-end is available")
+    try:
+        b = _probe(name)
+    except KeyLayerError:
+        raise
+    except Exception as exc:
+        raise KeyLayerError(f"back-end {name} is not available: {exc.__class__.__name__}") from None
+    if level not in b.levels:
+        raise KeyLayerError(f"{name} does not support ML-KEM-{level}")
+    return b

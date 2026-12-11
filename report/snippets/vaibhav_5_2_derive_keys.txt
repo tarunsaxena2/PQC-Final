@@ -1,0 +1,20 @@
+# from code/key_layer/interface.py  (commit 446fd1a, nearest tag week3-key-layer)
+
+HKDF_INFO = b"pqc-stego-v1"
+
+K_AES_LEN, K_PERM_LEN, K_MAC_LEN = 16, 16, 32
+
+OKM_LEN = K_AES_LEN + K_PERM_LEN + K_MAC_LEN
+
+def derive_keys(ss: bytes, k_qkd: bytes | None = None) -> bytes:
+    """HKDF-SHA256 -> 64 B. Hybrid modes pass k_qkd (ss || k_qkd is the input)."""
+    if not isinstance(ss, (bytes, bytearray)) or len(ss) != 32:
+        raise KeyLayerError("shared secret must be exactly 32 bytes")
+    ikm = bytes(ss) + (bytes(k_qkd) if k_qkd is not None else b"")
+    return HKDF(algorithm=hashes.SHA256(), length=OKM_LEN, salt=None, info=HKDF_INFO).derive(ikm)
+
+def split_keys(okm: bytes) -> tuple[bytes, bytes, bytes]:
+    """64 B -> (K_AES 16 B, K_perm 16 B, K_MAC 32 B)."""
+    if len(okm) != OKM_LEN:
+        raise KeyLayerError(f"derived key block must be {OKM_LEN} bytes")
+    return okm[:16], okm[16:32], okm[32:64]

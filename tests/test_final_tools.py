@@ -69,3 +69,18 @@ def test_final_check_passes_a_clean_minimal_repo(tmp_path):
     assert res["requirements.txt pinned"] == "PASS" and res["README.md present"] == "PASS"
     assert res["no keys, venv or caches tracked by git"] == "PASS" and res["no merge-conflict markers"] == "PASS"
     assert res["working tree committed"] == "PASS"
+
+
+def test_local_output_folders_warn_but_do_not_fail(tmp_path):
+    g = make_repo(tmp_path)
+    (tmp_path / "requirements.txt").write_text("numpy==1.0\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text("x" * 600, encoding="utf-8")
+    (tmp_path / "references_local" / "pdfs").mkdir(parents=True)
+    (tmp_path / "references_local" / "pdfs" / "a.pdf").write_bytes(b"%PDF")
+    (tmp_path / "audio" / "demo_out").mkdir(parents=True)
+    (tmp_path / "audio" / "demo_out" / "s.wav").write_bytes(b"RIFF")
+    g("add", ".")
+    g("commit", "-qm", "x")
+    res = {n: s for n, s, _ in FC.run_checks(tmp_path)}
+    assert res["no keys, venv or caches tracked by git"] == "PASS"
+    assert res["no local output folders tracked"] == "WARN"

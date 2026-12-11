@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code"))
-SECRET_PATTERNS = (".dk.enc", "sim_qkd.key", "keys/", "venv/", "__pycache__", ".pyc", "demo_out/", "references_local/")
+SECRET_PATTERNS = (".dk.enc", "sim_qkd.key", "keys/", "venv/", "__pycache__", ".pyc")
+LOCAL_PATTERNS = ("demo_out/", "references_local/", "dist/", "build/")
 
 
 def git(root, *args):
@@ -60,6 +61,9 @@ def run_checks(root=ROOT, run_tests=False):
         add(label, "PASS" if c >= n else "FAIL", f"{c} found, need {n}")
     leaked = [t for t in tracked if any(p in t.replace("\\", "/") for p in SECRET_PATTERNS)]
     add("no keys, venv or caches tracked by git", "FAIL" if leaked else "PASS", ", ".join(leaked[:5]))
+    local = [t for t in tracked if any(p in t.replace("\\", "/") for p in LOCAL_PATTERNS)]
+    add("no local output folders tracked", "WARN" if local else "PASS",
+        (", ".join(local[:4]) + " ... move reference PDFs to references\\ and ask the owner about generated outputs") if local else "")
     rc, grep = git(root, "grep", "-n", "-I", "^<<<<<<< ", "--", ".")
     add("no merge-conflict markers", "FAIL" if grep.strip() else "PASS", grep.strip().splitlines()[0] if grep.strip() else "")
     bom = [t for t in tracked if t.endswith((".py", ".bat")) and (root / t).is_file() and (root / t).read_bytes()[:3] == b"\xef\xbb\xbf"]
@@ -67,7 +71,8 @@ def run_checks(root=ROOT, run_tests=False):
     big = [t for t in tracked if (root / t).is_file() and (root / t).stat().st_size > 25_000_000]
     add("no file over 25 MB tracked", "WARN" if big else "PASS", ", ".join(big[:3]))
     tags = git(root, "tag", "-l")[1].split()
-    add("tag week3-key-layer", "PASS" if "week3-key-layer" in tags else "WARN", "create it after committing the results")
+    add("tag week3-key-layer", "PASS" if "week3-key-layer" in tags else "WARN",
+        "" if "week3-key-layer" in tags else "create it after committing the results")
     dirty = git(root, "status", "--porcelain")[1].strip()
     add("working tree committed", "WARN" if dirty else "PASS", f"{len(dirty.splitlines())} uncommitted change(s)" if dirty else "")
     add("Python version", "PASS" if sys.version_info[:2] == (3, 14) else "WARN", sys.version.split()[0])

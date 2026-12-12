@@ -85,7 +85,7 @@ def main(argv=None):
             break
     if args.merge and all(v in ("ok", "external") for v in status.values()):
         print("\n===== merge =====")
-        rc = subprocess.run([sys.executable, str(TOOLS / "merge_results.py")]).returncode
+        rc = subprocess.run([sys.executable, str(TOOLS / "merge_final_results.py")]).returncode
         status["merge"] = "ok" if rc == 0 else f"FAILED (exit {rc})"
     print("\nSummary:", ", ".join(f"{k}: {v}" for k, v in status.items()))
     return 0 if all(v in ("ok", "external") for v in status.values()) else 1

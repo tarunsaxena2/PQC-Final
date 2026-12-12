@@ -50,7 +50,7 @@ def run_checks(root=ROOT, run_tests=False):
         except ValueError as exc:
             add("results workbook and JSON", "FAIL", str(exc))
     else:
-        add("results workbook and JSON", "FAIL", "run tools\\merge_results.py")
+        add("results workbook and JSON", "FAIL", "run tools\\merge_final_results.py")
     for p in ("e1", "e2", "e4"):
         hits = [h for h in glob.glob(str(root / "results" / "vaibhav" / f"{p}_*.json"))]
         real = [h for h in hits if not json.loads(Path(h).read_text(encoding="utf-8")).get("meta", {}).get("dry_run")]

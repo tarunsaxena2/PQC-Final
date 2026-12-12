@@ -4,7 +4,7 @@ call venv\Scripts\activate.bat
 echo == 1. full test suite (writes the junit file for the test table) ==
 python -m pytest tests -q --junitxml=results\vaibhav\pytest_junit.xml
 echo == 2. workbook: results\final_results.xlsx and .json ==
-python tools\merge_results.py || goto fail
+python tools\merge_final_results.py || goto fail
 echo == 3. tables and figures from the results ==
 python tools\make_report_tables.py || goto fail
 python tools\make_static_tables.py || goto fail

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import harness as H  # noqa: E402
 import make_diagrams as D  # noqa: E402
 import make_test_table as T  # noqa: E402
-import merge_results as M  # noqa: E402
+import merge_final_results as M  # noqa: E402
 from key_layer import benchlib as B  # noqa: E402
 
 META = {k: "x" for k in B.META_KEYS}

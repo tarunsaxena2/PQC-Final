@@ -1,0 +1,10 @@
+ID,reference,expected_file_name,source_link,open_access,downloaded,date,notes
+28,"Cheddad et al. 2010, Signal Processing",28_cheddad_2010.pdf,https://doi.org/10.1016/j.sigpro.2009.08.010,no (paywalled),no,,"library request. Image-only survey, see claim_check_T13.md"
+29,"Fridrich 2009, Cambridge UP (book)",29_fridrich_2009.pdf,Cambridge Core (ISBN 9780521190190),no (book),no,,library request
+30,"Ahmed, Natarajan, Rao 1974",30_ahmed_1974.pdf,https://doi.org/10.1109/T-C.1974.223784,no (IEEE),no,,library request
+31,"Chen, Wornell 2001",31_chen_2001.pdf,https://dsp-group.mit.edu/wp-content/uploads/2024/11/QuantizationIndexMod.pdf,yes (authors' group copy),no,,download and check the DOI
+32,Cox et al. 2008 (book),32_cox_2008.pdf,Elsevier / Morgan Kaufmann (ISBN 9780123725851),no (book),no,,library request
+33,NIST FIPS 197-upd1,33_nist_2023.pdf,https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf,yes,no,,download
+34,NIST SP 800-38A,34_dworkin_2001.pdf,https://doi.org/10.6028/NIST.SP.800-38A,yes,no,,download
+35,"Webster et al. 2026, arXiv:2602.11457",35_webster_2026.pdf,https://arxiv.org/abs/2602.11457,yes,no,,download v2
+36,"Pappalardo et al. 2026, ePrint 2026/2665",36_pappalardo_2026.pdf,https://eprint.iacr.org/2026/2665,yes (CC BY),no,,download revised version

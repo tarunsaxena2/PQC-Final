@@ -13,3 +13,11 @@ build/
 *.spec
 code/results_final.*
 results/vaibhav/dry_run/
+__pycache__/
+*.pyc
+tmp_test/
+results/vaibhav/dry_run/
+__pycache__/
+*.pyc
+tmp_test/
+results/vaibhav/dry_run/

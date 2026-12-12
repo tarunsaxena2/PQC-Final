@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "date": "2026-12-08 09:47:37",
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "cores_physical": 8,
+    "cores_logical": 12,
+    "ram_gib": 15.73,
+    "cryptography": "50.0.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "psutil": "7.2.2",
+    "liboqs_python": "0.16.0.2",
+    "liboqs": true,
+    "liboqs_version": "0.16.0",
+    "backend_filter": "simulation",
+    "mem_mode": "isolated",
+    "power_plan": "High performance",
+    "windows_version": "10.0.26300",
+    "timing": "time.perf_counter, warm-ups first, population stdev",
+    "sk_bytes_note": "sk_bytes is the FIPS 203 dk size; OpenSSL keeps a 64-byte seed instead",
+    "wrapper_note": "rows use key_layer back-ends (liboqs: a new liboqs context per call, as in the team script)",
+    "dry_run": false,
+    "qubits_per_session": 8192,
+    "qber_points_pct": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      3.0,
+      5.0,
+      7.0,
+      9.0,
+      11.0,
+      13.0
+    ],
+    "abort_qber": 0.11,
+    "max_sessions": 6
+  },
+  "qber": [
+    {
+      "qber_pct": 0.0,
+      "time_ms": 0.7713400176726282,
+      "sifted": 4101.2,
+      "leaked": 106.53333333333333,
+      "classical_bytes": 2190.6666666666665,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 30,
+      "time_std_ms": 0.09933825819391734
+    },
+    {
+      "qber_pct": 0.5,
+      "time_ms": 1.1753333344434698,
+      "sifted": 4083.366666666667,
+      "leaked": 242.0,
+      "classical_bytes": 2206.9666666666667,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 30,
+      "time_std_ms": 0.12388490420325537
+    },
+    {
+      "qber_pct": 1.0,
+      "time_ms": 1.8326833300913374,
+      "sifted": 4092.766666666667,
+      "leaked": 384.23333333333335,
+      "classical_bytes": 2447.1666666666665,
+      "sessions": 1.1,
+      "success_rate": 1.0,
+      "trials": 30,
+      "time_std_ms": 0.4623510235681811
+    },
+    {
+      "qber_pct": 2.0,
+      "time_ms": 2.7793499951561293,
+      "sifted": 4100.733333333334,
+      "leaked": 665.3666666666667,
+      "classical_bytes": 2410.8333333333335,
+      "sessions": 1.0666666666666667,
+      "success_rate": 1.0,
+      "trials": 30,
+      "time_std_ms": 0.6401125244305045
+    },
+    {
+      "qber_pct": 3.0,
+      "time_ms": 3.355966683011502,
+      "sifted": 4112.166666666667,
+      "leaked": 957.6,
+      "classical_bytes": 2297.233333333333,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 30,
+      "time_std_ms": 0.41264942558189516
+    },
+    {
+      "qber_pct": 5.0,
+      "time_ms": 4.890246666036546,
+      "sifted": 4097.8,
+      "leaked": 1434.8333333333333,
+      "classical_bytes": 2356.4333333333334,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 30,
+      "time_std_ms": 0.4621733243415151
+    },
+    {
+      "qber_pct": 7.0,
+      "time_ms": 6.138916662894189,
+      "sifted": 4099.4,
+      "leaked": 1940.6666666666667,
+      "classical_bytes": 2419.6666666666665,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 30,
+      "time_std_ms": 0.47197021080376167
+    },
+    {
+      "qber_pct": 9.0,
+      "time_ms": 7.436709994605432,
+      "sifted": 4102.633333333333,
+      "leaked": 2371.9333333333334,
+      "classical_bytes": 2473.5666666666666,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 30,
+      "time_std_ms": 0.6253253948479034
+    },
+    {
+      "qber_pct": 11.0,
+      "time_ms": 10.017566670042774,
+      "sifted": 4103.633333333333,
+      "leaked": 2555.0666666666666,
+      "classical_bytes": 6063.4,
+      "sessions": 2.6,
+      "success_rate": 0.9,
+      "trials": 30,
+      "time_std_ms": 4.259686424402844
+    },
+    {
+      "qber_pct": 13.0,
+      "time_ms": 2.662896663726618,
+      "sifted": 4086.1666666666665,
+      "leaked": 0.0,
+      "classical_bytes": 13125.2,
+      "sessions": 6.0,
+      "success_rate": 0.0,
+      "trials": 30,
+      "time_std_ms": 3.9541057385342784
+    }
+  ]
+}

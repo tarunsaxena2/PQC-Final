@@ -1,0 +1,52 @@
+# Capacity check before embedding
+# source: code/audio_layer/audio_core.py
+
+def free_body_bytes(clip, header_len):
+    """Bytes left for the body after the header (never negative)."""
+    return max(0, capacity(clip) - header_len)
+
+def max_file_bytes(body_capacity, mode="cbc"):
+    """Largest plaintext file that fits in a body of body_capacity bytes.
+
+    cbc: body = IV 16 + ciphertext (padded to 16, always 1..16 pad bytes) + HMAC 32
+    gcm: body = nonce 12 + ciphertext (no padding) + tag 16
+    Returns -1 if even an empty file does not fit.
+    """
+    if mode == "cbc":
+        blocks = (body_capacity - 16 - 32) // 16        # ciphertext blocks that fit
+        return -1 if blocks < 1 else (blocks - 1) * 16 + 15
+    if mode == "gcm":
+        n = body_capacity - 12 - 16
+        return -1 if n < 0 else n
+    raise ValueError("mode must be 'cbc' or 'gcm'")
+
+def check_fits(clip, header_len, body_len):
+    """Raise PayloadTooLargeError BEFORE anything is embedded or written."""
+    cap = capacity(clip)
+    free = cap - header_len
+    if header_len > cap or body_len > free:
+        raise PayloadTooLargeError(
+            f"payload too large: header {header_len} B + body {body_len} B = "
+            f"{header_len + body_len} B, but this clip holds {cap} B "
+            f"(free for body: {max(0, free)} B)")
+    return free - body_len                               # spare bytes
+
+def embed_all(clip, header, body, k_perm, step=DELTA, out_path=None,
+              dither=True, guard=True):
+    """Header then body. Checks capacity first. Writes the WAV only on success."""
+    import os
+    from pathlib import Path
+    check_fits(clip, len(header), len(body))
+    s = embed_header(clip, header, step, dither=dither, guard=guard)
+    s = embed_body(s, body, k_perm, step, len(header), dither=dither, guard=guard)
+    if out_path is not None:
+        from scipy.io import wavfile
+        out_path = Path(out_path)
+        tmp = out_path.with_name(out_path.name + ".tmp")
+        try:
+            wavfile.write(str(tmp), 44100, s)
+            os.replace(tmp, out_path)                   # file appears only when complete
+        finally:
+            if tmp.exists():
+                tmp.unlink()
+    return s

@@ -1,0 +1,13 @@
+PASS  four tabs present  ['Benchmark', 'Keygen', 'Hide', 'Extract']
+PASS  Benchmark run finished and wrote Excel  
+PASS  Benchmark tables have rows  11 rows
+PASS  Keygen tab  Keys created.
+Public key (give to sender): C:\Users\Lenovo\T
+PASS  Keygen rejects a short passphrase  The passphrase must be at least 8 characters.
+PASS  Hide tab  Done. Stego file written to:
+C:\Users\Lenovo\Tarun_Pqc\tmp_t
+PASS  Extract tab  Done. Hidden file written to:
+C:\Users\Lenovo\Tarun_Pqc\tmp_
+PASS  Extract with wrong key fails cleanly  Wrong key: this private key does not open this stego file. N
+PASS  Extract with wrong passphrase fails cleanly  Wrong passphrase. Nothing was extracted.
+T12 overall: PASS

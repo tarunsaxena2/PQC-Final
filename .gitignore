@@ -7,3 +7,7 @@ keys/
 dk_*.bin
 __pycache__/
 pqc_stego_results.xlsx
+audio/raw/
+audio/stego_tmp/
+results/paste_for_claude*.txt
+results/patch_v7a.py

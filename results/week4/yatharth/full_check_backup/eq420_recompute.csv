@@ -1,0 +1,13 @@
+clip,step,dither,sigma_meas_LSB,margin_step_over_2,margin_over_sigma,P_err_theory
+music1,6.0,on,0.0,3.0,inf,0.000e+00
+music1,6.0,off,0.0,3.0,inf,0.000e+00
+music2,6.0,on,0.0,3.0,inf,0.000e+00
+music2,6.0,off,0.0,3.0,inf,0.000e+00
+music3,6.0,on,0.0,3.0,inf,0.000e+00
+music3,6.0,off,0.0,3.0,inf,0.000e+00
+speech1,6.0,on,0.0,3.0,inf,0.000e+00
+speech1,6.0,off,0.0,3.0,inf,0.000e+00
+speech2,6.0,on,0.0,3.0,inf,0.000e+00
+speech2,6.0,off,0.0,3.0,inf,0.000e+00
+speech3,6.0,on,0.0,3.0,inf,0.000e+00
+speech3,6.0,off,0.0,3.0,inf,0.000e+00

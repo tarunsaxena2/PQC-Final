@@ -11,3 +11,5 @@ demo_out/
 dist/
 build/
 *.spec
+code/results_final.*
+results/vaibhav/dry_run/

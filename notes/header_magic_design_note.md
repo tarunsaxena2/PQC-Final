@@ -1,4 +1,4 @@
-﻿# Header / magic design note (container v1)
+# Header / magic design note (container v1)
 
 Decision: keep a 4-byte plaintext magic "PQCS" in v1.
 

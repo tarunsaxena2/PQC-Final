@@ -1,4 +1,4 @@
-﻿import csv
+import csv
 import importlib.metadata as md
 import platform
 import sys

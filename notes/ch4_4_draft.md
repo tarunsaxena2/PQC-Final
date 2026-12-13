@@ -1,4 +1,4 @@
-﻿4.4 Encryption and integrity of the container body
+4.4 Encryption and integrity of the container body
 
 The payload is protected with AES-128 in CBC mode followed by an HMAC-SHA256 tag (encrypt-then-MAC).
 For a payload P of n bytes, the sender pads P with PKCS#7 padding to P', draws a fresh 16-byte IV

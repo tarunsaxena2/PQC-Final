@@ -1,0 +1,18 @@
+E1 key-exchange benchmark (DRY RUN)  2026-12-05 13:04:03
+PRE-FLIGHT WARNING: power plan is 'Balanced', not High performance
+PRE-FLIGHT WARNING: laptop is running on battery
+  ML-KEM-512                     [liboqs    ] total     0.623 ms  trials 3  proc delta 0.18 MiB (peak_wset)
+  ML-KEM-512                     [pure      ] total     7.040 ms  trials 3  proc delta 0.17 MiB (peak_wset)
+  ML-KEM-768                     [liboqs    ] total     0.755 ms  trials 3  proc delta 0.18 MiB (peak_wset)
+  ML-KEM-768                     [openssl   ] total     0.426 ms  trials 3  proc delta 0.07 MiB (peak_wset)
+  ML-KEM-768                     [pure      ] total    11.368 ms  trials 3  proc delta 0.24 MiB (peak_wset)
+  ML-KEM-1024                    [liboqs    ] total     1.078 ms  trials 3  proc delta 0.18 MiB (peak_wset)
+  ML-KEM-1024                    [openssl   ] total     1.206 ms  trials 3  proc delta 0.08 MiB (peak_wset)
+  ML-KEM-1024                    [pure      ] total    15.377 ms  trials 3  proc delta 0.3 MiB (peak_wset)
+  X25519+ML-KEM-768              [liboqs    ] total     0.948 ms  trials 3  proc delta 2.03 MiB (peak_wset)
+  X25519+ML-KEM-768              [openssl   ] total     0.672 ms  trials 3  proc delta 0.32 MiB (peak_wset)
+  X25519+ML-KEM-768              [pure      ] total    12.772 ms  trials 3  proc delta 2.19 MiB (peak_wset)
+  BB84-sim                       [simulation] total     0.796 ms  trials 3  proc delta 0.42 MiB (peak_wset)
+  Hybrid(ML-KEM-768+BB84-sim)    [liboqs    ] total     1.659 ms  trials 3  proc delta 1.16 MiB (peak_wset)
+
+Saved C:\Users\Lenovo\PQC-Final\results\vaibhav\dry_run\e1_vaibhav-laptop_20261205.json

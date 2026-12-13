@@ -1,4 +1,4 @@
-﻿# Randomness audit (U9) - from git grep of HEAD, dev-vaibhav and tarun/tool-benchmark, 2026-11-27
+# Randomness audit (U9) - from git grep of HEAD, dev-vaibhav and tarun/tool-benchmark, 2026-11-27
 
 | Source | File / line | Generator | Used for | Security-critical? | Finding / action |
 |---|---|---|---|---|---|

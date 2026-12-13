@@ -1,4 +1,4 @@
-﻿import argparse
+import argparse
 import csv
 import os
 import shutil
@@ -14,7 +14,8 @@ import container as c
 
 ROOT = Path(__file__).resolve().parent.parent
 MODES = ["pqc", "hybrid-x25519", "hybrid-qkdsim"]
-LEVEL = 2                                   # ML-KEM-768
+LEVEL = 2  # ML-KEM-768
+MODE_ID = {v: k for k, v in c.MODE_NAMES.items()}
 
 
 def damage(src, dst, rng, n=300):
@@ -87,7 +88,7 @@ def main():
                     else:
                         nokey = "n/a"
 
-                    overhead = c.header_len(LEVEL) + c.body_length(n, gcm) - n
+                    overhead = c.header_len(LEVEL, MODE_ID[mode]) + c.body_length(n, gcm) - n
                     rows.append({
                         "clip": clip.name, "backend": adapter.BACKEND, "mode": mode,
                         "cipher": "GCM" if gcm else "CBC+HMAC", "payload_B": n,

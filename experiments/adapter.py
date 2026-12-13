@@ -1,4 +1,4 @@
-﻿"""adapter.py - the ONLY file that knows the other layers' real function names.
+"""adapter.py - the ONLY file that knows the other layers' real function names.
 Fill in the functions marked TODO once, after Integration Day. E3 and E8 import only from here.
 """
 import sys

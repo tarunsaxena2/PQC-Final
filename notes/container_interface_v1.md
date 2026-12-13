@@ -1,4 +1,4 @@
-﻿# Container layer interface v1 (frozen) - owner: Uday
+# Container layer interface v1 (frozen) - owner: Uday
 
 Import everything from `container` (code\container.py).
 
@@ -35,3 +35,10 @@ Header 1099 B; body overhead 49 to 64 B (CBC) or 28 B (GCM); about 2.2% of 51,65
 
 ## Open point
 hybrid-x25519: where does the sender's X25519 public key (32 B) go? Decision pending.
+
+## Change: hybrid-x25519 header (decided at the Week 3 team vote)
+In mode 1 (hybrid-x25519, level 2 only) the kem_ct field is 1120 B: ML-KEM-768 ciphertext (1088) then the
+sender's X25519 public key (32). The header is 1131 B in that mode (1099 B in the other modes). The key is
+inside the authenticated header, so the MAC and GCM cover it. header_len(level, mode) and ct_len(level, mode)
+take the mode; peek_header_len reads the mode from byte 6 of the 7-byte prefix.
+Key-layer security parameter 512 / 768 / 1024 maps to level 1 / 2 / 3 via container.LEVEL_OF (convert once, in the facade).

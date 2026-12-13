@@ -1,4 +1,4 @@
-﻿# Implementation-security checklist (container layer)
+# Implementation-security checklist (container layer)
 
 - [ ] MAC verified before any decryption (test: test_mac_checked_before_decrypt)
 - [ ] MAC compared with hmac.compare_digest (code\container_crypto.py)

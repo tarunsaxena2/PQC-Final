@@ -1,4 +1,4 @@
-﻿# Open blanks in the front matter
+# Open blanks in the front matter
 
 | Page | Blank | Who must give it | Status |
 |---|---|---|---|

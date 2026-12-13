@@ -1,0 +1,245 @@
+
+===== environment =====
+Python 3.14.10
+branch: yatharth
+
+===== constants and capacity =====
+FRAME, LO, HI, DELTA = 1024, 32, 512, 6.0
+capacity 20 s: 51660
+
+===== results\week1\yatharth\ber_psnr.csv =====
+payload_KiB,BER,PSNR_dB,SNR_dB,dither,stage
+1,0.0,96.09,75.83,on (code default),in-memory int16 (same values a 16-bit WAV would store)
+4,0.0,92.48,72.22,on (code default),in-memory int16 (same values a 16-bit WAV would store)
+16,0.0,87.4,67.14,on (code default),in-memory int16 (same values a 16-bit WAV would store)
+
+===== results\week2\yatharth\wav_dither.csv =====
+clip,step,dither,peak,status,BER,PSNR_dB
+music1.wav,6.0,on,17283,ok,0.0,87.1
+music1.wav,6.0,off,17283,ok,0.0,87.28
+music2.wav,6.0,on,32149,ok,0.0,87.12
+music2.wav,6.0,off,32149,ok,0.0,87.3
+music3.wav,6.0,on,30855,ok,0.0,87.05
+music3.wav,6.0,off,30855,ok,0.0,87.22
+speech1.wav,6.0,on,10819,ok,0.0,86.96
+speech1.wav,6.0,off,10819,ok,0.0,87.13
+speech2.wav,6.0,on,19061,ok,0.0,86.94
+speech2.wav,6.0,off,19061,ok,0.0,87.12
+speech3.wav,6.0,on,8069,ok,0.0,86.71
+speech3.wav,6.0,off,8069,ok,0.0,86.87
+
+===== results\week3\yatharth\e6_step_summary.csv =====
+step,dither,clips_ok,clips_guard,max_BER,max_BER_noise,min_PSNR_dB,mean_PSNR_dB
+2,on,6,0,0.014156609277583939,0.49550992392609966,94.44,94.51
+2,off,6,0,0.0007149802665446434,0.49640364925928043,95.71,95.81
+3,on,6,0,0.0002788423039524109,0.4362380598295487,92.02,92.16
+3,off,6,0,7.149802665446433e-06,0.43273465652348,92.6,92.75
+4,on,6,0,7.149802665446433e-06,0.325816507464394,89.96,90.15
+4,off,6,0,0.0,0.3211476863238575,90.31,90.51
+5,on,6,0,0.0,0.22280215066064177,88.21,88.44
+5,off,6,0,0.0,0.21835497340273408,88.44,88.69
+6,on,6,0,0.0,0.14410427272207288,86.72,86.99
+6,off,6,0,0.0,0.13967854487216153,86.89,87.17
+8,on,6,0,0.0,0.05195761596979923,84.31,84.61
+8,off,6,0,0.0,0.04941943602356575,84.4,84.71
+10,on,6,0,0.0,0.014850140136132242,82.38,82.72
+10,off,6,0,0.0,0.013884916776296974,82.44,82.78
+12,on,6,0,0.0,0.0034891037007378596,80.78,81.15
+12,off,6,0,0.0,0.0032102613967854485,80.82,81.2
+16,on,6,0,0.0,0.00010009723731625007,78.25,78.66
+16,off,6,0,0.0,0.0001072470399816965,78.27,78.68
+
+===== results\week3\yatharth\e5_summary.csv =====
+clip,step,trials_ok,SNR_mean,SNR_sd,PSNR_mean,PSNR_sd,BER_max,trials_with_errors
+music1,6.0,30,63.638,0.011,87.109,0.011,0.0,0
+music2,6.0,30,72.373,0.011,87.131,0.011,0.0,0
+music3,6.0,30,71.488,0.01,87.066,0.01,0.0,0
+speech1,6.0,30,58.896,0.009,86.974,0.009,0.0,0
+speech2,6.0,30,62.143,0.009,86.96,0.009,0.0,0
+speech3,6.0,30,56.77,0.01,86.732,0.01,0.0,0
+
+===== results\week3\yatharth\e7_summary.csv =====
+attack,n,BER_mean,BER_min,BER_max,n_with_BER0
+none,6,0.0,0.0,0.0,6
+noise_0.5LSB,18,2e-05,0.0,5e-05,4
+noise_1LSB,18,0.0072,0.00695,0.00747,0
+noise_2LSB,18,0.14561,0.14445,0.14683,0
+noise_4LSB,18,0.43001,0.42783,0.43243,0
+noise_8LSB,18,0.49967,0.49823,0.50119,0
+noise_16LSB,18,0.50044,0.49783,0.50232,0
+trim_start_1_sample,6,0.45927,0.40316,0.49992,0
+trim_start_1024_samples,6,0.50029,0.49903,0.50215,0
+trim_end_100_samples,6,0.0,0.0,0.0,6
+trim_end_1s,6,0.46942,0.46901,0.46975,0
+trim_end_1s_then_pad_to_original_length,6,0.02391,0.02387,0.02397,0
+resample_22050_and_back,6,0.11621,0.02174,0.45767,0
+resample_22050_and_back_aligned,6,0.11621,0.02174,0.45767,0
+resample_48000_and_back,6,0.00344,0.0,0.02065,5
+resample_48000_and_back_aligned,6,0.00344,0.0,0.02065,5
+mp3_320k,6,0.10055,2e-05,0.45886,0
+mp3_320k_aligned,6,0.10055,2e-05,0.45886,0
+mp3_192k,6,0.24967,0.07516,0.47681,0
+mp3_192k_aligned,6,0.24967,0.07516,0.47681,0
+mp3_128k,6,0.32291,0.1098,0.47804,0
+mp3_128k_aligned,6,0.32291,0.1098,0.47804,0
+
+===== results\week3\yatharth\eq420_recompute.csv =====
+clip,step,dither,sigma_meas_LSB,margin_step_over_2,margin_over_sigma,P_err_theory
+music1,6.0,on,0.0,3.0,inf,0.000e+00
+music1,6.0,off,0.0,3.0,inf,0.000e+00
+music2,6.0,on,0.0,3.0,inf,0.000e+00
+music2,6.0,off,0.0,3.0,inf,0.000e+00
+music3,6.0,on,0.0,3.0,inf,0.000e+00
+music3,6.0,off,0.0,3.0,inf,0.000e+00
+speech1,6.0,on,0.0,3.0,inf,0.000e+00
+speech1,6.0,off,0.0,3.0,inf,0.000e+00
+speech2,6.0,on,0.0,3.0,inf,0.000e+00
+speech2,6.0,off,0.0,3.0,inf,0.000e+00
+speech3,6.0,on,0.0,3.0,inf,0.000e+00
+speech3,6.0,off,0.0,3.0,inf,0.000e+00
+
+===== results\week3\yatharth\eq_check_mse.csv =====
+clip,step,embedded_coeffs,pred_MSE,meas_MSE,pred_PSNR,meas_PSNR,MSE_ratio_meas_over_pred
+music1,6.0,139864,2.0703,2.0908,87.15,87.11,1.01
+music2,6.0,139864,2.0703,2.0895,87.15,87.11,1.009
+music3,6.0,139864,2.0703,2.1055,87.15,87.08,1.017
+speech1,6.0,139864,2.0703,2.1509,87.15,86.98,1.039
+speech2,6.0,139864,2.0703,2.1548,87.15,86.97,1.041
+speech3,6.0,139864,2.0703,2.2693,87.15,86.75,1.096
+
+===== audio\stego_samples\demo_metrics.csv =====
+clip,step,payload_B,PSNR_dB,SNR_dB,BER,max_abs_sample_diff
+music1,6.0,17483,87.12,63.65,0.0,61
+music2,6.0,17483,87.15,72.39,0.0,13
+music3,6.0,17483,87.05,71.48,0.0,62
+speech1,6.0,17483,86.98,58.9,0.0,12
+speech2,6.0,17483,86.95,62.13,0.0,16
+speech3,6.0,17483,86.73,56.77,0.0,22
+
+===== audio\carriers\clip_info.csv =====
+file,type,fs_hz,channels,dtype,samples,seconds,peak,peak_dBFS,clipped_samples,format_ok,capacity_bytes,sha256_first8,source,url,licence,access_date
+music1.wav,music,44100,1,int16,882000,20.0,17283,-5.56,0,True,51660,693a598b,,,,
+music2.wav,music,44100,1,int16,882000,20.0,32149,-0.17,0,True,51660,616b554d,,,,
+music3.wav,music,44100,1,int16,882000,20.0,30855,-0.52,0,True,51660,09238d23,,,,
+speech1.wav,speech,44100,1,int16,882000,20.0,10819,-9.63,0,True,51660,acda633c,,,,
+speech2.wav,speech,44100,1,int16,882000,20.0,19061,-4.71,0,True,51660,562ad7de,,,,
+speech3.wav,speech,44100,1,int16,882000,20.0,8069,-12.17,0,True,51660,99e63069,,,,
+
+===== audio\carriers\sources.csv =====
+file,type,source,url,licence,access_date
+speech1.wav,speech,,,,
+speech2.wav,speech,,,,
+speech3.wav,speech,,,,
+music1.wav,music,,,,
+music2.wav,music,,,,
+music3.wav,music,,,,
+
+===== report\feedback\yatharth_comment_log.csv =====
+id,section,comment_verbatim,type,action,rerun_needed,status,response
+C1,,,,,,open,
+C2,,,,,,open,
+C3,,,,,,open,
+
+===== results\week3\yatharth\versions.txt =====
+cryptography==51.0.0
+matplotlib==3.11.2
+numpy==2.5.5
+psutil==7.2.2
+scipy==1.18.1
+Python 3.14.10
+
+OsName                   OsVersion  CsProcessors                           CsTotalPhysicalMemory
+------                   ---------  ------------                           ---------------------
+Microsoft Windows 11 Pro 10.0.26300 {13th Gen Intel(R) Core(TM) i5-13500H}           16786567168
+
+
+
+
+===== results\week3\yatharth\e6_justification.md =====
+# E6 result: final QIM parameters (Yatharth)
+Machine: see versions.txt | Clips: 6 real (3 speech, 3 music) | Payload: 1,099 B header + 16 KiB body | Test K_perm fixed | Python 3.14.x
+
+## Data
+- e6_step_sweep.csv, e6_step_summary.csv, e6_step_sweep.png, e6_band_sweep.csv
+
+## Selection rule
+Smallest step with BER = 0 on all 6 clips (clean and with 2 LSB white noise), no clipping-guard hit. Criterion proposed by the audio-layer owner; open to change.
+
+## Result
+| Parameter | Provisional (Week 1) | Final | Reason |
+|---|---|---|---|
+| step (DELTA) | 6.0 | ____ | ____ |
+| frame N | 1024 | ____ | ____ |
+| band lo..hi | 32..512 | ____ | ____ |
+| dither | on | ____ | ____ |
+
+## Observations
+- Smallest step with clean BER = 0 on all clips: ____
+- Smallest step with noisy BER = 0 on all clips: ____
+- PSNR at the chosen step (min / mean over clips, dither on): ____ / ____ dB
+- Effect of dither on BER: ____ | on PSNR: ____
+- Clips that triggered the clipping guard, and at which step: ____
+- Capacity at the chosen band/frame (20 s): ____ B; header + MAC overhead as % of capacity: ____
+- Speech vs music difference: ____
+
+## Limits
+- Noise probe is white Gaussian noise, 2 LSB, one seed; it is not a robustness claim (E7 covers noise, trimming, resampling, MP3).
+- Fixed test key and one 16 KiB payload; BER = 0 here does not prove BER = 0 for every payload and key.
+- Embedding is blind QIM; MP3 and resampling are expected to break it (E7).
+
+===== capacity_table (header and ML-KEM-768 rows) =====
+clip,seconds,capacity_B,level,header_B,header_pct_of_capacity,free_body_B,max_file_CBC_HMAC_B,max_file_GCM_B
+music1.wav,20.0,51660,ML-KEM-768,1099,2.13,50561,50511,50533
+music2.wav,20.0,51660,ML-KEM-768,1099,2.13,50561,50511,50533
+music3.wav,20.0,51660,ML-KEM-768,1099,2.13,50561,50511,50533
+speech1.wav,20.0,51660,ML-KEM-768,1099,2.13,50561,50511,50533
+speech2.wav,20.0,51660,ML-KEM-768,1099,2.13,50561,50511,50533
+speech3.wav,20.0,51660,ML-KEM-768,1099,2.13,50561,50511,50533
+
+===== e9_results.csv (key columns) =====
+music1 frac=0.1 parityV=0.00418 offsetV=0.0735 firstbin cover=0.1066 stego=0.1432 headerV=0.5511 magic stego=True cover=False step-1=True step+1=True
+music1 frac=0.3 parityV=0.00624 offsetV=0.2193 firstbin cover=0.1066 stego=0.2308 headerV=0.5514 magic stego=True cover=False step-1=True step+1=True
+music1 frac=0.63 parityV=0.01019 offsetV=0.4426 firstbin cover=0.1066 stego=0.3765 headerV=0.5509 magic stego=True cover=False step-1=True step+1=True
+music2 frac=0.1 parityV=0.00314 offsetV=0.0783 firstbin cover=0.1025 stego=0.1445 headerV=0.645 magic stego=True cover=False step-1=False step+1=False
+music2 frac=0.3 parityV=0.00364 offsetV=0.223 firstbin cover=0.1025 stego=0.2322 headerV=0.6447 magic stego=True cover=False step-1=False step+1=False
+music2 frac=0.63 parityV=0.00659 offsetV=0.4444 firstbin cover=0.1025 stego=0.3752 headerV=0.6455 magic stego=True cover=False step-1=False step+1=False
+music3 frac=0.1 parityV=0.00658 offsetV=0.0655 firstbin cover=0.113 stego=0.1435 headerV=0.4606 magic stego=True cover=False step-1=True step+1=True
+music3 frac=0.3 parityV=0.00685 offsetV=0.2109 firstbin cover=0.113 stego=0.2313 headerV=0.4614 magic stego=True cover=False step-1=True step+1=True
+music3 frac=0.63 parityV=0.00697 offsetV=0.4363 firstbin cover=0.113 stego=0.3762 headerV=0.46 magic stego=True cover=False step-1=True step+1=True
+speech1 frac=0.1 parityV=0.01771 offsetV=0.0545 firstbin cover=0.1363 stego=0.1663 headerV=0.3761 magic stego=True cover=False step-1=True step+1=True
+speech1 frac=0.3 parityV=0.03583 offsetV=0.188 firstbin cover=0.1363 stego=0.2487 headerV=0.376 magic stego=True cover=False step-1=True step+1=True
+speech1 frac=0.63 parityV=0.0652 offsetV=0.4 firstbin cover=0.1363 stego=0.3843 headerV=0.375 magic stego=True cover=False step-1=True step+1=True
+speech2 frac=0.1 parityV=0.01927 offsetV=0.0516 firstbin cover=0.138 stego=0.167 headerV=0.3202 magic stego=True cover=False step-1=True step+1=True
+speech2 frac=0.3 parityV=0.03825 offsetV=0.1854 firstbin cover=0.138 stego=0.2489 headerV=0.3198 magic stego=True cover=False step-1=True step+1=True
+speech2 frac=0.63 parityV=0.06936 offsetV=0.397 firstbin cover=0.138 stego=0.3838 headerV=0.3201 magic stego=True cover=False step-1=True step+1=True
+speech3 frac=0.1 parityV=0.02562 offsetV=0.0385 firstbin cover=0.2264 stego=0.2188 headerV=0.3709 magic stego=True cover=False step-1=False step+1=False
+speech3 frac=0.3 parityV=0.06788 offsetV=0.1286 firstbin cover=0.2264 stego=0.29 headerV=0.3714 magic stego=True cover=False step-1=False step+1=False
+speech3 frac=0.63 parityV=0.13562 offsetV=0.3126 firstbin cover=0.2264 stego=0.4066 headerV=0.3714 magic stego=True cover=False step-1=False step+1=False
+
+===== pdfs downloaded (refs 10-18) =====
+
+===== files still containing blanks =====
+2_1_background.md: 3
+2_5_audio_steganography.md: 5
+2_7_research_gap.md: 5
+4_5_to_4_7_audio_design.md: 7
+5_4_5_5_audio_implementation.md: 2
+6_12b_detectability.md: 10
+6_6_imperceptibility.md: 7
+6_9_robustness.md: 11
+algorithms_1_2.md: 3
+yatharth_day4_code_check.md: 1
+table_4_2.md: 8
+yatharth_claims_rows.csv: 16
+yatharth_4_5_to_4_7_check.md: 4
+yatharth_final_read.md: 1
+yatharth_viva_answers.md: 9
+yatharth_slides.md: 12
+e5_note.md: 7
+e6_justification.md: 11
+e7_e9_sheet_notes.md: 8
+RESULTS_INDEX.md: 8
+
+===== git =====
+?? results/week4/yatharth/all_outputs.txt
+?? results/week4/yatharth/numbers_for_blanks.txt

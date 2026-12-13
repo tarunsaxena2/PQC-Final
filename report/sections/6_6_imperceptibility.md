@@ -1,9 +1,11 @@
-# 6.6 Imperceptibility (Yatharth) - DRAFT
-Data: e5_summary.csv, e5_raw.csv, e6_step_summary.csv, eq420_recompute.csv, eq_check_mse.csv. Step ____, N 1024 (or final), band ____ to ____, dither ____.
-- Setup: 3 speech + 3 music clips, 20 s, 44.1 kHz mono 16-bit; per trial a random 1,099 B header + 16 KiB body, random K_perm and dither seed.
-- Result: SNR mean ____ to ____ dB; PSNR mean ____ to ____ dB; sd across trials ____. BER: ____ errors in ____ trials.
-- Speech vs music: ____
-- Distortion model: measured MSE ____ vs predicted D^2/3 model ____ (ratio ____).
-- Noise margin (Eq. 4.20 recomputed): measured sigma ____ LSB; margin D/2 = ____; P_err = ____ (Gaussian assumption).
-- Step selection (E6): smallest step with BER 0 on all clips ____.
-- Limits: PSNR and SNR are objective only; no PESQ or listening test: ____. Payload fixed at 16 KiB.
+# 6.6 Imperceptibility (Yatharth)
+Data: e5_summary.csv, e5_raw.csv, e6_step_summary.csv, eq_check_mse.csv. Step 6.0, N 1024, band 32 to 512, dither on.
+
+- Setup: 3 speech and 3 music clips, 20 s, 44.1 kHz mono 16-bit; per trial a random 1,099 B header and 16 KiB body, random K_perm and dither seed; 30 trials per clip, 180 in total.
+- Result: mean PSNR 86.73 to 87.13 dB across clips (sd 0.009 to 0.011 dB over trials); mean SNR 56.77 to 72.37 dB. BER: 0 errors in 180 trials.
+- Speech vs music: PSNR is 86.73 to 86.97 dB for speech and 87.07 to 87.13 dB for music. SNR is lower for speech (56.77 to 62.14 dB) than for music (63.64 to 72.37 dB) because the speech clips are quieter; the absolute distortion is nearly the same.
+- Distortion model: the model MSE = (embedded coefficients / usable samples) x D^2/3 + 1/6 predicts 2.0703 for 139,864 embedded coefficients. Measured MSE is 2.0895 to 2.2693; the ratio measured/predicted is 1.009 to 1.096 (largest for speech3).
+- Noise margin (Eq. 4.20): the decision margin is D/2 = 3.0 coefficient units. The recomputation script (eq420_recompute.py) returned sigma = 0.0, which is not a valid measurement: it re-synthesises an integer-valued clip from unchanged coefficients, so rounding returns the original samples. No measured coefficient-noise sigma is reported. As a theoretical reference only, the rounding-plus-dither noise of std about 0.41 quoted in the benchmark code would give P_err = 2Q(D/(2 sigma)) of about 2.5e-13 under a Gaussian assumption; this is not a measurement and 180 trials cannot confirm it.
+- Empirical check from E7 (white noise added to the stego signal, not the same as embedding noise): BER 2.0e-05 at 0.5 LSB, 0.0072 at 1 LSB, 0.1456 at 2 LSB. The theoretical 2Q(D/(2 sigma_eff)), with sigma_eff including int16 rounding, gives 2.0e-07, 0.0039 and 0.138 at the same levels. Theory and measurement agree in order of magnitude at 1 and 2 LSB; measured BER is higher at 0.5 and 1 LSB.
+- Step selection (E6): smallest step with BER 0 on all clips is 5 (dither on); step 6.0 was kept as the working value (BER under 2 LSB noise 0.144 vs 0.223 at 5). Mean PSNR at step 6 is 86.99 dB (minimum 86.72 dB).
+- Limits: PSNR and SNR are objective measures only. No PESQ or formal listening test was run. Informal listening check by the author (one listener, no blinding): no audible difference heard. The same audio is used in every trial, and the payload is fixed at 16 KiB.

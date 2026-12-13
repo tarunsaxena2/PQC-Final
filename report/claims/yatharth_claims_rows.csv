@@ -1,17 +1,17 @@
 ID,section,claim,workbook_cell,owner,status,old_run_flag
-Y-01,4.7,Capacity of a 20 s clip = ____ B,capacity_table.csv,Yatharth,open,no
-Y-02,6.6,Mean PSNR across clips at final step = ____ to ____ dB,e5_summary.csv,Yatharth,open,no
-Y-03,6.6,Mean SNR across clips = ____ to ____ dB,e5_summary.csv,Yatharth,open,no
-Y-04,6.6,BER after embedding = ____ over 180 trials,e5_raw.csv,Yatharth,open,no
-Y-05,6.6,Measured coefficient noise sigma = ____ LSB,eq420_recompute.csv,Yatharth,open,no
-Y-06,6.6,Predicted P_err (Eq. 4.20) = ____,eq420_recompute.csv,Yatharth,open,no
-Y-07,6.6,Measured MSE / predicted MSE ratio = ____,eq_check_mse.csv,Yatharth,open,no
-Y-08,6.9,Extraction survives noise up to ____ LSB,e7_summary.csv,Yatharth,open,no
-Y-09,6.9,MP3 128 kbit/s BER = ____,e7_summary.csv,Yatharth,open,no
-Y-10,6.9,Resampling BER = ____,e7_summary.csv,Yatharth,open,no
-Y-11,6.9,Trimming BER or failure = ____,e7_summary.csv,Yatharth,open,no
-Y-12,6.12b,Parity Cramer's V range = ____,e9_results.csv,Yatharth,open,no
-Y-13,6.12b,Magic PQCS read from stego at true step on ____ of ____ files,e9_results.csv,Yatharth,open,no
-Y-14,6.12b,Header-region Cramer's V = ____,e9_results.csv,Yatharth,open,no
-Y-15,4.8/Table 4.2,Chosen step = ____; N = ____; band = ____ to ____,e6_justification.md,Yatharth,open,no
-Y-16,6.6,Dither effect on PSNR / BER = ____,e6_step_summary.csv,Yatharth,open,no
+Y-01,4.7,"Capacity of a 20 s clip = 51,660 B (861 frames x 480 coefficients / 8)",capacity_table.csv,Yatharth,filled,no
+Y-02,6.6,Mean PSNR across clips at step 6.0 = 86.73 to 87.13 dB,e5_summary.csv,Yatharth,filled,no
+Y-03,6.6,Mean SNR across clips = 56.77 to 72.37 dB,e5_summary.csv,Yatharth,filled,no
+Y-04,6.6,BER after embedding = 0 over 180 trials (0 trials with errors),e5_raw.csv,Yatharth,filled,no
+Y-05,6.6,"Measured coefficient noise sigma: NOT REPORTED (eq420_recompute.csv shows 0.0, an artifact of re-synthesising integer samples)",eq420_recompute.csv,Yatharth,blocked - rerun needed or claim removed,no
+Y-06,6.6,"Predicted P_err (Eq. 4.20): theory only, about 2.5e-13 for sigma 0.41 (code comment value, not measured)",eq420_recompute.csv,Yatharth,"filled - theory, not measured",no
+Y-07,6.6,Measured MSE / predicted MSE ratio = 1.009 to 1.096,eq_check_mse.csv,Yatharth,filled,no
+Y-08,6.9,"White-noise BER: 2.0e-05 at 0.5 LSB, 0.0072 at 1 LSB, 0.1456 at 2 LSB; no noise level above 0 error-free on all runs",e7_summary.csv,Yatharth,filled,no
+Y-09,6.9,MP3 128 kbit/s mean BER = 0.3229 (0.1098 to 0.4780),e7_summary.csv,Yatharth,filled,no
+Y-10,6.9,"Resampling BER: 22.05 kHz 0.1162 (0.0217 to 0.4577); 48 kHz 0.00344 (0 to 0.02065, 5 of 6 error-free)",e7_summary.csv,Yatharth,filled,no
+Y-11,6.9,Trimming: start 1 sample 0.4593; start 1024 samples 0.5003; end 100 samples 0.0; end 1 s 0.4694; end 1 s then padded 0.0239,e7_summary.csv,Yatharth,filled,no
+Y-12,6.12b,Parity Cramer's V range = 0.00314 to 0.13562,e9_results.csv,Yatharth,filled,no
+Y-13,6.12b,Magic PQCS read from stego at true step on 18 of 18 rows (6 clips x 3 fractions); from cover on 0 of 6,e9_results.csv,Yatharth,filled,no
+Y-14,6.12b,Header-region Cramer's V = 0.3198 to 0.6455,e9_results.csv,Yatharth,filled,no
+Y-15,4.8 / Table 4.2,"Step = 6.0; N = 1024; band = 32 to 512 (smallest clean BER-0 step is 5 with dither on; 6.0 kept, decision to confirm)",e6_justification.md,Yatharth,filled - decision to confirm,no
+Y-16,6.6,Dither effect at step 6.0: BER 0 with and without; mean PSNR 86.99 dB (on) vs 87.17 dB (off),e6_step_summary.csv,Yatharth,filled,no

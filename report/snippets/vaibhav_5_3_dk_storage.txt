@@ -1,0 +1,43 @@
+# from code/key_layer/dk_storage.py  (commit 446fd1a, nearest tag week3-key-layer)
+
+def write_dk_encrypted(path, level: int, dk: bytes, passphrase: str, dk_format: int = 0,
+                       log2n: int = DEFAULT_LOG2_N, overwrite: bool = False) -> Path:
+    check_level(level)
+    if not isinstance(passphrase, str) or len(passphrase) < MIN_PASSPHRASE:
+        raise DkStorageError(f"passphrase must be at least {MIN_PASSPHRASE} characters")
+    p = Path(path)
+    if p.exists() and not overwrite:
+        raise DkStorageError(f"{p.name} already exists; use overwrite to replace it")
+    salt, nonce = os.urandom(16), os.urandom(12)
+    hdr = (DK_MAGIC + bytes([VERSION]) + level.to_bytes(2, "big") + bytes([dk_format])
+           + salt + bytes([log2n, 8, 1]) + nonce)
+    key = _scrypt_key(passphrase, salt, log2n, 8, 1)
+    blob = hdr + AESGCM(key).encrypt(nonce, bytes(dk), hdr)
+    try:
+        if p.exists():
+            p.unlink()          # a file restricted to read-only by restrict_acl cannot be written in place
+        p.write_bytes(blob)
+    except OSError:
+        raise DkStorageError(f"cannot write {p.name}; check the folder permissions") from None
+    return p
+
+def read_dk_encrypted(path, passphrase: str):
+    """-> (level, dk as bytearray, dk_format). Caller should zeroise the bytearray after use."""
+    try:
+        raw = Path(path).read_bytes()
+    except OSError:
+        raise DkStorageError("decapsulation key file cannot be read") from None
+    if len(raw) < _HDR + 16 or raw[:4] != DK_MAGIC or raw[4] != VERSION:
+        raise DkStorageError("not a valid decapsulation key file")
+    level = int.from_bytes(raw[5:7], "big")
+    fmt, salt = raw[7], raw[8:24]
+    log2n, r, pp = raw[24], raw[25], raw[26]
+    nonce, hdr = raw[27:39], raw[:39]
+    if level not in FIPS203_SIZES or not (10 <= log2n <= 20) or r != 8 or pp != 1:
+        raise DkStorageError("not a valid decapsulation key file")
+    try:
+        key = _scrypt_key(passphrase, salt, log2n, r, pp)
+        dk = AESGCM(key).decrypt(nonce, raw[39:], hdr)
+    except (InvalidTag, ValueError):
+        raise DkStorageError("wrong passphrase or damaged key file") from None
+    return level, bytearray(dk), fmt

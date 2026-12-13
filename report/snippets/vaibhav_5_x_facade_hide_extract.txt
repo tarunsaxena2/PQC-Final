@@ -1,0 +1,91 @@
+# from code/facade_real.py  (commit 446fd1a, nearest tag week3-key-layer)
+
+def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="auto", gcm=False):
+    _check_mode(mode)
+    _check_level(level)
+    backend = normalize_backend(backend)
+    _check_qkd(mode, qkd_key_file)
+    carrier, file = Path(carrier), Path(file)
+    if not file.is_file():
+        raise FacadeError("file to hide not found: %s" % file)
+    out = Path(out) if out else carrier.with_name(carrier.stem + "_stego.wav")
+    if out.resolve() == carrier.resolve():
+        raise FacadeError("the output file must not replace the carrier")
+    rate, clip = _read_wav(carrier, BadCarrierError, "carrier")
+    payload = file.read_bytes()
+    try:
+        ek_level, ek_hybrid = ek_file_info(ek)
+    except KeyLayerError:
+        raise KeyMismatchError("not a valid key file: %s" % ek) from None
+    if ek_level != level:
+        raise KeyMismatchError("key level %d does not match level %d" % (ek_level, level))
+    if (mode == "hybrid-x25519") != ek_hybrid:
+        raise KeyMismatchError("mode %s needs %s key pair" % (mode, "a hybrid-x25519" if mode == "hybrid-x25519" else "a classical (not hybrid)"))
+    ss = keys = None
+    try:
+        try:
+            ct, ss, _b, _lv = encapsulate_to_file_key(ek, backend=backend)
+            keys = bytearray(derive_for_mode(mode, ss, qkd_key_file))
+        except KeyLayerError as exc:
+            if "QKD key file" in str(exc):
+                raise MissingQkdKeyFileError("the simulated-QKD key file is missing or invalid") from None
+            raise FacadeError(str(exc)) from None
+        header = Header(level=header_level(level), mode=MODES[mode], kem_ct=ct,
+                        body_len=body_length(len(payload), gcm), gcm=bool(gcm))
+        try:
+            header_bytes = header_encode(header)
+        except ContainerError:
+            raise FacadeError("the container header rejects this ciphertext (hybrid-x25519 needs the "
+                              "header change for a 1120-byte ciphertext)") from None
+        try:
+            A.check_fits(clip, len(header_bytes), header.body_len)       # before anything is embedded
+        except A.PayloadTooLargeError:
+            raise PayloadTooLargeError(
+                "payload too large: %d B file needs %d B (header %d B + body %d B), carrier holds %d B"
+                % (len(payload), len(header_bytes) + header.body_len, len(header_bytes), header.body_len,
+                   A.capacity(clip))) from None
+        body = pack_bytes(payload, keys, header)
+        try:
+            stego = A.embed_all(clip, header_bytes, body, bytes(keys[16:32]))
+        except A.PayloadTooLargeError as exc:
+            raise PayloadTooLargeError(str(exc)) from None
+        except A.ClippingError as exc:
+            raise BadCarrierError("this carrier is too loud to embed safely: %s" % exc) from None
+        _atomic_write(out, lambda p: wavfile.write(str(p), rate, stego))
+        return out
+    finally:
+        zeroise_all(ss, keys)
+
+def extract(stego, dk, passphrase, qkd_key_file=None, out=None, backend="auto"):
+    check_passphrase(passphrase)
+    backend = normalize_backend(backend)
+    stego, dk = Path(stego), Path(dk)
+    if not dk.is_file():
+        raise KeyMismatchError("key file not found: %s" % dk)
+    _, clip = _read_wav(stego, BadStegoFileError, "stego file")
+    header, hlen = _stego_header(clip)
+    mode = HEADER_MODE_NAMES[header.mode]
+    _check_qkd(mode, qkd_key_file)
+    if header.body_len > A.capacity(clip) - hlen:
+        raise BadStegoFileError("stego file header is damaged (body length too large)")
+    out = Path(out) if out else stego.with_name(stego.stem + "_extracted.bin")
+    ss = keys = None
+    try:
+        try:
+            ss, _b = decapsulate_from_file(dk, header.kem_ct, passphrase, backend=backend)
+        except KeyLayerError as exc:
+            raise _key_error(exc) from None
+        try:
+            keys = bytearray(derive_for_mode(mode, ss, qkd_key_file))
+        except KeyLayerError:
+            raise MissingQkdKeyFileError("the simulated-QKD key file is missing or invalid") from None
+        body = A.extract_body(clip, bytes(keys[16:32]), header_len=hlen, body_len=header.body_len)
+        try:
+            data = unpack_bytes(body, keys, header)               # MAC / tag checked before decrypting
+        except ContainerError:
+            raise KeyMismatchError("wrong key, wrong QKD key file, or damaged stego file "
+                                   "(authentication failed)") from None
+        _atomic_write(out, lambda p: p.write_bytes(data))
+        return out
+    finally:
+        zeroise_all(ss, keys)

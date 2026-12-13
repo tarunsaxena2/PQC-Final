@@ -20,8 +20,12 @@ def test_ciphertext_length_matches_container_table(level):
 @pytest.mark.parametrize("level", [512, 768, 1024])
 @pytest.mark.parametrize("mode", [C.MODE_PQC, C.MODE_HYBRID_X25519, C.MODE_HYBRID_QKDSIM])
 def test_keys_header_pack_unpack_roundtrip(level, mode):
+    if mode == C.MODE_HYBRID_X25519 and level != 768:
+        pytest.skip("hybrid-x25519 exists for ML-KEM-768 only")
     ek, dk = stub.keygen(level)
     ct, ss = stub.encaps(ek)
+    if mode == C.MODE_HYBRID_X25519:
+        ct = ct + b"\x07" * 32                      # ML-KEM ciphertext + sender's X25519 public key (1120 B)
     k_qkd = b"\x09" * 16 if mode == C.MODE_HYBRID_QKDSIM else None
     keys = derive_keys(ss, k_qkd)
     assert len(keys) == 64
@@ -35,7 +39,6 @@ def test_keys_header_pack_unpack_roundtrip(level, mode):
     assert C.unpack(bits, keys, hdr) == data
 
 
-@pytest.mark.xfail(reason="container is still a stub with no MAC (Uday, Week 2)", strict=False)
 def test_wrong_keys_do_not_return_the_file():
     ek, dk = stub.keygen(768)
     ct, ss = stub.encaps(ek)

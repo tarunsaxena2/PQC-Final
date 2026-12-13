@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "date": "2026-12-05 13:04:19",
+    "python": "3.14.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12450H",
+    "cores_physical": 8,
+    "cores_logical": 12,
+    "ram_gib": 15.73,
+    "cryptography": "50.0.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "psutil": "7.2.2",
+    "liboqs_python": "0.16.0.2",
+    "liboqs": true,
+    "liboqs_version": "0.16.0",
+    "backend_filter": "simulation",
+    "mem_mode": "isolated",
+    "power_plan": "Balanced",
+    "windows_version": "10.0.26300",
+    "timing": "time.perf_counter, warm-ups first, population stdev",
+    "sk_bytes_note": "sk_bytes is the FIPS 203 dk size; OpenSSL keeps a 64-byte seed instead",
+    "wrapper_note": "rows use key_layer back-ends (liboqs: a new liboqs context per call, as in the team script)",
+    "dry_run": true,
+    "qubits_per_session": 8192,
+    "qber_points_pct": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      3.0,
+      5.0,
+      7.0,
+      9.0,
+      11.0,
+      13.0
+    ],
+    "abort_qber": 0.11,
+    "max_sessions": 6
+  },
+  "qber": [
+    {
+      "qber_pct": 0.0,
+      "time_ms": 3.9254333435868225,
+      "sifted": 4128.333333333333,
+      "leaked": 107.0,
+      "classical_bytes": 2191.6666666666665,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 3,
+      "time_std_ms": 0.47607617544020764
+    },
+    {
+      "qber_pct": 0.5,
+      "time_ms": 5.065599999700983,
+      "sifted": 4117.666666666667,
+      "leaked": 241.66666666666666,
+      "classical_bytes": 2208.0,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 3,
+      "time_std_ms": 0.3075794722505975
+    },
+    {
+      "qber_pct": 1.0,
+      "time_ms": 6.83216667190815,
+      "sifted": 4117.333333333333,
+      "leaked": 378.3333333333333,
+      "classical_bytes": 2224.6666666666665,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 3,
+      "time_std_ms": 1.6198554214661673
+    },
+    {
+      "qber_pct": 2.0,
+      "time_ms": 10.759133321698755,
+      "sifted": 4114.333333333333,
+      "leaked": 643.6666666666666,
+      "classical_bytes": 2257.6666666666665,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 3,
+      "time_std_ms": 0.4744499453499848
+    },
+    {
+      "qber_pct": 3.0,
+      "time_ms": 13.440466679943105,
+      "sifted": 4097.0,
+      "leaked": 930.6666666666666,
+      "classical_bytes": 2293.6666666666665,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 3,
+      "time_std_ms": 0.8068669204619475
+    },
+    {
+      "qber_pct": 5.0,
+      "time_ms": 19.82923331282412,
+      "sifted": 4114.333333333333,
+      "leaked": 1400.3333333333333,
+      "classical_bytes": 2352.6666666666665,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 3,
+      "time_std_ms": 1.451553335808967
+    },
+    {
+      "qber_pct": 7.0,
+      "time_ms": 29.84396667064478,
+      "sifted": 4111.666666666667,
+      "leaked": 1929.6666666666667,
+      "classical_bytes": 2418.6666666666665,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 3,
+      "time_std_ms": 2.412518023118211
+    },
+    {
+      "qber_pct": 9.0,
+      "time_ms": 34.82063333891953,
+      "sifted": 4079.0,
+      "leaked": 2480.0,
+      "classical_bytes": 2486.6666666666665,
+      "sessions": 1.0,
+      "success_rate": 1.0,
+      "trials": 3,
+      "time_std_ms": 0.4463858004278032
+    },
+    {
+      "qber_pct": 11.0,
+      "time_ms": 49.50880001221473,
+      "sifted": 4066.6666666666665,
+      "leaked": 2736.3333333333335,
+      "classical_bytes": 5537.333333333333,
+      "sessions": 2.3333333333333335,
+      "success_rate": 1.0,
+      "trials": 3,
+      "time_std_ms": 19.199401417248765
+    },
+    {
+      "qber_pct": 13.0,
+      "time_ms": 6.515966650719444,
+      "sifted": 4110.0,
+      "leaked": 0.0,
+      "classical_bytes": 13063.0,
+      "sessions": 6.0,
+      "success_rate": 0.0,
+      "trials": 3,
+      "time_std_ms": 0.783110949417321
+    }
+  ]
+}

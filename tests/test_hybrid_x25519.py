@@ -33,14 +33,15 @@ def test_hybrid_wrong_lengths():
         H.decaps(dk, b"short")
 
 
-def test_header_must_allow_1120_byte_ciphertext():
-    """Interface gap to settle with Uday: his header_encode accepts only 1088 B at level 2."""
-    np = pytest.importorskip("numpy")
-    C = pytest.importorskip("container")
+def test_header_accepts_1120_byte_ciphertext():
+    """Uday's header carries 1088 + 32 bytes in hybrid-x25519 mode (level 2 only)."""
+    pytest.importorskip("numpy")
+    C = pytest.importorskip("container_header")
     ek, dk = H.keygen()
     ct, _ = H.encaps(ek)
     hdr = C.Header(level=2, mode=C.MODE_HYBRID_X25519, kem_ct=ct, body_len=100)
-    try:
-        C.header_encode(hdr)
-    except C.ContainerError:
-        pytest.xfail("container header rejects the 1120-byte hybrid-x25519 ciphertext (needs Uday's change)")
+    dec = C.header_decode(C.header_encode(hdr))
+    assert dec.kem_ct == ct and dec.mode == C.MODE_HYBRID_X25519 and dec.level == 2
+    with pytest.raises(C.ContainerError):                   # 1088 B is the wrong size for this mode
+        C.header_encode(C.Header(level=2, mode=C.MODE_HYBRID_X25519, kem_ct=ct[:1088], body_len=100))
+    assert C.peek_header_len(C.header_encode(hdr)[:C.PREFIX_LEN]) == len(C.header_encode(hdr))

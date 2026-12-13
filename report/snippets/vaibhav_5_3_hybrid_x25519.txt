@@ -1,0 +1,28 @@
+# from code/key_layer/hybrid_x25519.py  (commit 446fd1a, nearest tag week3-key-layer)
+
+def _combine(ss_m: bytes, ss_x: bytes) -> bytes:
+    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=COMBINER_INFO).derive(ss_m + ss_x)
+
+def keygen(backend: Backend | None = None):
+    b = backend or select_backend("auto", LEVEL)
+    ek, dk = b.keygen(LEVEL)
+    xs = X25519PrivateKey.generate()
+    return bytes(ek) + _raw_pub(xs.public_key()), bytes(dk) + _raw_priv(xs)
+
+def encaps(ek_blob: bytes, backend: Backend | None = None):
+    if len(ek_blob) != MLKEM_EK + X_LEN:
+        raise KeyLayerError("hybrid encapsulation key must be 1216 bytes")
+    b = backend or select_backend("auto", LEVEL)
+    ct_m, ss_m = b.encaps(ek_blob[:MLKEM_EK])
+    eph = X25519PrivateKey.generate()
+    ss_x = eph.exchange(X25519PublicKey.from_public_bytes(ek_blob[MLKEM_EK:]))
+    return bytes(ct_m) + _raw_pub(eph.public_key()), _combine(bytes(ss_m), ss_x)
+
+def decaps(dk_blob: bytes, ct_blob: bytes, backend: Backend | None = None):
+    if len(ct_blob) != MLKEM_CT + X_LEN or len(dk_blob) <= X_LEN:
+        raise KeyLayerError("hybrid key or ciphertext has a wrong length")
+    b = backend or select_backend("auto", LEVEL)
+    ss_m = b.decaps(dk_blob[:-X_LEN], ct_blob[:MLKEM_CT])
+    xs = X25519PrivateKey.from_private_bytes(dk_blob[-X_LEN:])
+    ss_x = xs.exchange(X25519PublicKey.from_public_bytes(ct_blob[MLKEM_CT:]))
+    return _combine(bytes(ss_m), ss_x)

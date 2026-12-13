@@ -36,6 +36,21 @@ def test_bad_key_length_rejected():
         c.pack(b"x", os.urandom(63), make_header(1))
 
 
-@pytest.mark.skip(reason="needs the key layer and facade; wire up on integration day (Week 2, Day 4)")
-def test_hybrid_qkdsim_extract_without_key_file_fails_cleanly():
-    pass
+def test_hybrid_qkdsim_extract_without_key_file_fails_cleanly(tmp_path):
+    """Wired to the real facade (key layer + container + audio): extract without the simulated-QKD key file."""
+    F = pytest.importorskip("facade_real")
+    np = pytest.importorskip("numpy")
+    from scipy.io import wavfile
+    from key_layer import write_qkd_keyfile
+    pw = "t11-test-passphrase"
+    wavfile.write(str(tmp_path / "c.wav"), 44100, np.random.default_rng(5).normal(0, 1500, 6 * 44100).astype(np.int16))
+    (tmp_path / "m.bin").write_bytes(os.urandom(300))
+    qkd = write_qkd_keyfile(tmp_path / "q.key")
+    ek, dk = F.keygen(768, tmp_path / "k", pw, backend="pure-python")
+    stego = F.hide(tmp_path / "c.wav", tmp_path / "m.bin", ek, 768, "hybrid-qkdsim", qkd_key_file=qkd,
+                   out=tmp_path / "s.wav", backend="pure-python")
+    with pytest.raises(F.MissingQkdKeyFileError):
+        F.extract(stego, dk, pw, out=tmp_path / "o.bin", backend="pure-python")
+    assert not (tmp_path / "o.bin").exists()                                  # no partial output
+    ok = F.extract(stego, dk, pw, qkd_key_file=qkd, out=tmp_path / "o2.bin", backend="pure-python")
+    assert ok.read_bytes() == (tmp_path / "m.bin").read_bytes()               # the right file still works

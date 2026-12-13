@@ -51,16 +51,13 @@ def test_other_levels(clip_path, work, level):
     assert facade.extract(st, dk, PW, out=d / "o.bin").read_bytes() == (d / "msg.bin").read_bytes()
 
 
-def test_hybrid_x25519(clip_path, work):
+@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("gcm", [False, True])
+def test_hybrid_x25519(clip_path, work, backend, gcm):
     d, _ = work
-    ek, dk = facade.keygen(768, d / "k", PW, backend="pure-python", hybrid=True)
-    try:
-        st = facade.hide(clip_path, d / "msg.bin", ek, 768, "hybrid-x25519", out=d / "s.wav", backend="pure-python")
-    except facade.FacadeError as exc:
-        if "header" in str(exc):
-            pytest.xfail("container header does not yet allow the 1120-byte hybrid-x25519 ciphertext (Uday)")
-        raise
-    assert facade.extract(st, dk, PW, out=d / "o.bin").read_bytes() == (d / "msg.bin").read_bytes()
+    ek, dk = facade.keygen(768, d / "k", PW, backend=backend, hybrid=True)
+    st = facade.hide(clip_path, d / "msg.bin", ek, 768, "hybrid-x25519", out=d / "s.wav", backend=backend, gcm=gcm)
+    assert facade.extract(st, dk, PW, out=d / "o.bin", backend=backend).read_bytes() == (d / "msg.bin").read_bytes()
 
 
 def test_wrong_passphrase_and_weak_passphrase(clip_path, work):

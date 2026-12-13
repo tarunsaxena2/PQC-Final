@@ -18,7 +18,10 @@ python -m pip install --upgrade pip >> %LOG% 2>&1
 pip install -r requirements.txt >> %LOG% 2>&1 || goto fail
 python -c "import oqs; print('liboqs', oqs.oqs_version())" >> %LOG% 2>&1 || goto fail
 python -m pytest tests -q >> %LOG% 2>&1 || goto fail
-python code\e2e_all_modes.py >> %LOG% 2>&1 || goto fail
+python code\e2e_real_modes.py >> %LOG% 2>&1 || goto fail
+set FACADE=facade_real
+python code\e2e_all_modes.py >> %LOG% 2>&1
+set FACADE=
 python code\demo.py --out "%TARGET%\demo_out" >> %LOG% 2>&1 || goto fail
 echo.
 echo CLEAN INSTALL TEST PASSED

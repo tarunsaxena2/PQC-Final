@@ -97,7 +97,7 @@ def cmd_qkd(a):
 
 
 def cmd_selftest(a):
-    sys.exit(subprocess.run([sys.executable, str(HERE / "e2e_all_modes.py")]).returncode)
+    sys.exit(subprocess.run([sys.executable, str(HERE / "e2e_real_modes.py")]).returncode)
 
 
 def build_parser():

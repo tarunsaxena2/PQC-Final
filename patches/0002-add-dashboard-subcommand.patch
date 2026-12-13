@@ -1,0 +1,28 @@
+diff --git a/code/tool_cli_real.py b/code/tool_cli_real.py
+--- a/code/tool_cli_real.py
++++ b/code/tool_cli_real.py
+@@ -100,6 +100,16 @@
+     sys.exit(subprocess.run([sys.executable, str(HERE / "e2e_all_modes.py")]).returncode)
+ 
+ 
++def cmd_dashboard(a):
++    app = HERE.parent / "dashboard" / "app.py"
++    try:
++        import streamlit  # noqa: F401
++        import plotly  # noqa: F401
++    except ImportError:
++        sys.exit("Dashboard needs streamlit and plotly: pip install -r requirements_dashboard.txt")
++    sys.exit(subprocess.run([sys.executable, "-m", "streamlit", "run", str(app)]).returncode)
++
++
+ def build_parser():
+     ap = argparse.ArgumentParser(description="PQC (ML-KEM) hybrid audio steganography tool")
+     sub = ap.add_subparsers(dest="cmd", required=True)
+@@ -136,6 +146,7 @@
+     q.add_argument("--out", default="sim_qkd.key")
+     q.set_defaults(fn=cmd_qkd)
+     sub.add_parser("selftest").set_defaults(fn=cmd_selftest)
++    sub.add_parser("dashboard", help="read-only results dashboard").set_defaults(fn=cmd_dashboard)
+     return ap
+ 
+ 

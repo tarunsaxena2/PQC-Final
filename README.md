@@ -14,7 +14,7 @@ first import). No WSL or Docker.
 git clone https://github.com/tarunsaxena2/PQC-Final
 cd PQC-Final
 py -3.14 -m venv venv
-venv\Scripts\activate.bat
+venv\Scripts\activate.bat     
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 python -c "import oqs; print(oqs.oqs_version())"

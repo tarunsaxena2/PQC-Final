@@ -1,13 +1,24 @@
+# Light, colourful theme for the dashboard. Works offline (no web fonts).
 [theme]
 base = "light"
-primaryColor = "#1f5fa8"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f3f5f8"
-textColor = "#1d2733"
-font = "sans serif"
+primaryColor = "#4f46e5"
+backgroundColor = "#f8f9ff"
+secondaryBackgroundColor = "#eef1ff"
+textColor = "#1e1b4b"
+borderColor = "#dfe3fb"
+baseRadius = "0.75rem"
+font = "sans-serif"
+chartCategoricalColors = ["#2563eb", "#ea580c", "#0d9488", "#c026d3"]
 
-[server]
-headless = true
+[theme.sidebar]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eef1ff"
+
+[client]
+toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+headless = true

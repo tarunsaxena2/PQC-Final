@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-label="PQC hybrid audio steganography">
+<style>
+  text { font-family: "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; fill: #fff; }
+  .title { font-size: 40px; font-weight: 800; letter-spacing: -.5px; }
+  .kicker { font-size: 13px; font-weight: 700; letter-spacing: 3px; fill: #f5d0fe; }
+  .sub { font-size: 16px; fill: #ede9fe; }
+  .chip rect { fill: #ffffff; fill-opacity: .16; stroke: #ffffff; stroke-opacity: .4; }
+  .chip text { font-size: 13px; font-weight: 600; text-anchor: middle; }
+  .bar { fill: #ffffff; fill-opacity: .55; transform-box: fill-box; transform-origin: center;
+         animation: wave 1.6s ease-in-out infinite; }
+  .blob { animation: drift 9s ease-in-out infinite alternate; }
+  @keyframes wave { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1.1); } }
+  @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(-60px, 24px); } }
+  @media (prefers-reduced-motion: reduce) { .bar, .blob { animation: none; } }
+</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#312e81"/><stop offset=".52" stop-color="#6d28d9"/><stop offset="1" stop-color="#be185d"/>
+  </linearGradient>
+  <clipPath id="c"><rect width="900" height="240" rx="22"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+  <rect width="900" height="240" fill="url(#bg)"/>
+  <circle class="blob" cx="820" cy="20" r="130" fill="#22d3ee" fill-opacity=".18"/>
+  <circle class="blob" cx="620" cy="250" r="100" fill="#fb923c" fill-opacity=".20"/>
+  <rect class="bar" style="animation-delay:0.00s" x="700" y="99.0" width="7" height="22" rx="3.5"/><rect class="bar" style="animation-delay:0.09s" x="713" y="87.0" width="7" height="46" rx="3.5"/><rect class="bar" style="animation-delay:0.18s" x="726" y="95.0" width="7" height="30" rx="3.5"/><rect class="bar" style="animation-delay:0.27s" x="739" y="74.0" width="7" height="72" rx="3.5"/><rect class="bar" style="animation-delay:0.36s" x="752" y="90.0" width="7" height="40" rx="3.5"/><rect class="bar" style="animation-delay:0.45s" x="765" y="62.0" width="7" height="96" rx="3.5"/><rect class="bar" style="animation-delay:0.54s" x="778" y="83.0" width="7" height="54" rx="3.5"/><rect class="bar" style="animation-delay:0.63s" x="791" y="69.0" width="7" height="82" rx="3.5"/><rect class="bar" style="animation-delay:0.72s" x="804" y="93.0" width="7" height="34" rx="3.5"/><rect class="bar" style="animation-delay:0.81s" x="817" y="78.0" width="7" height="64" rx="3.5"/><rect class="bar" style="animation-delay:0.90s" x="830" y="97.0" width="7" height="26" rx="3.5"/><rect class="bar" style="animation-delay:0.99s" x="843" y="88.0" width="7" height="44" rx="3.5"/><rect class="bar" style="animation-delay:1.08s" x="856" y="101.0" width="7" height="18" rx="3.5"/>
+  <text class="kicker" x="44" y="52">POST-QUANTUM · HYBRID · AUDIO</text>
+  <text class="title" x="44" y="103">Audio Steganography</text>
+  <text class="sub" x="44" y="137">A post-quantum key exchange locks the message;</text>
+  <text class="sub" x="44" y="159">the sound file carries it.</text>
+  <g class="chip"><rect x="44" y="176" width="156" height="32" rx="16"/><text x="122.0" y="197">ML-KEM · FIPS 203</text></g><g class="chip"><rect x="210" y="176" width="74" height="32" rx="16"/><text x="247.0" y="197">liboqs</text></g><g class="chip"><rect x="294" y="176" width="86" height="32" rx="16"/><text x="337.0" y="197">AES-128</text></g><g class="chip"><rect x="390" y="176" width="108" height="32" rx="16"/><text x="444.0" y="197">DCT + QIM</text></g><g class="chip"><rect x="508" y="176" width="112" height="32" rx="16"/><text x="564.0" y="197">Python 3.14</text></g><g class="chip"><rect x="630" y="176" width="132" height="32" rx="16"/><text x="696.0" y="197">Windows 10/11</text></g>
+</g>
+</svg>

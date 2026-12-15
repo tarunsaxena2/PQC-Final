@@ -1,4 +1,4 @@
-"""
+r"""
 facade_mock.py  -  MOCK tool-layer facade, interface v2 (after Vaibhav's key-layer reply)
 
 Public interface (same names in the real facade):
@@ -25,31 +25,6 @@ This is a MOCK. There is no real ML-KEM, AES, HMAC, QIM, scrypt or WAV code. The
 byte container, not audio, and the passphrase check is a simple hash, not encryption.
 """
 import hashlib
-
-"""
-facade_mock.py  -  MOCK tool-layer facade (Week 1, Day 2, Tarun)
-
-Frozen interface (proposal for the Day 2 meeting):
-
-    keygen(level, out_dir)                          -> (ek_path, dk_path)
-    hide(carrier, file, ek, level, mode,
-         qkd_key_file=None, out=None)               -> stego_path
-    extract(stego, dk, qkd_key_file=None,
-            out=None)                               -> extracted_file_path
-
-    mode in {"pqc", "hybrid-x25519", "hybrid-qkdsim"}
-    level in {512, 768, 1024}
-    All paths are pathlib.Path (str accepted). All file I/O is binary.
-
-NOTE: qkd_key_file and out are optional keyword arguments added to the plan's
-signature. hybrid-qkdsim needs the simulated-QKD key file on both sides, so
-this must be agreed by all four members before the interface is frozen.
-
-This module is a MOCK. There is no real ML-KEM, AES, HMAC, QIM or WAV code.
-The "stego file" is a plain byte container, not audio. It exists only so the
-CLI and GUI can be built and tested before the real layers are integrated.
-"""
-
 import os
 import struct
 from pathlib import Path
@@ -57,7 +32,6 @@ from pathlib import Path
 MODES = {"pqc": 0, "hybrid-x25519": 1, "hybrid-qkdsim": 2}
 MODE_NAMES = {v: k for k, v in MODES.items()}
 LEVELS = (512, 768, 1024)
-
 LEVEL_TO_HEADER = {512: 1, 768: 2, 1024: 3}          # the ONLY place where this conversion lives
 HEADER_TO_LEVEL = {v: k for k, v in LEVEL_TO_HEADER.items()}
 MIN_PASSPHRASE = 8
@@ -70,17 +44,6 @@ HEADER_FMT = ">4sBBB8sI"
 HEADER_SIZE = struct.calcsize(HEADER_FMT)
 
 MOCK_CAPACITY = 51652   # stub constant from the plan (20 s clip)
-
-
-MAGIC = b"MOCK"
-VERSION = 1
-# magic(4) version(1) level(2) mode(1) key_id(8) payload_len(4)
-HEADER_FMT = ">4sBHB8sI"
-HEADER_SIZE = struct.calcsize(HEADER_FMT)
-
-# Stub constant: capacity of a 20 s clip, from the plan (51,652 B)
-MOCK_CAPACITY = 51652
-
 
 
 class FacadeError(Exception):
@@ -101,7 +64,6 @@ class MissingQkdKeyFileError(FacadeError):
 
 class BadStegoFileError(FacadeError):
     pass
-
 
 
 class WeakPassphraseError(FacadeError):

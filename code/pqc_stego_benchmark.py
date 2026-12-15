@@ -1351,10 +1351,24 @@ def run_gui():
 # ==========================================================================
 # 10. Entry point
 # ==========================================================================
+def run_dashboard():
+    """Start the Streamlit dashboard on http://localhost:8501 (read-only, reads results/final_results.json)."""
+    import subprocess
+    app = Path(__file__).resolve().parents[1] / "dashboard" / "app.py"
+    try:
+        import streamlit  # noqa: F401
+        import plotly  # noqa: F401
+    except ImportError:
+        print("Dashboard needs streamlit and plotly: pip install -r requirements_dashboard.txt (skip it if there is no wheel for your Python)")
+        return 2
+    return subprocess.call([sys.executable, "-m", "streamlit", "run", str(app)])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cli", action="store_true")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--dashboard", action="store_true", help="open the read-only results dashboard (needs streamlit and plotly)")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--trials", type=int, default=DEFAULT_CFG["trials"])
     ap.add_argument("--pipe-trials", type=int, default=DEFAULT_CFG["pipe_trials"])
@@ -1375,6 +1389,8 @@ def main():
         wres = scrub(run_all(wcfg))
         Path(a.worker_out).write_text(json.dumps(wres, default=str), encoding="utf-8")
         return
+    if a.dashboard:
+        return run_dashboard()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
     if not a.cli:

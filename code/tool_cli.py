@@ -1,4 +1,4 @@
-"""
+r"""
 tool_cli.py - CLI for keygen / hide / extract on top of the facade (interface v2).
 
 Currently imports facade_mock (MOCK, no real crypto or audio). On integration day only the import line changes.

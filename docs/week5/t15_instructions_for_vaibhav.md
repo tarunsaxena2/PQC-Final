@@ -1,0 +1,8 @@
+# T15 - clean install on Tarun's v2 package (Vaibhav runs it)
+Tarun sends the zip made by `scripts\release_v2.bat` (or the tagged repo) and, if built, `dist\pqc_stego_v2.exe`.
+1. New Windows user account or clean machine; no venv, no earlier project copy.
+2. Follow README install steps only (nothing from memory). Note every step that failed or was unclear.
+3. `tools\clean_install_test.bat` then `python code\tool_cli_v2.py selftest` and `python code\tool_cli_v2.py backends`.
+4. Run the three flows: `hide --ct-file`, `hide --sign` + `extract --verify`, wrong sender key (expect exit 3).
+5. If the exe exists: `pqc_stego_v2.exe backends` and one full round trip.
+6. Write the result (pass/fail per step, Windows version, date) in `results\vaibhav\t15_v2_log.txt` and tell Tarun. Tarun fixes, then freezes and tags.

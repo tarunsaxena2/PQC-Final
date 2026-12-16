@@ -1,15 +1,26 @@
-# Limitations note v2 (Week 5, D5)
+# Limitations note v2 (Week 5, D5) - state on 16 Dec 2026
 
-1. **Windows only, Python 3.14.** Tested here on Linux; the Windows run (pytest, T15 clean install) is done by Tarun / Vaibhav.
-2. **Signature = side file.** `--sign` writes `<stego>.sig`; the signature is over the embedded bytes (real header + body), not
-   over audio samples. Small audio changes that QIM tolerates are NOT detected by the signature; the AES MAC/tag and ML-DSA
-   protect the embedded data, not the waveform. A signature field in the container waits for container v2.
-3. **`--ct-file` does not yet save capacity.** The header holds a random placeholder of the same length. True saving needs container v2.
-4. **Plaintext magic `PQCS` stays** in container v1 (recorded since Week 1 Day 5). Removing it is Uday's container v2.
-5. **ML-DSA needs liboqs with ML-DSA-65.** Without it, `--sign` / `--verify` / `sign-keygen` fail with a clear error (exit 2).
-6. **Simulated QKD is a simulation**, not quantum security.
-7. **Headline numbers are the liboqs backend.** The pure-Python fallback is labelled "NOT the liboqs result".
-8. **Timing numbers** are valid only for the booked window they came from (machine, power plan, date in `Run_Info`). Claims
-   that rest on pre-v2 runs are flagged in `claims_register_v2.csv`.
-9. **Signing key passphrase** protects the `.sk` file (scrypt + AES-GCM); a lost passphrase cannot be recovered.
-10. **Mock mode** (`--mock`) has no cryptography; it exists for flow tests only.
+1. **Windows only, Python 3.14.** Tests (462 at the last full run), the exe and the clean install are on Windows 10. The Linux runs in the
+   development notes were extra checks, not the platform.
+2. **Container v1 and v2 exist side by side.** v1 (default) has the plaintext `PQCS` magic and a signature side file. v2 (`--container v2`)
+   has no magic, AES-256-GCM and the signature inside the encrypted block.
+3. **v2 key blob is not yet placed by key.** The audio layer still writes it at the first fixed positions; `header_seed(ek)` placement
+   (Yatharth) is pending. So v2 removes the magic value but the position pattern is still a fingerprint.
+4. **Temporary key derivation.** In `facade_cv2.py` the 32-byte AES key is a SHA-256 of the 64-byte key block (`KeyAdapter`). It is
+   unreviewed and is replaced by the key layer's k_aes / k_perm when Vaibhav delivers them.
+5. **Signature covers embedded bytes, not the waveform.** Small audio changes that QIM tolerates are not detected. The receiver must get
+   the sender's verification key over a trusted channel (pinning is not enforced by the tool).
+6. **Signing costs payload.** An ML-DSA-65 signature is about 3.3 KB inside the container.
+7. **`--ct-file` does not save capacity.** The container v2 key blob has a fixed length, so random bytes take the ciphertext's place.
+8. **v2 mode is hidden**, so a missing QKD key file shows as an authentication failure (exit 4) with a hint, not as a missing-file error.
+9. **ML-DSA needs liboqs with ML-DSA-65.** Without it `sign-keygen`, `--sign` and `--verify` stop with a clear error (exit 2).
+10. **Simulated QKD is a simulation**, not quantum security. **Headline numbers use the liboqs back-end**; the pure-Python fallback is labelled
+    "NOT the liboqs result" and is not constant-time.
+11. **Timing numbers** are valid only for their booked window (machine, power plan, date in the `Run_Info` sheet). Claims that rest on pre-v2
+    runs are flagged in `claims_register_v2.csv`.
+12. **The .exe** (`tools\build_exe_v2.bat`) is one file of about 70 MB, command line only (no dashboard or window app). It was built and a
+    full round trip (keygen, hide with `--ct-file --sign`, extract with `--verify`) was run on Windows 10 with Python 3.14. It bundles the
+    `oqs.dll` of the machine that built it.
+13. **Signing-key passphrase** protects the `.sk` file (scrypt + AES-GCM); a lost passphrase cannot be recovered. **Mock mode** (`--mock`)
+    has no cryptography and exists for flow tests only.
+14. Key buffers are wiped on a best-effort basis only (Python bytes copies cannot be wiped).

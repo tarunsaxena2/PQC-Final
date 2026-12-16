@@ -1,0 +1,93 @@
+# 6.12a Threat model and sender authentication (v8, rewritten for Week 5)
+
+Owner: Vaibhav Gautam. Replaces the v7 text of 6.12a, which had to admit that the system had no sender
+authentication. Figure: `report/figures/vaibhav_fig_6_12a_v8_sender_auth.png` (Figure 6.12a-1).
+Markers `[E1v2: ...]` are filled from `results/vaibhav/v2/e1_v2_<machine>_<date>.json` after the D4 rerun; `[ref: ...]` markers are
+mapped to the reference list by the reference-list owner.
+
+## 6.12a.1 Threat model
+
+Two attackers are considered.
+
+**Passive attacker.** Reads every stego file and may store it for decades (harvest now, decrypt later). The payload is
+protected by a secret that comes from ML-KEM-768 (FIPS 203 [ref: FIPS 203]). The default mode, hybrid-x25519, combines that
+secret with an X25519 secret through HKDF, so the key stays safe if either half is broken: ML-KEM protects against a future
+quantum computer, X25519 against an unforeseen weakness in the young lattice scheme. The attacker also sees the container
+header, which is public by design (6.12b); it carries no key.
+
+**Active attacker.** Can also modify files, build files of their own and substitute keys. Against modification, AES-256-GCM
+authenticates the header, the mode byte, the signature and the body, so any changed byte is rejected before data is released.
+The remaining active attacks are the ones that key exchange alone cannot stop, treated next.
+
+## 6.12a.2 Key exchange is not authentication
+
+ML-KEM gives the receiver a shared secret, but not the identity of the sender. The receiver's public key is public, so anyone
+can encapsulate to it and build a file that decrypts correctly. A receiver therefore could not tell a file from Alice from a
+file from Mallory. The v7 system had this gap and listed it as a limitation; its ML-DSA demo covered only the opposite
+direction (the receiver signs its own public key `ek`, so the sender can detect a substituted `ek`).
+
+## 6.12a.3 What v8 implements
+
+**The sender signs the container with ML-DSA-65** (FIPS 204 [ref: FIPS 204], through liboqs). ML-DSA is a post-quantum signature, so
+authentication also holds against a quantum attacker. ML-DSA-44 and ML-DSA-87 are selectable.
+
+| Signed field | Why it is signed |
+|---|---|
+| domain string `PQC-STEGO container-signature v2` | the signature cannot be reused for any other purpose (for example the v7 `ek` signature) |
+| algorithm id | no downgrade to another parameter set |
+| container header, including the mode byte and the KEM ciphertext | mode, level, cipher flag and KEM ciphertext cannot be changed |
+| AEAD nonce | ties the signature to one encryption |
+| SHA-256 of the receiver's public key (not transmitted) | a file made for Bob cannot be passed off as a file for Carol |
+
+Every variable field is length-prefixed, so two different inputs never give the same signed bytes. The encrypted body is not
+signed: the signature must exist before the GCM tag is computed, because the tag also covers the signature. The body is
+protected by the GCM tag, whose key only the receiver can derive from the signed KEM ciphertext.
+
+**The receiver pins the sender's verification key.** A key is pinned only after its fingerprint (16 bytes of SHA-256 over the
+algorithm id and the key, shown as eight groups of four hexadecimal digits) has been compared over a trusted channel: by voice or
+in person. Verification uses the pinned key and never a key that arrives with the file. A different key under a pinned name is a
+hard failure. The signing key is stored in its own passphrase-protected file (scrypt and AES-256-GCM, like the receiver's
+decapsulation key) and is independent of the session secret.
+
+The receiver checks in this order: decapsulate, derive keys, verify the signature under the pinned key, decrypt and verify the GCM
+tag, and release the file only if both succeed. Error messages are plain and carry no key material (`sender signature is not valid`,
+`sender key does not match the pinned key`).
+
+### Evidence
+
+* Sign and verify round trip passes for ML-DSA-44, -65 and -87; a wrong key, and a change of any byte of the header, the
+  nonce, the receiver key hash or the signature, are rejected (`tests/test_v8_sender_auth.py`).
+* The demo (`tools/v8_auth_demo.py`) shows the genuine file accepted and eight failure cases rejected: a wrong fingerprint at pinning,
+  a flipped header bit, a flipped nonce bit, a file re-targeted to another receiver, a flipped signature bit, a forgery signed with the
+  attacker's own key, the attacker's key file offered as the sender's, and an unpinned sender name.
+* Cost: signature 3,309 B (6.41 % of the 51,652 B capacity of a 20 s clip) plus a 2 B length prefix; with the assumed v2 layout the
+  fixed overhead of ML-KEM-768 with ML-DSA-65 is 4,434 B (8.58 %), against 1,147 B (2.22 %) in v7 (Table 6.12a-1, byte table v2).
+  [E1v2: ML-DSA-65 sign `X` ms, verify `Y` ms, keygen `Z` ms, mean of N trials on the timing machine.]
+
+| Table 6.12a-1: ML-DSA sizes (FIPS 204) | verification key | signing key | signature | % of 51,652 B |
+|---|---|---|---|---|
+| ML-DSA-44 | 1,312 B | 2,560 B | 2,420 B | 4.69 |
+| ML-DSA-65 (default) | 1,952 B | 4,032 B | 3,309 B | 6.41 |
+| ML-DSA-87 | 2,592 B | 4,896 B | 4,627 B | 8.96 |
+
+## 6.12a.4 Hardened encryption and key use
+
+The encryption key is now AES-256 (32 B) with AES-256-GCM as the default cipher; AES-128 and CBC with HMAC-SHA256 remain as options.
+Each key comes from its own HKDF label (encryption, permutation, MAC, header positions, sync marker), with the mode, the ML-KEM level and
+the key size bound into every label. Every message uses a fresh KEM encapsulation, so each message has its own key and a repeated
+GCM nonce cannot occur in practice; 300 packed messages gave 300 different nonces (`tests/test_v8_key_reuse.py`).
+
+## 6.12a.5 Remaining limits (stated, not hidden)
+
+* **The trusted-channel step is part of the security.** If the receiver pins a fingerprint that an attacker supplied, the attacker
+  is "Alice". Authentication moves the trust to one fingerprint comparison; it does not remove it.
+* **A stolen signing key is a stolen identity.** There is no revocation: a pin is removed by hand. The signing-key file is
+  passphrase-protected, and a weak passphrase weakens it.
+* **The signature costs payload space** (6.41 % of a 20 s clip with ML-DSA-65), on top of the header, and Reed-Solomon parity.
+* **Authentication does not make the file undetectable.** Detectability of the stego audio is treated in 6.12b.
+* **Side channels.** ML-KEM and ML-DSA run in liboqs, which we rely on without re-verifying its constant-time behaviour. The
+  pure-Python ML-KEM is not constant-time and is for validation only. Key wiping in Python is best effort; the passphrase string
+  stays in memory until garbage collection. No power or cache measurements were made.
+* **Simulation.** The simulated-QKD key file used by hybrid-qkdsim is a simulation; the BB84 code is a classical simulation and is
+  never called quantum security.
+* **Scope of the tests.** Results come from Windows laptops with Python 3.14 and liboqs [E1v2: version]; embedded devices were not tested.

@@ -27,7 +27,7 @@ def test_hybrid_key_files_roundtrip(tmp_path, name):
 
 @pytest.mark.parametrize("name", NAMES)
 def test_classical_still_works_and_is_marked_not_hybrid(tmp_path, name):
-    info = generate_receiver_keys(768, tmp_path, PW, backend=name, log2n=10)
+    info = generate_receiver_keys(768, tmp_path, PW, backend=name, log2n=10, hybrid=False)
     assert ek_file_info(info["ek_path"]) == (768, False) and info["hybrid"] is False
     ct, ss1, _, _ = encapsulate_to_file_key(info["ek_path"], backend=name)
     assert len(ct) == 1088
@@ -42,7 +42,7 @@ def test_hybrid_only_for_768(tmp_path):
 
 def test_ciphertext_length_must_match_key_kind(tmp_path):
     h = generate_receiver_keys(768, tmp_path / "h", PW, backend="pure-python", log2n=10, hybrid=True)
-    c = generate_receiver_keys(768, tmp_path / "c", PW, backend="pure-python", log2n=10)
+    c = generate_receiver_keys(768, tmp_path / "c", PW, backend="pure-python", log2n=10, hybrid=False)
     ct_h, _, _, _ = encapsulate_to_file_key(h["ek_path"], backend="pure-python")
     ct_c, _, _, _ = encapsulate_to_file_key(c["ek_path"], backend="pure-python")
     with pytest.raises(KeyLayerError):

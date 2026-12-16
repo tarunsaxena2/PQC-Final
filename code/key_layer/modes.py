@@ -12,6 +12,15 @@ from .interface import KeyLayerError, derive_keys, read_qkd_keyfile
 MODE_NAMES = ("pqc", "hybrid-x25519", "hybrid-qkdsim")
 MODE_CODE = {"pqc": 0, "hybrid-x25519": 1, "hybrid-qkdsim": 2}   # same numbers as container.MODE_*
 
+# Week 5 (V8-3): the default key exchange is X25519 + ML-KEM-768, so the secret stays safe if either
+# half is ever broken. hybrid-x25519 exists for ML-KEM-768 only, so the other levels stay plain pqc.
+DEFAULT_MODE = "hybrid-x25519"
+
+
+def default_mode(level: int = 768) -> str:
+    """Default mode for a security level: hybrid-x25519 at ML-KEM-768, pqc at 512 and 1024."""
+    return DEFAULT_MODE if level == 768 else "pqc"
+
 
 def derive_for_mode(mode: str, ss: bytes, qkd_keyfile=None) -> bytes:
     """64-byte key block for a mode. hybrid-qkdsim without a readable key file fails cleanly."""

@@ -9,7 +9,7 @@ PW = "a long passphrase"
 
 @pytest.mark.parametrize("name,level", backend_levels())
 def test_keygen_files_roundtrip(tmp_path, name, level):
-    info = generate_receiver_keys(level, tmp_path, PW, backend=name, log2n=10)
+    info = generate_receiver_keys(level, tmp_path, PW, backend=name, log2n=10, hybrid=False)   # plain ML-KEM key pair
     assert info["ek_path"].exists() and info["dk_path"].exists()
     assert info["backend"] == name and "label" in info
     ct, ss1, b, lv = encapsulate_to_file_key(info["ek_path"], backend=name)

@@ -1,0 +1,6 @@
+{
+  "assumed": true,
+  "note": "ASSUMED container v2 layout (Vaibhav, Week 5 D1). Replace every number with Uday's frozen container v2 spec, set assumed to false, then run: python tools/e1_v2_rerun.py --table-only",
+  "v1": {"magic": 4, "version": 1, "level": 1, "mode": 1, "body_len": 4, "cbc_iv": 16, "hmac_tag": 32},
+  "v2": {"magic": 0, "version": 1, "level": 1, "mode": 1, "body_len": 4, "sig_len_prefix": 2, "gcm_nonce": 12, "gcm_tag": 16}
+}

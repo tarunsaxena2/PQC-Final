@@ -1,0 +1,25 @@
+ID,section,claim,value,source,owner,status,old_run_flag
+V101,6.12a,ML-DSA-44 signature size (B),2420,"FIPS 204; tests/test_v8_sizes.py (equals liboqs)",Vaibhav,open,no
+V102,6.12a,ML-DSA-65 signature size (B),3309,"FIPS 204; tests/test_v8_sizes.py (equals liboqs)",Vaibhav,open,no
+V103,6.12a,ML-DSA-87 signature size (B),4627,"FIPS 204; tests/test_v8_sizes.py (equals liboqs)",Vaibhav,open,no
+V104,6.12a,ML-DSA-65 verification key size (B),1952,"FIPS 204; code/key_layer/sender_auth.py SIG_ALGS",Vaibhav,open,no
+V105,6.12a,ML-DSA-65 signature as % of a 20 s clip capacity (51652 B),6.41,"report/tables/vaibhav_byte_table_v2.md",Vaibhav,open,no
+V106,6.12a,Fixed container overhead ML-KEM-768 + ML-DSA-65 v2 (B and % of capacity),4434 (8.58%),"report/tables/vaibhav_byte_table_v2.md (ASSUMED layout until Uday's spec is frozen)",Vaibhav,open,no
+V107,6.12a,Fixed container overhead X25519+ML-KEM-768 + ML-DSA-65 v2 (B and % of capacity),4466 (8.65%),"report/tables/vaibhav_byte_table_v2.md (ASSUMED layout until Uday's spec is frozen)",Vaibhav,open,no
+V108,6.12a,Fixed container overhead ML-KEM-768 v1 for comparison (B and %),1147 (2.22%),"report/tables/vaibhav_byte_table_v2.md",Vaibhav,open,no
+V109,6.12a,Encryption key length in v2 (B),32,"tests/test_v8_keys_v2.py::test_default_is_aes256_with_named_lengths",Vaibhav,open,no
+V110,6.12a,Number of separately derived keys,5,"code/key_layer/keys_v2.py LABELS",Vaibhav,open,no
+V111,6.12a,Default key-exchange mode,hybrid-x25519,"code/key_layer/modes.py DEFAULT_MODE",Vaibhav,open,no
+V112,6.12a,GCM nonces unique over 300 packed messages,300 of 300,"tests/test_v8_key_reuse.py::test_gcm_nonces_are_unique_per_message",Vaibhav,open,no
+V113,6.12a,Fresh KEM encapsulation: distinct ciphertexts out of 25,25 of 25,"tests/test_v8_key_reuse.py::test_fresh_encapsulation_every_time",Vaibhav,open,no
+V114,6.12a,Failure cases rejected in the auth demo (of 8),8 of 8,"notes/vaibhav/week5/auth_demo_log.md (run tools/v8_auth_demo.py on the project machine)",Vaibhav,open,no
+V115,6.12a,New v8 key-layer tests passed,TBD,"results/vaibhav/v2/v8_key_layer_tests.txt (run_week5_vaibhav.bat tests)",Vaibhav,open,no
+V116,6.12a,T1-T4 and T16 rerun with liboqs: result,TBD,"results/vaibhav/v2/t1_t4_t16_liboqs_rerun.txt",Vaibhav,open,no
+V117,6.12a,Full test suite result,TBD,"results/vaibhav/v2/full_suite.txt",Vaibhav,open,no
+V120,6.12a,ML-DSA-65 keygen time (ms),TBD,"results/vaibhav/v2/e1_v2_<machine>_<date>.json :: sig[ML-DSA-65].keygen_ms",Vaibhav,open,no
+V121,6.12a,ML-DSA-65 sign time (ms),TBD,"results/vaibhav/v2/e1_v2_<machine>_<date>.json :: sig[ML-DSA-65].sign_ms",Vaibhav,open,no
+V122,6.12a,ML-DSA-65 verify time (ms),TBD,"results/vaibhav/v2/e1_v2_<machine>_<date>.json :: sig[ML-DSA-65].verify_ms",Vaibhav,open,no
+V123,6.12a,X25519+ML-KEM-768 [liboqs] mean key-exchange time (ms),TBD,"results/vaibhav/v2/e1_v2_<machine>_<date>.json :: kex[X25519+ML-KEM-768,liboqs].total_ms",Vaibhav,open,no
+V124,6.12a,derive_keys_v2 time for five keys (ms),TBD,"results/vaibhav/v2/e1_v2_<machine>_<date>.json :: keys_v2.mean_ms",Vaibhav,open,no
+V125,6.12a,liboqs version used for the v2 rerun,TBD,"results/vaibhav/v2/e1_v2_<machine>_<date>.json :: meta.liboqs_version",Vaibhav,open,no
+V130,old-run,v7 claims V001-V0xx that still describe v1 byte sizes (magic 4 B; CBC) must carry old_run_flag = yes,review,"report/claims/vaibhav_claims_rows.csv",Vaibhav,open,yes

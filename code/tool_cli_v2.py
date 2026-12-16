@@ -121,6 +121,10 @@ def cmd_qkd(a):
 
 
 def cmd_selftest(a):
+    if getattr(sys, "frozen", False):          # inside the .exe: sys.executable is the exe itself, so run in-process
+        import selftest_v2
+        selftest_v2.main()
+        return
     sys.exit(subprocess.run([sys.executable, str(HERE / "selftest_v2.py")]).returncode)
 
 

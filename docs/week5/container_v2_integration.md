@@ -4,7 +4,7 @@ Use:  `python code\tool_cli_v2.py --container v2 <command> ...`   (default stays
 
 Sender (Alice):
 ```
-keygen / receiver keys come from the receiver (Bob): keys\receiver_768.ek
+keygen / receiver keys come from the receiver (Bob): keys\receiver_768_hybrid.ek (default at 768; with --plain: receiver_768.ek). `hide` without --mode follows the key file: hybrid key -> hybrid-x25519, plain key -> pqc
 python code\tool_cli_v2.py --container v2 sign-keygen --out keys --name alice     (prints a FINGERPRINT; tell Bob over voice / in person)
 python code\tool_cli_v2.py --container v2 hide --carrier c.wav --file m.txt --ek keys\receiver_768.ek --out s.wav --ct-file ct.bin --sign keys\alice.sigsk.enc
 ```

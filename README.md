@@ -176,7 +176,7 @@ AES-256-GCM, signature inside the encrypted block). Without it you get container
 ```bat
 set PQC_STEGO_PASSPHRASE=your-passphrase
 set PQC_STEGO_SIGN_PASSPHRASE=your-signing-passphrase
-python code\tool_cli_v2.py --container v2 keygen --out keys
+python code\tool_cli_v2.py --container v2 keygen --out keys        (768: hybrid X25519 + ML-KEM, files receiver_768_hybrid.*; add --plain for the classical pair)
 python code\tool_cli_v2.py --container v2 sign-keygen --out keys --name alice
 python code\tool_cli_v2.py --container v2 hide --carrier audio\carriers\speech1.wav --file secret.txt --ek keys\receiver_768.ek --out stego.wav --ct-file ct.bin --sign keys\alice.sigsk.enc
 python code\tool_cli_v2.py --container v2 pin-add --store pins.json --name alice --vk keys\alice.sigvk --fingerprint <fingerprint from sign-keygen>

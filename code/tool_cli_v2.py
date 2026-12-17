@@ -69,7 +69,10 @@ def cmd_backends(a):
 
 
 def cmd_keygen(a):
-    ek, dk = F.keygen(a.level, a.out, ask_passphrase(True), backend=a.backend, hybrid=a.hybrid)
+    hybrid = a.hybrid
+    if a.container == "v2" and not a.plain and a.level == 768:
+        hybrid = True       # Week 5: the default key pair is X25519 + ML-KEM-768 (key layer default_mode)
+    ek, dk = F.keygen(a.level, a.out, ask_passphrase(True), backend=a.backend, hybrid=hybrid)
     print(F.backend_banner(a.backend))
     print("Public key (share with the sender):   %s" % ek)
     print("Secret key (keep private, encrypted): %s" % dk)
@@ -99,7 +102,16 @@ def cmd_hide(a):
     for p, w in ((a.carrier, "carrier"), (a.file, "file to hide"), (a.ek, "public key file")):
         need_file(p, w)
     sp = ask_sign_passphrase() if a.sign else None
-    r = F.hide(a.carrier, a.file, a.ek, a.level, a.mode, qkd_key_file=a.qkd_key_file, out=a.out, backend=a.backend,
+    mode = a.mode
+    if mode is None:
+        mode = "pqc"
+        if a.container == "v2":     # follow the key file: a hybrid key pair means hybrid-x25519
+            try:
+                from key_layer import ek_file_info
+                mode = "hybrid-x25519" if ek_file_info(a.ek)[1] else "pqc"
+            except Exception:
+                mode = "pqc"
+    r = F.hide(a.carrier, a.file, a.ek, a.level, mode, qkd_key_file=a.qkd_key_file, out=a.out, backend=a.backend,
                gcm=a.gcm, ct_file=a.ct_file, sign_key=a.sign, sign_passphrase=sp, sig_out=a.sig_out)
     print(F.backend_banner(a.backend))
     print("Stego file written: %s" % r.stego)
@@ -160,6 +172,7 @@ def build_parser():
     k.add_argument("--out", default="keys")
     k.add_argument("--backend", default="auto", choices=BACKENDS)
     k.add_argument("--hybrid", action="store_true")
+    k.add_argument("--plain", action="store_true", help="container v2: make a classical ML-KEM key pair (default at 768 is hybrid)")
     k.set_defaults(fn=cmd_keygen)
     s = sub.add_parser("sign-keygen")
     s.add_argument("--out", default="keys")
@@ -177,7 +190,8 @@ def build_parser():
     h.add_argument("--file", required=True)
     h.add_argument("--ek", required=True)
     h.add_argument("--level", type=int, default=768, choices=(512, 768, 1024))
-    h.add_argument("--mode", default="pqc", choices=("pqc", "hybrid-x25519", "hybrid-qkdsim"))
+    h.add_argument("--mode", default=None, choices=("pqc", "hybrid-x25519", "hybrid-qkdsim"),
+                   help="default: pqc; with --container v2 it follows the key file (hybrid key pair -> hybrid-x25519)")
     h.add_argument("--qkd-key-file", default=None)
     h.add_argument("--out", default=None)
     h.add_argument("--backend", default="auto", choices=BACKENDS)

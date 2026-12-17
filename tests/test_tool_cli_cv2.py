@@ -29,7 +29,7 @@ def env(tmp_path, monkeypatch):
 
     def run(*args):
         return CLI.main(["--container", "v2"] + [str(a) for a in args])
-    assert run("keygen", "--out", tmp_path) == 0
+    assert run("keygen", "--out", tmp_path, "--plain") == 0
     info = V.sign_keygen_info(tmp_path, SPW, "alice")
     assert run("pin-add", "--store", tmp_path / "pins.json", "--name", "alice", "--vk", info["vk_path"],
                "--fingerprint", info["fingerprint"]) == 0
@@ -122,7 +122,7 @@ def test_wrong_passphrase_and_wrong_receiver_key(env, monkeypatch, tmp_path_fact
     assert extract(run, d) == 4
     monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
     other = tmp_path_factory.mktemp("rk")
-    assert run("keygen", "--out", other) == 0
+    assert run("keygen", "--out", other, "--plain") == 0
     assert run("extract", "--stego", d / "s.wav", "--dk", other / "receiver_768.dk.enc", "--ek", other / "receiver_768.ek",
                "--out", d / "x.txt") in (4, 6)
     assert not (d / "x.txt").exists()
@@ -173,3 +173,30 @@ def test_max_payload_estimate_is_honest(env):
     (d / "over.bin").write_bytes(os.urandom(n + 1))
     assert run("hide", "--carrier", d / "c.wav", "--file", d / "over.bin", "--ek", d / "receiver_768.ek",
                "--out", d / "e2.wav") == 7
+
+
+def test_keygen_default_is_hybrid_at_768_and_mode_follows_key(env):
+    run, d = env
+    assert run("keygen", "--out", d / "dflt") == 0
+    assert (d / "dflt" / "receiver_768_hybrid.ek").exists()          # default at 768: X25519 + ML-KEM-768
+    assert not (d / "dflt" / "receiver_768.ek").exists()
+    ek, dk = d / "dflt" / "receiver_768_hybrid.ek", d / "dflt" / "receiver_768_hybrid.dk.enc"
+    assert run("hide", "--carrier", d / "c.wav", "--file", d / "m.txt", "--ek", ek, "--out", d / "dh.wav",
+               "--sign", d / "alice.sigsk.enc") == 0                   # no --mode: follows the key file
+    assert run("extract", "--stego", d / "dh.wav", "--dk", dk, "--ek", ek, "--verify", "--pin-store", d / "pins.json",
+               "--sender", "alice", "--out", d / "odh.txt") == 0
+    assert (d / "odh.txt").read_bytes() == SECRET
+
+
+def test_keygen_plain_and_other_levels(env):
+    run, d = env
+    assert run("keygen", "--out", d / "p", "--plain") == 0
+    assert (d / "p" / "receiver_768.ek").exists()
+    assert run("keygen", "--out", d / "l5", "--level", "512") == 0   # hybrid exists for 768 only
+    assert (d / "l5" / "receiver_512.ek").exists()
+
+
+def test_v1_keygen_default_unchanged(tmp_path, monkeypatch):
+    monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
+    assert CLI.main(["keygen", "--out", str(tmp_path)]) == 0
+    assert (tmp_path / "receiver_768.ek").exists()                    # container v1 path keeps plain keys

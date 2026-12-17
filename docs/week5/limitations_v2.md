@@ -6,10 +6,11 @@
    has no magic, AES-256-GCM and the signature inside the encrypted block.
 3. **v2 key blob is not yet placed by key.** The audio layer still writes it at the first fixed positions; `header_seed(ek)` placement
    (Yatharth) is pending. So v2 removes the magic value but the position pattern is still a fingerprint.
-4. **Temporary key derivation.** In `facade_cv2.py` the 32-byte AES key is a SHA-256 of the 64-byte key block (`KeyAdapter`). It is
-   unreviewed and is replaced by the key layer's k_aes / k_perm when Vaibhav delivers them.
+4. **Key layer v2 is Vaibhav's** (`session_v2.py`, `sender_auth.py`): 32-byte k_aes and 16-byte k_perm per candidate mode, signing keys `.sigvk` / `.sigsk.enc`.
+   Container v1 mode still uses the older side-file signature and `sign_keys_v2.py`.
 5. **Signature covers embedded bytes, not the waveform.** Small audio changes that QIM tolerates are not detected. The receiver must get
-   the sender's verification key over a trusted channel (pinning is not enforced by the tool).
+   the sender's fingerprint over a trusted channel and pin it (`pin-add`); the tool then uses only the pinned key. If the receiver pins a wrong
+   fingerprint, nothing protects them.
 6. **Signing costs payload.** An ML-DSA-65 signature is about 3.3 KB inside the container.
 7. **`--ct-file` does not save capacity.** The container v2 key blob has a fixed length, so random bytes take the ciphertext's place.
 8. **v2 mode is hidden**, so a missing QKD key file shows as an authentication failure (exit 4) with a hint, not as a missing-file error.
@@ -19,7 +20,8 @@
 11. **Timing numbers** are valid only for their booked window (machine, power plan, date in the `Run_Info` sheet). Claims that rest on pre-v2
     runs are flagged in `claims_register_v2.csv`.
 12. **The .exe** (`tools\build_exe_v2.bat`) is one file of about 70 MB, command line only (no dashboard or window app). It was built and a
-    full round trip (keygen, hide with `--ct-file --sign`, extract with `--verify`) was run on Windows 10 with Python 3.14. It bundles the
+    full round trip (keygen, hide with `--ct-file --sign`, extract with `--verify`) was run on Windows 10 with Python 3.14 (first key format; re-check
+    after the key layer v2 change). It bundles the
     `oqs.dll` of the machine that built it.
 13. **Signing-key passphrase** protects the `.sk` file (scrypt + AES-GCM); a lost passphrase cannot be recovered. **Mock mode** (`--mock`)
     has no cryptography and exists for flow tests only.

@@ -29,7 +29,10 @@ def env(tmp_path, monkeypatch):
 
     def run(*args):
         return CLI.main(["--container", "v2"] + [str(a) for a in args])
-    assert run("keygen", "--out", tmp_path) == 0 and run("sign-keygen", "--out", tmp_path) == 0
+    assert run("keygen", "--out", tmp_path) == 0
+    info = V.sign_keygen_info(tmp_path, SPW, "alice")
+    assert run("pin-add", "--store", tmp_path / "pins.json", "--name", "alice", "--vk", info["vk_path"],
+               "--fingerprint", info["fingerprint"]) == 0
     return run, tmp_path
 
 
@@ -58,32 +61,49 @@ def test_no_v1_magic_in_embedded_bytes(env):
 
 def test_sign_inside_container_no_sig_file(env, capsys):
     run, d = env
-    assert hide(run, d, "--sign", d / "sender_sign.sk") == 0
+    assert hide(run, d, "--sign", d / "alice.sigsk.enc") == 0
     assert not (d / "s.wav.sig").exists()
-    assert extract(run, d, "--verify", d / "sender_sign.vk") == 0
+    assert extract(run, d, "--verify", "--pin-store", d / "pins.json", "--sender", "alice") == 0
     assert "VALID" in capsys.readouterr().out and (d / "o.txt").read_bytes() == SECRET
 
 
 def test_unsigned_file_with_verify_exit3(env):
     run, d = env
     hide(run, d)
-    assert extract(run, d, "--verify", d / "sender_sign.vk") == 3 and not (d / "o.txt").exists()
+    assert extract(run, d, "--verify", "--pin-store", d / "pins.json", "--sender", "alice") == 3 and not (d / "o.txt").exists()
 
 
-def test_wrong_sender_key_exit3(env, tmp_path_factory):
+def test_wrong_sender_key_exit3(env):
     run, d = env
-    other = tmp_path_factory.mktemp("other")
-    os.environ[CLI.ENV_SIGN] = "other-signer-9"
-    assert run("sign-keygen", "--out", other) == 0
-    os.environ[CLI.ENV_SIGN] = SPW
-    hide(run, d, "--sign", d / "sender_sign.sk")
-    assert extract(run, d, "--verify", other / "sender_sign.vk") == 3 and not (d / "o.txt").exists()
+    bob = V.sign_keygen_info(d, SPW, "bob")
+    assert run("pin-add", "--store", d / "pins.json", "--name", "bob", "--vk", bob["vk_path"],
+               "--fingerprint", bob["fingerprint"]) == 0
+    hide(run, d, "--sign", d / "alice.sigsk.enc")
+    assert extract(run, d, "--verify", "--pin-store", d / "pins.json", "--sender", "bob") == 3
+    assert extract(run, d, "--verify", "--pin-store", d / "pins.json", "--sender", "nobody") == 3
+    assert not (d / "o.txt").exists()
+
+
+def test_pin_add_wrong_fingerprint_and_v1_refusal(env):
+    run, d = env
+    carol = V.sign_keygen_info(d, SPW, "carol")
+    assert run("pin-add", "--store", d / "pins.json", "--name", "carol", "--vk", carol["vk_path"],
+               "--fingerprint", "0000-0000-0000-0000-0000-0000-0000-0000") == 4
+    assert "carol" not in V.PinStore(d / "pins.json").names()
+    assert CLI.main(["pin-add", "--store", str(d / "pins.json"), "--name", "x", "--vk", str(carol["vk_path"]),
+                     "--fingerprint", "x"]) == 2
+
+
+def test_verify_needs_sender_name_exit2(env):
+    run, d = env
+    hide(run, d, "--sign", d / "alice.sigsk.enc")
+    assert extract(run, d, "--verify", "--pin-store", d / "pins.json") == 2
 
 
 def test_ct_file_roundtrip_and_missing(env, capsys):
     run, d = env
-    assert hide(run, d, "--ct-file", d / "ct.bin", "--sign", d / "sender_sign.sk") == 0
-    assert extract(run, d, "--ct-file", d / "ct.bin", "--verify", d / "sender_sign.vk") == 0
+    assert hide(run, d, "--ct-file", d / "ct.bin", "--sign", d / "alice.sigsk.enc") == 0
+    assert extract(run, d, "--ct-file", d / "ct.bin", "--verify", "--pin-store", d / "pins.json", "--sender", "alice") == 0
     (d / "o.txt").unlink()
     assert extract(run, d) == 4 and "--ct-file" in capsys.readouterr().err
     assert extract(run, d, "--ct-file", d / "nope.bin") == 5
@@ -120,9 +140,9 @@ def test_hybrid_x25519_roundtrip_with_sign(env):
     run, d = env
     assert run("keygen", "--out", d / "hy", "--hybrid") == 0
     assert run("hide", "--carrier", d / "c.wav", "--file", d / "m.txt", "--ek", d / "hy" / "receiver_768_hybrid.ek",
-               "--mode", "hybrid-x25519", "--out", d / "h.wav", "--sign", d / "sender_sign.sk") == 0
+               "--mode", "hybrid-x25519", "--out", d / "h.wav", "--sign", d / "alice.sigsk.enc") == 0
     assert run("extract", "--stego", d / "h.wav", "--dk", d / "hy" / "receiver_768_hybrid.dk.enc", "--ek",
-               d / "hy" / "receiver_768_hybrid.ek", "--verify", d / "sender_sign.vk", "--out", d / "oh.txt") == 0
+               d / "hy" / "receiver_768_hybrid.ek", "--verify", "--pin-store", d / "pins.json", "--sender", "alice", "--out", d / "oh.txt") == 0
     assert (d / "oh.txt").read_bytes() == SECRET
 
 
@@ -140,7 +160,7 @@ def test_gcm_free_payload_too_large_exit7_and_unsupported_audio_exit6(env):
 def test_failed_sign_leaves_no_files(env, monkeypatch):
     run, d = env
     monkeypatch.setenv(CLI.ENV_SIGN, "not-the-pass-1")
-    assert hide(run, d, "--ct-file", d / "ct.bin", "--sign", d / "sender_sign.sk") == 4
+    assert hide(run, d, "--ct-file", d / "ct.bin", "--sign", d / "alice.sigsk.enc") == 4
     assert not (d / "s.wav").exists() and not (d / "ct.bin").exists()
 
 

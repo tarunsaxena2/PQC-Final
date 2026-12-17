@@ -26,3 +26,22 @@ V126,6.12a,ML-DSA-44 sign and verify time (ms),1.227 / 0.376,results/vaibhav/v2/
 V127,6.12a,ML-DSA-87 sign and verify time (ms),2.299 / 0.880,results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: sig[ML-DSA-87],Vaibhav,filled,no
 V128,6.12a,Run conditions of the E1 v2 rerun,"30 trials, 3 warm-ups, High performance plan, no pre-flight warnings, 2026-12-16 17:21:53",results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: meta,Vaibhav,filled,no
 V130,old-run,v7 claims V001-V0xx that still describe v1 byte sizes (magic 4 B; CBC) must carry old_run_flag = yes,review,report/claims/vaibhav_claims_rows.csv,Vaibhav,open,yes
+V131,6.2,"ML-KEM-512 [liboqs] mean key-exchange time (ms, 30 trials, v2 rerun)",0.453 +- 0.032,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[ML-KEM-512,liboqs].total_ms",Vaibhav,filled,no
+V132,6.3,ML-KEM-512 [liboqs] wire bytes (v2 rerun),1568,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[ML-KEM-512,liboqs].wire_bytes",Vaibhav,filled,no
+V133,6.4,"ML-KEM-512 [liboqs] process memory delta (MiB, v2 rerun)",0.19,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[ML-KEM-512,liboqs].proc_delta_mib",Vaibhav,filled,no
+V134,6.2,"ML-KEM-768 [liboqs] mean key-exchange time (ms, 30 trials, v2 rerun)",0.649 +- 0.109,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[ML-KEM-768,liboqs].total_ms",Vaibhav,filled,no
+V135,6.3,ML-KEM-768 [liboqs] wire bytes (v2 rerun),2272,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[ML-KEM-768,liboqs].wire_bytes",Vaibhav,filled,no
+V136,6.4,"ML-KEM-768 [liboqs] process memory delta (MiB, v2 rerun)",0.18,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[ML-KEM-768,liboqs].proc_delta_mib",Vaibhav,filled,no
+V137,6.2,"ML-KEM-1024 [liboqs] mean key-exchange time (ms, 30 trials, v2 rerun)",0.866 +- 0.047,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[ML-KEM-1024,liboqs].total_ms",Vaibhav,filled,no
+V138,6.3,ML-KEM-1024 [liboqs] wire bytes (v2 rerun),3136,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[ML-KEM-1024,liboqs].wire_bytes",Vaibhav,filled,no
+V139,6.4,"ML-KEM-1024 [liboqs] process memory delta (MiB, v2 rerun)",0.18,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[ML-KEM-1024,liboqs].proc_delta_mib",Vaibhav,filled,no
+V140,6.2,"X25519+ML-KEM-768 [liboqs] mean key-exchange time (ms, 30 trials, v2 rerun)",0.754 +- 0.011,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[X25519+ML-KEM-768,liboqs].total_ms",Vaibhav,filled,no
+V141,6.3,X25519+ML-KEM-768 [liboqs] wire bytes (v2 rerun),2336,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[X25519+ML-KEM-768,liboqs].wire_bytes",Vaibhav,filled,no
+V142,6.4,"X25519+ML-KEM-768 [liboqs] process memory delta (MiB, v2 rerun)",2.09,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[X25519+ML-KEM-768,liboqs].proc_delta_mib",Vaibhav,filled,no
+V143,6.2,"BB84-sim [simulation] mean key-exchange time (ms, 30 trials, v2 rerun)",0.765 +- 0.211,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[BB84-sim,simulation].total_ms",Vaibhav,filled,no
+V144,6.3,BB84-sim [simulation] wire bytes (v2 rerun),664,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[BB84-sim,simulation].wire_bytes",Vaibhav,filled,no
+V145,6.4,"BB84-sim [simulation] process memory delta (MiB, v2 rerun)",0.81,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[BB84-sim,simulation].proc_delta_mib",Vaibhav,filled,no
+V146,6.2,"Hybrid(ML-KEM-768+BB84-sim) [liboqs] mean key-exchange time (ms, 30 trials, v2 rerun)",1.497 +- 0.252,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[Hybrid(ML-KEM-768+BB84-sim),liboqs].total_ms",Vaibhav,filled,no
+V147,6.3,Hybrid(ML-KEM-768+BB84-sim) [liboqs] wire bytes (v2 rerun),2936,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[Hybrid(ML-KEM-768+BB84-sim),liboqs].wire_bytes",Vaibhav,filled,no
+V148,6.4,"Hybrid(ML-KEM-768+BB84-sim) [liboqs] process memory delta (MiB, v2 rerun)",1.33,"results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[Hybrid(ML-KEM-768+BB84-sim),liboqs].proc_delta_mib",Vaibhav,filled,no
+V149,"6.3, abstract","BB84-sim classical traffic per exchange (B, v2 rerun)",664.2,results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json :: kex[BB84-sim].b_qkd_bytes,Vaibhav,filled,no

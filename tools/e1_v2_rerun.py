@@ -78,6 +78,12 @@ def run_child(*extra, timeout=900):
     raise RuntimeError(f"child {extra} failed: {(r.stderr or r.stdout).strip()[-400:]}")
 
 
+def machine_line(meta):
+    return (f"Machine: {meta['cpu']}, {meta['cores_physical']} cores, {meta['ram_gib']} GiB; {meta['platform']}; "
+            f"Python {meta['python']}; liboqs {meta['liboqs_version']}; cryptography {meta['cryptography']}; "
+            f"power plan {meta['power_plan']}; run {meta['date']}.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -95,8 +101,17 @@ def main():
 
     layout = Z.load_layout(LAYOUT)
     if args.table_only:
+        found = sorted((ROOT / "results" / "vaibhav" / "v2").glob("e1_v2_*.json"))
+        rows = sigs = None
+        line = ""
+        if found:                                   # keep the timing sections of the newest real run
+            d = json.loads(found[-1].read_text(encoding="utf-8"))
+            rows, sigs, line = [k for k in d["kex"] if k["backend"] == "liboqs"], d["sig"], machine_line(d["meta"])
+            print(f"Using the timings of {found[-1].name}")
+        else:
+            print("No real E1 v2 run found yet: the table has sizes only")
         TABLE.parent.mkdir(parents=True, exist_ok=True)
-        TABLE.write_text(Z.byte_table_markdown(layout), encoding="utf-8")
+        TABLE.write_text(Z.byte_table_markdown(layout, rows, sigs, line), encoding="utf-8")
         print(f"Saved {TABLE}" + ("  (layout is still ASSUMED)" if layout.get("assumed") else ""))
         return
 
@@ -144,9 +159,7 @@ def main():
     path = B.write_json(folder / f"e1_v2_{machine}_{stamp}.json", out)
     print(f"\nSaved {path}")
     if not args.dry_run:
-        line = (f"Machine: {meta['cpu']}, {meta['cores_physical']} cores, {meta['ram_gib']} GiB; {meta['platform']}; "
-                f"Python {meta['python']}; liboqs {meta['liboqs_version']}; cryptography {meta['cryptography']}; "
-                f"power plan {meta['power_plan']}; run {meta['date']}.")
+        line = machine_line(meta)
         TABLE.parent.mkdir(parents=True, exist_ok=True)
         TABLE.write_text(Z.byte_table_markdown(layout, [k for k in kex if k["backend"] == "liboqs"], sig, line), encoding="utf-8")
         print(f"Saved {TABLE}")

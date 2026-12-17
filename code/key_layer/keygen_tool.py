@@ -1,7 +1,7 @@
 """Receiver key generation and file-based encapsulation / decapsulation (Week 2 Day 1 + Day 4).
 
 Never prints or logs secrets. dk is always written passphrase-encrypted (scrypt + AES-GCM).
-hybrid=True (ML-KEM-768 only) makes a hybrid-x25519 key pair: ek file = ML-KEM ek + X25519 public
+hybrid=True (ML-KEM-768 only; the Week 5 default at 768) makes a hybrid-x25519 key pair: ek file = ML-KEM ek + X25519 public
 key (1,216 B); dk file holds the ML-KEM dk + X25519 private key. The ciphertext is then 1,120 B.
 """
 from __future__ import annotations
@@ -12,6 +12,7 @@ from . import hybrid_x25519 as H
 from .dk_storage import (DEFAULT_LOG2_N, read_dk_encrypted, read_ek, restrict_acl, write_dk_encrypted,
                          write_ek)
 from .interface import FIPS203_SIZES, KeyLayerError, zeroise
+from .modes import default_mode
 from .selector import (DK_HYBRID_FIPS, DK_HYBRID_SEED, DK_SEED, active_backend_info, select_backend)
 
 X_LEN = 32
@@ -26,8 +27,14 @@ def ek_file_info(ek_path):
 def generate_receiver_keys(level: int, out_dir, passphrase: str, backend: str = "auto",
                            basename: str = "receiver", restrict: bool = False,
                            log2n: int = DEFAULT_LOG2_N, overwrite: bool = False,
-                           hybrid: bool = False) -> dict:
-    """Create <basename>.ek and <basename>.dk.enc in out_dir. Returns paths and back-end info."""
+                           hybrid: bool | None = None) -> dict:
+    """Create <basename>.ek and <basename>.dk.enc in out_dir. Returns paths and back-end info.
+
+    hybrid=None (Week 5 default) follows modes.default_mode(level): a hybrid-x25519 key pair at
+    ML-KEM-768, a plain ML-KEM key pair at 512 and 1024. Pass hybrid=False for a plain ML-KEM-768 pair.
+    """
+    if hybrid is None:
+        hybrid = default_mode(level) == "hybrid-x25519"
     if hybrid and level != 768:
         raise KeyLayerError("hybrid-x25519 exists for ML-KEM-768 only")
     b = select_backend(backend, level)

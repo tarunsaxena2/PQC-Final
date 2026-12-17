@@ -1,0 +1,155 @@
+"""Facade + CLI on Uday's container v2 (--container v2): flags, signature inside the container, no magic, error codes."""
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+from scipy.io import wavfile
+
+CODE = Path(__file__).resolve().parents[1] / "code"
+sys.path.insert(0, str(CODE))
+
+import facade_cv2 as V  # noqa: E402
+import tool_cli_v2 as CLI  # noqa: E402
+from key_layer import signing as SIGN  # noqa: E402
+
+PW, SPW, SECRET = "tester-pass-1", "signer-pass-1", b"week5 secret on container v2"
+pytestmark = pytest.mark.skipif(not SIGN.available(), reason="liboqs without ML-DSA-65")
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
+    monkeypatch.setenv(CLI.ENV_SIGN, SPW)
+    t = np.arange(16000 * 12)
+    wavfile.write(str(tmp_path / "c.wav"), 16000,
+                  (6000 * np.sin(t / 7.0) + np.random.default_rng(2).normal(0, 300, t.size)).astype(np.int16))
+    (tmp_path / "m.txt").write_bytes(SECRET)
+
+    def run(*args):
+        return CLI.main(["--container", "v2"] + [str(a) for a in args])
+    assert run("keygen", "--out", tmp_path) == 0 and run("sign-keygen", "--out", tmp_path) == 0
+    return run, tmp_path
+
+
+def hide(run, d, *extra, out="s.wav", ek="receiver_768.ek"):
+    return run("hide", "--carrier", d / "c.wav", "--file", d / "m.txt", "--ek", d / ek, "--out", d / out, *extra)
+
+
+def extract(run, d, *extra, stego="s.wav", out="o.txt", ek=True):
+    more = ["--ek", d / "receiver_768.ek"] if ek else []
+    return run("extract", "--stego", d / stego, "--dk", d / "receiver_768.dk.enc", "--out", d / out, *more, *extra)
+
+
+def test_plain_roundtrip(env):
+    run, d = env
+    assert hide(run, d) == 0 and extract(run, d) == 0
+    assert (d / "o.txt").read_bytes() == SECRET
+
+
+def test_no_v1_magic_in_embedded_bytes(env):
+    run, d = env
+    hide(run, d)
+    _, clip = wavfile.read(str(d / "s.wav"))
+    from audio_layer import audio_core as A
+    assert b"PQCS" not in A.extract_header(clip, 2000)
+
+
+def test_sign_inside_container_no_sig_file(env, capsys):
+    run, d = env
+    assert hide(run, d, "--sign", d / "sender_sign.sk") == 0
+    assert not (d / "s.wav.sig").exists()
+    assert extract(run, d, "--verify", d / "sender_sign.vk") == 0
+    assert "VALID" in capsys.readouterr().out and (d / "o.txt").read_bytes() == SECRET
+
+
+def test_unsigned_file_with_verify_exit3(env):
+    run, d = env
+    hide(run, d)
+    assert extract(run, d, "--verify", d / "sender_sign.vk") == 3 and not (d / "o.txt").exists()
+
+
+def test_wrong_sender_key_exit3(env, tmp_path_factory):
+    run, d = env
+    other = tmp_path_factory.mktemp("other")
+    os.environ[CLI.ENV_SIGN] = "other-signer-9"
+    assert run("sign-keygen", "--out", other) == 0
+    os.environ[CLI.ENV_SIGN] = SPW
+    hide(run, d, "--sign", d / "sender_sign.sk")
+    assert extract(run, d, "--verify", other / "sender_sign.vk") == 3 and not (d / "o.txt").exists()
+
+
+def test_ct_file_roundtrip_and_missing(env, capsys):
+    run, d = env
+    assert hide(run, d, "--ct-file", d / "ct.bin", "--sign", d / "sender_sign.sk") == 0
+    assert extract(run, d, "--ct-file", d / "ct.bin", "--verify", d / "sender_sign.vk") == 0
+    (d / "o.txt").unlink()
+    assert extract(run, d) == 4 and "--ct-file" in capsys.readouterr().err
+    assert extract(run, d, "--ct-file", d / "nope.bin") == 5
+
+
+def test_missing_ek_on_extract_exit5(env):
+    run, d = env
+    hide(run, d)
+    assert extract(run, d, ek=False) == 5
+
+
+def test_wrong_passphrase_and_wrong_receiver_key(env, monkeypatch, tmp_path_factory):
+    run, d = env
+    hide(run, d)
+    monkeypatch.setenv(CLI.ENV_PASSPHRASE, "a-wrong-pass-9")
+    assert extract(run, d) == 4
+    monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
+    other = tmp_path_factory.mktemp("rk")
+    assert run("keygen", "--out", other) == 0
+    assert run("extract", "--stego", d / "s.wav", "--dk", other / "receiver_768.dk.enc", "--ek", other / "receiver_768.ek",
+               "--out", d / "x.txt") in (4, 6)
+    assert not (d / "x.txt").exists()
+
+
+def test_qkdsim_needs_key_file(env):
+    run, d = env
+    assert run("qkd-keyfile", "--out", d / "q.key") == 0
+    assert hide(run, d, "--mode", "hybrid-qkdsim", "--qkd-key-file", d / "q.key") == 0
+    assert extract(run, d) == 4                       # the mode is hidden: no key file = authentication failure
+    assert extract(run, d, "--qkd-key-file", d / "q.key") == 0 and (d / "o.txt").read_bytes() == SECRET
+
+
+def test_hybrid_x25519_roundtrip_with_sign(env):
+    run, d = env
+    assert run("keygen", "--out", d / "hy", "--hybrid") == 0
+    assert run("hide", "--carrier", d / "c.wav", "--file", d / "m.txt", "--ek", d / "hy" / "receiver_768_hybrid.ek",
+               "--mode", "hybrid-x25519", "--out", d / "h.wav", "--sign", d / "sender_sign.sk") == 0
+    assert run("extract", "--stego", d / "h.wav", "--dk", d / "hy" / "receiver_768_hybrid.dk.enc", "--ek",
+               d / "hy" / "receiver_768_hybrid.ek", "--verify", d / "sender_sign.vk", "--out", d / "oh.txt") == 0
+    assert (d / "oh.txt").read_bytes() == SECRET
+
+
+def test_gcm_free_payload_too_large_exit7_and_unsupported_audio_exit6(env):
+    run, d = env
+    (d / "big.bin").write_bytes(os.urandom(300000))
+    assert run("hide", "--carrier", d / "c.wav", "--file", d / "big.bin", "--ek", d / "receiver_768.ek",
+               "--out", d / "z.wav") == 7
+    wavfile.write(str(d / "st.wav"), 16000, np.zeros((16000, 2), dtype=np.int16))
+    assert run("hide", "--carrier", d / "st.wav", "--file", d / "m.txt", "--ek", d / "receiver_768.ek",
+               "--out", d / "z.wav") == 6
+    assert extract(run, d, stego="c.wav") in (4, 6)
+
+
+def test_failed_sign_leaves_no_files(env, monkeypatch):
+    run, d = env
+    monkeypatch.setenv(CLI.ENV_SIGN, "not-the-pass-1")
+    assert hide(run, d, "--ct-file", d / "ct.bin", "--sign", d / "sender_sign.sk") == 4
+    assert not (d / "s.wav").exists() and not (d / "ct.bin").exists()
+
+
+def test_max_payload_estimate_is_honest(env):
+    run, d = env
+    n = V.max_payload_bytes(d / "c.wav", 768, "pqc")
+    (d / "edge.bin").write_bytes(os.urandom(n))
+    assert run("hide", "--carrier", d / "c.wav", "--file", d / "edge.bin", "--ek", d / "receiver_768.ek",
+               "--out", d / "e.wav") == 0
+    (d / "over.bin").write_bytes(os.urandom(n + 1))
+    assert run("hide", "--carrier", d / "c.wav", "--file", d / "over.bin", "--ek", d / "receiver_768.ek",
+               "--out", d / "e2.wav") == 7

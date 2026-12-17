@@ -167,6 +167,35 @@ Create the shared file with `qkd-keyfile --out sim_qkd.key` and pass `--qkd-key-
 `extract`. That key file is a **simulation** of QKD, not quantum security.
 </details>
 
+<details>
+<summary><b>🛡️ Week 5 (v2): signature, separate ciphertext, container v2</b></summary>
+
+`tool_cli_v2.py` is a superset of `tool_cli_real.py`. Add `--container v2` for the new container (no magic value,
+AES-256-GCM, signature inside the encrypted block). Without it you get container v1 and a signature side file.
+
+```bat
+set PQC_STEGO_PASSPHRASE=your-passphrase
+set PQC_STEGO_SIGN_PASSPHRASE=your-signing-passphrase
+python code\tool_cli_v2.py --container v2 keygen --out keys
+python code\tool_cli_v2.py --container v2 sign-keygen --out keys
+python code\tool_cli_v2.py --container v2 hide --carrier audio\carriers\speech1.wav --file secret.txt --ek keys\receiver_768.ek --out stego.wav --ct-file ct.bin --sign keys\sender_sign.sk
+python code\tool_cli_v2.py --container v2 extract --stego stego.wav --dk keys\receiver_768.dk.enc --ek keys\receiver_768.ek --ct-file ct.bin --verify keys\sender_sign.vk --out recovered.txt
+```
+
+| New option | What it does |
+|:--|:--|
+| `--ct-file F` | the KEM ciphertext goes to a separate file, not into the audio (give the same file to `extract`) |
+| `--sign SENDER.sk` | the sender signs the embedded bytes with ML-DSA-65 |
+| `--verify SENDER.vk` | `extract` checks the sender signature **before** decrypting; no output file if it fails |
+| `--ek RECEIVER.ek` | `extract`, container v2 only: the receiver public key is needed to find the key blob |
+
+Exit codes: `0` ok · `1` cancelled · `2` other error · `3` bad signature · `4` wrong key, passphrase or authentication ·
+`5` missing or bad side file · `6` bad stego file, carrier or unsupported audio · `7` payload too large.
+Full spec: `docs/week5/facade_v2_spec.md`. Limits of v2: `docs/week5/limitations_v2.md`.
+
+A Windows `.exe` of the same tool: `tools\build_exe_v2.bat` (needs the venv with liboqs; about 70 MB, command line only).
+</details>
+
 ## 🪟 Window app and demo
 
 ```bat
@@ -227,7 +256,8 @@ PQC-Final/
 
 - 🔐 Key exchange alone does not authenticate the receiver: sign the public key (ML-DSA demo: `python tools\mldsa_demo.py`).
 - 🎚️ QIM embedding breaks under heavy processing (MP3, resampling, trimming); see the robustness results.
-- 🔍 The header has a fixed, plaintext magic value, so a stego file can be recognised as such (detectability limit).
+- 🔍 Container v1 has a fixed, plaintext magic value, so a stego file can be recognised as such. Container v2 (`--container v2`) has none, but its key blob still sits at fixed first positions until the audio layer places it by key.
+- ✍️ v2 signatures cover the embedded bytes, not the waveform: small audio noise that QIM tolerates is not reported. The receiver must get the sender's `.vk` over a trusted channel (pinning).
 - 🐢 The pure-Python ML-KEM is not constant-time and is for validation only.
 - ⏱️ A liboqs build made with MSVC warns that constant-time behaviour is not guaranteed by the compiler.
 - 🧹 Wiping keys from memory is best effort in Python.

@@ -7,6 +7,7 @@ New in v2:
     hide    --sign SENDER.sk [--sig-out F.sig]    sign the embedded bytes (signature file; default <stego>.sig)
     extract --ct-file CT.bin                      read the ciphertext from the separate file
     extract --verify SENDER.vk [--sig-file F.sig] check the sender signature BEFORE decrypting; no output if it fails
+    --container v2                                use container v2 (signature inside, no magic); extract needs --ek
     --mock                                        run on facade_v2_mock (no crypto) - for D2 flow tests only
 Passphrases: hidden prompt, or env PQC_STEGO_PASSPHRASE (key) / PQC_STEGO_SIGN_PASSPHRASE (signing key).
 Exit codes: 0 ok | 1 cancelled | 2 other error / usage | 3 bad signature | 4 wrong key, passphrase or authentication
@@ -96,8 +97,9 @@ def cmd_hide(a):
 def cmd_extract(a):
     need_file(a.stego, "stego file")
     need_file(a.dk, "secret key file")
+    extra = {"ek": a.ek} if a.container == "v2" else {}
     r = F.extract(a.stego, a.dk, ask_passphrase(), qkd_key_file=a.qkd_key_file, out=a.out, backend=a.backend,
-                  ct_file=a.ct_file, verify_key=a.verify, sig_file=a.sig_file)
+                  ct_file=a.ct_file, verify_key=a.verify, sig_file=a.sig_file, **extra)
     if a.verify:
         print("Sender signature: VALID")
     print("File recovered: %s" % r.out)
@@ -119,11 +121,17 @@ def cmd_qkd(a):
 
 
 def cmd_selftest(a):
+    if getattr(sys, "frozen", False):          # inside the .exe: sys.executable is the exe itself, so run in-process
+        import selftest_v2
+        selftest_v2.main()
+        return
     sys.exit(subprocess.run([sys.executable, str(HERE / "selftest_v2.py")]).returncode)
 
 
 def build_parser():
     ap = argparse.ArgumentParser(description="PQC (ML-KEM) hybrid audio steganography tool v2")
+    ap.add_argument("--container", choices=("v1", "v2"), default="v1",
+                    help="v1 = container v1 + side-file signature (default); v2 = Uday's container v2 (signature inside)")
     ap.add_argument("--mock", action="store_true", help="use the mock facade (no cryptography; flow tests only)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("backends").set_defaults(fn=cmd_backends)
@@ -158,7 +166,8 @@ def build_parser():
     e.add_argument("--backend", default="auto", choices=BACKENDS)
     e.add_argument("--ct-file", default=None, help="read the KEM ciphertext from this file")
     e.add_argument("--verify", default=None, metavar="SENDER.vk", help="check the sender signature with this key")
-    e.add_argument("--sig-file", default=None, help="signature file (default <stego>.sig)")
+    e.add_argument("--sig-file", default=None, help="signature file (default <stego>.sig); container v1 only")
+    e.add_argument("--ek", default=None, help="receiver public key; REQUIRED with --container v2")
     e.set_defaults(fn=cmd_extract)
     c = sub.add_parser("capacity")
     c.add_argument("--carrier", required=True)
@@ -178,6 +187,9 @@ def main(argv=None):
         import facade_v2_mock as M
         F = M
         print("*** MOCK MODE: no real cryptography, results are not secure ***", file=sys.stderr)
+    elif a.container == "v2":
+        import facade_cv2 as V2
+        F = V2
     else:
         F = R
     try:

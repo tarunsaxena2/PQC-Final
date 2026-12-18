@@ -176,17 +176,19 @@ AES-256-GCM, signature inside the encrypted block). Without it you get container
 ```bat
 set PQC_STEGO_PASSPHRASE=your-passphrase
 set PQC_STEGO_SIGN_PASSPHRASE=your-signing-passphrase
-python code\tool_cli_v2.py --container v2 keygen --out keys
-python code\tool_cli_v2.py --container v2 sign-keygen --out keys
-python code\tool_cli_v2.py --container v2 hide --carrier audio\carriers\speech1.wav --file secret.txt --ek keys\receiver_768.ek --out stego.wav --ct-file ct.bin --sign keys\sender_sign.sk
-python code\tool_cli_v2.py --container v2 extract --stego stego.wav --dk keys\receiver_768.dk.enc --ek keys\receiver_768.ek --ct-file ct.bin --verify keys\sender_sign.vk --out recovered.txt
+python code\tool_cli_v2.py --container v2 keygen --out keys        (768: hybrid X25519 + ML-KEM, files receiver_768_hybrid.*; add --plain for the classical pair)
+python code\tool_cli_v2.py --container v2 sign-keygen --out keys --name alice
+python code\tool_cli_v2.py --container v2 hide --carrier audio\carriers\speech1.wav --file secret.txt --ek keys\receiver_768.ek --out stego.wav --ct-file ct.bin --sign keys\alice.sigsk.enc
+python code\tool_cli_v2.py --container v2 pin-add --store pins.json --name alice --vk keys\alice.sigvk --fingerprint <fingerprint from sign-keygen>
+python code\tool_cli_v2.py --container v2 extract --stego stego.wav --dk keys\receiver_768.dk.enc --ek keys\receiver_768.ek --ct-file ct.bin --verify --pin-store pins.json --sender alice --out recovered.txt
 ```
 
 | New option | What it does |
 |:--|:--|
 | `--ct-file F` | the KEM ciphertext goes to a separate file, not into the audio (give the same file to `extract`) |
-| `--sign SENDER.sk` | the sender signs the embedded bytes with ML-DSA-65 |
-| `--verify SENDER.vk` | `extract` checks the sender signature **before** decrypting; no output file if it fails |
+| `--sign NAME.sigsk.enc` | the sender signs the embedded bytes with ML-DSA-65 (key made by `sign-keygen`) |
+| `pin-add` | the receiver pins the sender key; the fingerprint must match (get it over a trusted channel) |
+| `--verify --pin-store F --sender NAME` | `extract` checks the signature with the **pinned** key before decrypting; no output file if it fails |
 | `--ek RECEIVER.ek` | `extract`, container v2 only: the receiver public key is needed to find the key blob |
 
 Exit codes: `0` ok · `1` cancelled · `2` other error · `3` bad signature · `4` wrong key, passphrase or authentication ·

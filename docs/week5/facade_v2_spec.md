@@ -59,3 +59,8 @@ that does not exist at all is code 5.
 | Yatharth | audio layer | |
 | Uday | container | |
 | Tarun | tool | |
+
+## Addendum 16 Dec: container v2 + key layer v2 (needs sign-off)
+`--container v2` changes these items (details in `container_v2_integration.md`): `extract --ek` required; no `.sig` file; signing keys are
+`NAME.sigvk` / `NAME.sigsk.enc` (`sign-keygen --name`); new command `pin-add`; `extract --verify` takes no value and uses `--pin-store` and `--sender`.
+Exit codes are unchanged (bad signature / no pinned key / wrong pinned key = 3).

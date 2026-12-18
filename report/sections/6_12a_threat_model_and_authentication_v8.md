@@ -2,7 +2,7 @@
 
 Owner: Vaibhav Gautam. Replaces the v7 text of 6.12a, which had to admit that the system had no sender
 authentication. Figure: `report/figures/vaibhav_fig_6_12a_v8_sender_auth.png` (Figure 6.12a-1).
-Markers `[E1v2: ...]` are filled from `results/vaibhav/v2/e1_v2_<machine>_<date>.json` after the D4 rerun; `[ref: ...]` markers are
+The E1 v2 numbers come from `results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json`; `[ref: ...]` markers are
 mapped to the reference list by the reference-list owner.
 
 ## 6.12a.1 Threat model
@@ -62,13 +62,24 @@ tag, and release the file only if both succeed. Error messages are plain and car
   attacker's own key, the attacker's key file offered as the sender's, and an unpinned sender name.
 * Cost: signature 3,309 B (6.41 % of the 51,652 B capacity of a 20 s clip) plus a 2 B length prefix; with the assumed v2 layout the
   fixed overhead of ML-KEM-768 with ML-DSA-65 is 4,434 B (8.58 %), against 1,147 B (2.22 %) in v7 (Table 6.12a-1, byte table v2).
-  [E1v2: ML-DSA-65 sign `X` ms, verify `Y` ms, keygen `Z` ms, mean of N trials on the timing machine.]
+  Measured on the timing machine (E1 v2, liboqs 0.16.0, 30 trials after 3 warm-ups, High performance power plan): ML-DSA-65 key generation 0.501 ms, signing 2.17 ms (sd 1.51), verification 0.573 ms (sd 0.045) (Table 6.12a-2). For comparison, one X25519+ML-KEM-768 key exchange takes 0.754 ms (sd 0.011) on the same machine. Sender authentication therefore adds about 2.2 ms to hide and 0.6 ms to extract.
 
 | Table 6.12a-1: ML-DSA sizes (FIPS 204) | verification key | signing key | signature | % of 51,652 B |
 |---|---|---|---|---|
 | ML-DSA-44 | 1,312 B | 2,560 B | 2,420 B | 4.69 |
 | ML-DSA-65 (default) | 1,952 B | 4,032 B | 3,309 B | 6.41 |
 | ML-DSA-87 | 2,592 B | 4,896 B | 4,627 B | 8.96 |
+
+| Table 6.12a-2: ML-DSA timing (mean, sd; 30 trials; liboqs 0.16.0) | keygen ms | sign ms (sd) | verify ms (sd) |
+|---|---|---|---|
+| ML-DSA-44 | 0.290 | 1.227 (0.662) | 0.376 (0.029) |
+| ML-DSA-65 (default) | 0.501 | 2.168 (1.507) | 0.573 (0.045) |
+| ML-DSA-87 | 0.772 | 2.299 (1.182) | 0.880 (0.041) |
+
+Signing time varies more than verification (the standard deviation is about 70 % of the mean for ML-DSA-65): ML-DSA signing repeats an
+internal step until a candidate signature is accepted, so some signatures take longer. Verification is stable. Source:
+`results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json`, run 2026-12-16 17:21:53, Intel Core i5-12450H (8 cores, 12 threads), 15.73 GiB RAM,
+Windows 11 (10.0.26300), Python 3.14.5, cryptography 50.0.2, liboqs 0.16.0 (liboqs-python 0.16.0.2); no pre-flight warnings.
 
 ## 6.12a.4 Hardened encryption and key use
 
@@ -90,4 +101,4 @@ GCM nonce cannot occur in practice; 300 packed messages gave 300 different nonce
   stays in memory until garbage collection. No power or cache measurements were made.
 * **Simulation.** The simulated-QKD key file used by hybrid-qkdsim is a simulation; the BB84 code is a classical simulation and is
   never called quantum security.
-* **Scope of the tests.** Results come from Windows laptops with Python 3.14 and liboqs [E1v2: version]; embedded devices were not tested.
+* **Scope of the tests.** Results come from a Windows 11 laptop with Python 3.14.5 and liboqs 0.16.0; embedded devices were not tested.

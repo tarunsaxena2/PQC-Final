@@ -1,18 +1,16 @@
-r"""facade_cv2.py - facade on Uday's container v2 (code/container_v2.py): AES-256-GCM, no magic, signature INSIDE the container.
+r"""facade_cv2.py - facade on Uday's container v2 (code/container_v2.py) and Vaibhav's key layer v2 (key_layer/session_v2.py,
+sender_auth.py): AES-256-GCM, no magic, signature INSIDE the container, sender key PINNED by the receiver.
 
-Same public functions as facade_v2 (hide / extract / keygen / sign_keygen / capacity / max_payload_bytes), so tool_cli_v2.py
-selects it with  --container v2.  Differences for the user:
-  * hide    --sign SENDER.sk          signature is a field inside the sealed block (no .sig file; --sig-out is not used)
-  * extract --ek RECEIVER.ek          REQUIRED: the key blob is masked with a value derived from the receiver public key
-  * extract --verify SENDER.vk        container finalize(require_signature=True): unsigned or wrongly signed -> exit 3
-  * the mode is inside the encrypted block: extract tries pqc / hybrid-x25519 (hybrid .ek) / hybrid-qkdsim (if a QKD file is given)
-  * --ct-file                          real ciphertext is NOT in the audio; the blob keeps random bytes in its place
+Same public names as facade_v2 for keygen / hide / extract / capacity, so tool_cli_v2.py selects it with  --container v2.
+  * sign-keygen --out DIR --name alice   -> alice.sigvk (public) + alice.sigsk.enc (encrypted) and a fingerprint to compare
+  * pin-add --store pins.json --name alice --vk alice.sigvk --fingerprint xxxx-...   (receiver pins the sender, fingerprint from a trusted channel)
+  * hide    --sign alice.sigsk.enc        signature is a field inside the sealed block (no .sig file)
+  * extract --ek RECEIVER.ek              REQUIRED: the key blob is masked with a value derived from the receiver public key
+  * extract --verify --pin-store pins.json --sender alice   the PINNED key is used, never a key that comes with the file
+  * the mode is inside the encrypted block: the key layer returns candidate modes and the container tries them
+  * --ct-file                              real ciphertext is NOT in the audio; the blob keeps random bytes in its place
 
-STAND-INS until teammates deliver (each is ONE small class/function below, swap it and nothing else changes):
-  KeyAdapter   Vaibhav: 32-byte k_aes and 16-byte k_perm per mode + verify(message, sig). Now: k_aes = SHA-256 of the 64-byte
-               key block (TEMPORARY derivation, not reviewed), k_perm = bytes 16..32 of the block, verify = ML-DSA-65 with the given .vk.
-  AudioAdapter Yatharth: key blob placed by header_seed(ek), sealed block by K_perm. Now: blob at the FIXED first positions
-               (embed_all header), sealed block permuted by K_perm. So the blob position is still a fixed pattern (not seeded yet).
+Stand-in left: AudioAdapter (Yatharth): header_seed(ek) placement is not there yet (blob at the FIXED first positions).
 """
 import os
 import sys
@@ -23,23 +21,21 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-import hashlib
 import container_v2 as C2  # noqa: E402
 import facade_real as F  # noqa: E402
 import facade_v2 as R  # noqa: E402
 
-import sign_keys_v2 as SK  # noqa: E402
 from audio_layer import audio_core as A  # noqa: E402
 from container_header import LEVEL_OF, ContainerError  # noqa: E402
-from key_layer import KeyLayerError, decapsulate_from_file, derive_for_mode, ek_file_info  # noqa: E402
-from key_layer import encapsulate_to_file_key, zeroise_all  # noqa: E402
-from key_layer import signing as SIGN  # noqa: E402
+from key_layer import KeyLayerError, QkdKeyFileError, ek_file_info  # noqa: E402
+from key_layer import PinnedVerifier, PinStore, SenderAuthError, Signer  # noqa: E402
+from key_layer import receiver_candidate_keys, sender_session_keys  # noqa: E402
+from key_layer.sender_auth import available as sig_available, generate_sender_keys, signature_size  # noqa: E402
 from key_layer.dk_storage import read_ek  # noqa: E402
 from scipy.io import wavfile  # noqa: E402
 
 FacadeError = F.FacadeError
 keygen, capacity, backend_banner, active_backend_info = R.keygen, F.capacity, F.backend_banner, F.active_backend_info
-sign_keygen = R.sign_keygen
 HideResult, ExtractResult = R.HideResult, R.ExtractResult
 PayloadTooLargeError, KeyMismatchError = F.PayloadTooLargeError, F.KeyMismatchError
 MissingQkdKeyFileError, BadStegoFileError, BadCarrierError = F.MissingQkdKeyFileError, F.BadStegoFileError, F.BadCarrierError
@@ -49,32 +45,6 @@ exit_code_for = R.exit_code_for
 MODE_BY_NAME = {"pqc": C2.MODE_PQC, "hybrid-x25519": C2.MODE_HYBRID_X25519, "hybrid-qkdsim": C2.MODE_HYBRID_QKDSIM}
 NAME_BY_MODE = {v: k for k, v in MODE_BY_NAME.items()}
 SPLIT = 1088            # ML-KEM-768 ct; in hybrid-x25519 the key layer's ct is 1088 + 32 (the X25519 public key = slot32)
-
-
-class KeyAdapter:
-    """STAND-IN for the key layer (Vaibhav). Replace this class with his 32-byte k_aes / 16-byte k_perm derivation."""
-
-    @staticmethod
-    def material(mode, ss, qkd_key_file):
-        keys = bytearray(derive_for_mode(mode, ss, qkd_key_file))
-        k_aes = hashlib.sha256(b"PQCS2-kaes-TEMPORARY" + bytes(keys)).digest()
-        k_perm = bytes(keys[16:32])
-        zeroise_all(keys)
-        return k_aes, k_perm
-
-    @staticmethod
-    def signer(sk_bytes):
-        def sign(message):
-            with SIGN._oqs().Signature(SIGN.DEFAULT_ALG, sk_bytes) as s:
-                return bytes(s.sign(bytes(message)))
-        return sign
-
-    @staticmethod
-    def verifier(vk_bytes):
-        def verify(message, signature):
-            with SIGN._oqs().Signature(SIGN.DEFAULT_ALG) as s:
-                return bool(s.verify(bytes(message), bytes(signature), bytes(vk_bytes)))
-        return verify
 
 
 class AudioAdapter:
@@ -98,13 +68,36 @@ class AudioAdapter:
 
 
 def _need_sign():
-    R._need_sign()
+    if not sig_available():
+        raise R.SigningUnavailableError("signing needs liboqs with ML-DSA-65, which is not available here")
+
+
+def sign_keygen_info(out_dir, passphrase, name="sender"):
+    """-> {'vk_path','sk_path','fingerprint','alg'}. The receiver compares the fingerprint over a trusted channel."""
+    _need_sign()
+    try:
+        return generate_sender_keys(out_dir, passphrase, basename=name)
+    except SenderAuthError as exc:
+        raise SigningKeyError(str(exc)) from None
+
+
+def sign_keygen(out_dir, passphrase, name="sender"):
+    info = sign_keygen_info(out_dir, passphrase, name)
+    return info["vk_path"], info["sk_path"]
+
+
+def pin_add(store, name, vk, fingerprint, replace=False):
+    """Receiver: pin the sender key. Nothing is stored unless the fingerprint matches the key file."""
+    try:
+        return PinStore(store).add(name, vk, fingerprint, replace=replace)
+    except SenderAuthError as exc:
+        raise SigningKeyError(str(exc)) from None
 
 
 def max_payload_bytes(carrier, level, mode, gcm=False, signed=False):
     """Largest payload: capacity - key blob - nonce - plaintext header - tag (- signature when signed)."""
     cap = F.capacity(carrier)
-    sig = 3309 if signed else 0
+    sig = signature_size() if signed else 0
     return max(0, cap - C2.blob_len(LEVEL_OF[level]) - C2.sealed_len_for(sig, 0))
 
 
@@ -120,18 +113,14 @@ def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="a
     out = Path(out) if out else carrier.with_name(carrier.stem + "_stego.wav")
     if out.resolve() == carrier.resolve():
         raise FacadeError("the output file must not replace the carrier")
-    signer = None
+    signer_obj = None
     if sign_key is not None:                      # fail before anything else: nothing may be left behind
         _need_sign()
         try:
-            sk, alg = SK.read_sk(sign_key, sign_passphrase or "")
-        except FileNotFoundError:
-            raise SigningKeyError("signing-key file not found: %s" % sign_key) from None
-        except SK.SignKeyError as exc:
+            signer_obj = Signer.from_file(sign_key, sign_passphrase or "")
+        except SenderAuthError as exc:
             raise SigningKeyError(str(exc)) from None
-        if alg != SIGN.DEFAULT_ALG:
-            raise SigningKeyError("unsupported signature algorithm: %s" % alg)
-        signer = KeyAdapter.signer(sk)
+    signer = signer_obj.sign if signer_obj else None
     rate, clip = F._read_wav(carrier, BadCarrierError, "carrier")
     payload = file.read_bytes()
     try:
@@ -145,19 +134,19 @@ def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="a
         raise KeyMismatchError("mode %s needs %s key pair" % (
             mode, "a hybrid-x25519" if mode == "hybrid-x25519" else "a classical (not hybrid)"))
     clevel = LEVEL_OF[level]
-    ss = None
+    keys = None
     written = []
     try:
         try:
-            ct_full, ss, _b, _lv = encapsulate_to_file_key(ek, backend=backend)
-            k_aes, k_perm = KeyAdapter.material(mode, ss, qkd_key_file)
+            ct_full, keys, _m = sender_session_keys(ek, mode, qkd_key_file, backend=backend)
+            k_aes, k_perm = keys.pair()
+        except QkdKeyFileError:
+            raise MissingQkdKeyFileError("the simulated-QKD key file is missing or invalid") from None
         except KeyLayerError as exc:
-            if "QKD key file" in str(exc):
-                raise MissingQkdKeyFileError("the simulated-QKD key file is missing or invalid") from None
             raise FacadeError(str(exc)) from None
         kem_ct, slot = bytes(ct_full[:C2.CT_LEN[clevel]]), (bytes(ct_full[C2.CT_LEN[clevel]:]) or None)
         try:
-            sig_len = 3309 if signer else 0
+            sig_len = signature_size() if signer else 0
             AudioAdapter.check_fits(clip, C2.blob_len(clevel), C2.sealed_len_for(sig_len, len(payload)))
         except A.PayloadTooLargeError:
             raise PayloadTooLargeError(
@@ -191,11 +180,14 @@ def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="a
             raise
         return HideResult(out, ct_path, None)
     finally:
-        zeroise_all(ss)
+        if keys is not None:
+            keys.zeroise()
+        if signer_obj is not None:
+            signer_obj.zeroise()
 
 
 def extract(stego, dk, passphrase, qkd_key_file=None, out=None, backend="auto",
-            ct_file=None, verify_key=None, sig_file=None, ek=None):
+            ct_file=None, verify_key=None, sig_file=None, ek=None, verify=False, pin_store=None, sender=None):
     F.check_passphrase(passphrase)
     backend = F.normalize_backend(backend)
     stego, dk = Path(stego), Path(dk)
@@ -209,18 +201,15 @@ def extract(stego, dk, passphrase, qkd_key_file=None, out=None, backend="auto",
     except KeyLayerError:
         raise KeyMismatchError("not a valid key file: %s" % ek) from None
     clevel = LEVEL_OF[level]
-    verify = None
-    if verify_key is not None:
+    verifier = None
+    if verify:
+        if not pin_store or not sender:
+            raise FacadeError("--verify needs --pin-store pins.json and --sender NAME (the sender key you pinned)")
         _need_sign()
         try:
-            vk, alg = SK.read_vk(verify_key)
-        except FileNotFoundError:
-            raise SigningKeyError("verification-key file not found: %s" % verify_key) from None
-        except SK.SignKeyError as exc:
-            raise SigningKeyError(str(exc)) from None
-        if alg != SIGN.DEFAULT_ALG:
-            raise SigningKeyError("unsupported signature algorithm: %s" % alg)
-        verify = KeyAdapter.verifier(vk)
+            verifier = PinnedVerifier(PinStore(pin_store), sender).verify
+        except SenderAuthError as exc:
+            raise BadSignatureError(str(exc)) from None
     _, clip = F._read_wav(stego, BadStegoFileError, "stego file")
     n = C2.blob_len(clevel)
     if n > A.capacity(clip):
@@ -240,21 +229,16 @@ def extract(stego, dk, passphrase, qkd_key_file=None, out=None, backend="auto",
             raise BadCtFileError("the ciphertext file does not match this stego file (wrong file, level or mode)")
         ct_real = data[6:]
         blob = replace(blob, kem_ct=ct_real, plain=ct_real + blob.plain[len(ct_real):])
-    modes = ["hybrid-x25519"] if hybrid else ["pqc"] + (["hybrid-qkdsim"] if qkd_key_file else [])
-    ss = None
+    cands_keys = {}
     try:
         ct_full = blob.kem_ct + (blob.slot32 if hybrid else b"")
         try:
-            ss, _b = decapsulate_from_file(dk, ct_full, passphrase, backend=backend)
+            cands_keys = receiver_candidate_keys(dk, passphrase, ct_full, qkd_key_file, backend=backend)
+        except QkdKeyFileError:
+            raise MissingQkdKeyFileError("the simulated-QKD key file is missing or invalid") from None
         except KeyLayerError as exc:
             raise F._key_error(exc) from None
-        cands = []
-        for m in modes:
-            try:
-                k_aes, k_perm = KeyAdapter.material(m, ss, qkd_key_file)
-            except KeyLayerError:
-                raise MissingQkdKeyFileError("the simulated-QKD key file is missing or invalid") from None
-            cands.append((MODE_BY_NAME[m], k_aes, k_perm))
+        cands = [(MODE_BY_NAME[m], *k.pair()) for m, k in cands_keys.items()]
         try:
             opened = C2.open_with_candidates(blob, cands, AudioAdapter.read_sealed(clip, n, ek_bytes))
         except ContainerError:
@@ -264,11 +248,11 @@ def extract(stego, dk, passphrase, qkd_key_file=None, out=None, backend="auto",
             raise KeyMismatchError("wrong key, wrong QKD key file, or damaged stego file "
                                    "(authentication failed)." + hint) from None
         try:
-            result = C2.finalize(opened, blob, ek_bytes, verify=verify, require_signature=verify is not None)
+            result = C2.finalize(opened, blob, ek_bytes, verify=verifier, require_signature=verifier is not None)
         except C2.SignatureError:
-            raise BadSignatureError("the sender signature is NOT valid for this stego file "
-                                    "(wrong sender key, unsigned file, or changed file)") from None
+            raise BadSignatureError("sender signature is not valid (wrong sender key, unsigned file, or changed file)") from None
         F._atomic_write(out, lambda p: p.write_bytes(result.payload))
         return ExtractResult(out, "valid" if result.verified else "not checked")
     finally:
-        zeroise_all(ss)
+        for k in cands_keys.values():
+            k.zeroise()

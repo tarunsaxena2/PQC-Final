@@ -29,3 +29,23 @@ All sizes in bytes. Key, ciphertext and signature sizes are fixed by FIPS 203 / 
 | X25519+ML-KEM-768 | 1179 (2.28%) | 1155 (2.24%) | 3577 (6.93%) | 4466 (8.65%) | 5784 (11.2%) |
 
 Percentages are of the 51,652 B capacity of a 20 s clip. Reed-Solomon parity and the sync marker (Yatharth, V8-6) come on top and are not in this table.
+
+## E1 v2 timing rows (liboqs, from the rerun)
+
+| Scheme | back-end | keygen ms | encaps ms | decaps ms | total ms (mean +- sd) | trials |
+|---|---|---|---|---|---|---|
+| ML-KEM-512 | liboqs | 0.119 | 0.148 | 0.185 | 0.453 +- 0.032 | 30 |
+| ML-KEM-768 | liboqs | 0.177 | 0.226 | 0.246 | 0.649 +- 0.109 | 30 |
+| ML-KEM-1024 | liboqs | 0.245 | 0.285 | 0.335 | 0.866 +- 0.047 | 30 |
+| X25519+ML-KEM-768 | liboqs | 0.203 | 0.258 | 0.293 | 0.754 +- 0.011 | 30 |
+| Hybrid(ML-KEM-768+BB84-sim) | liboqs | 0.192 | 0.206 | 0.253 | 1.497 +- 0.252 | 30 |
+
+## ML-DSA timing rows (liboqs, from the rerun)
+
+| Algorithm | keygen ms | sign ms | verify ms | signature B | trials |
+|---|---|---|---|---|---|
+| ML-DSA-44 | 0.290 | 1.227 | 0.376 | 2420 | 30 |
+| ML-DSA-65 | 0.501 | 2.168 | 0.573 | 3309 | 30 |
+| ML-DSA-87 | 0.772 | 2.299 | 0.880 | 4627 | 30 |
+
+Machine: 12th Gen Intel(R) Core(TM) i5-12450H, 8 cores, 15.73 GiB; Windows-11-10.0.26300-SP0; Python 3.14.5; liboqs 0.16.0; cryptography 50.0.2; power plan High performance; run 2026-12-16 17:21:53.

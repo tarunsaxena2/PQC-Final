@@ -32,3 +32,11 @@ Input validation (V8-4): reject float and stereo audio with AudioFormatError.
 
 ## Failure behaviour
 Wrong key -> header version/mode invalid -> HeaderError (clean, no output).
+
+## V8-6 addendum (Day 2)
+Layout order: [guard frame 0 unused] -> [SYNC_BITS=64 marker slots, frame 1] -> header slots (perm K_hdr) -> body slots (perm K_perm over rest).
+Marker = HMAC(K_hdr, "sync-marker")[:8 bytes] as bits (key-derived, not a fixed pattern).
+Body stream = RS(nsym=16) over (IV + ciphertext + tag + signature). RS sits outside the container.
+extract(): find_sync() over sample offsets 0..N-1 (+N), pick the best Hamming match (<= 8 bit errors), then read header and body.
+Limits: handles bit errors and start-trim < N samples. End-trim or insertions fail with SyncError/EccError.
+New functions: derive_sync, rs_encode, rs_decode, coded_len, find_sync, bytes_to_bits, bits_to_bytes

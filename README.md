@@ -125,10 +125,11 @@ Open <http://localhost:8501>.
 |:--|:--|
 | 🔵 **Hide** | Hide text or a small file, choose level / mode / cipher, see the sender's keys, sign the stego file (ML-DSA-65) |
 | 🟣 **Decrypt and measure** | Upload stego WAV, `.dk.enc` and passphrase → message → parameters → **PDF report**; keys and security tests below |
+| 🔵 **Compare 3 audios** | 1 original, 2 stego, 3 audio after extraction → 19 computed parameters for each pair, 4 charts, CSV and PDF |
 
 **Measured:** PSNR · SNR · MSE · RMSE · SSIM · correlation · BER · QBER (BB84 simulation) · avalanche effect ·
 time of each stage · imperceptibility.
-**Security tests:** steganalysis, signature check, robustness attacks (the MP3 and resample attacks need `ffmpeg`).
+**Security tests:** steganalysis and signature check.
 
 > [!NOTE]
 > Quality parameters are available for files hidden by the running dashboard, because they compare against the

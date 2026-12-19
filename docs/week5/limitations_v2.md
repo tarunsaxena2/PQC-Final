@@ -26,3 +26,5 @@
 13. **Signing-key passphrase** protects the `.sk` file (scrypt + AES-GCM); a lost passphrase cannot be recovered. **Mock mode** (`--mock`)
     has no cryptography and exists for flow tests only.
 14. Key buffers are wiped on a best-effort basis only (Python bytes copies cannot be wiped).
+15. **Header position (V8-1).** With container v2 the key blob is embedded at positions derived from the receiver public key (`header_seed(ek)`), not at the first fixed positions. A scanner that does not know which receiver key was used finds no pattern (E11); someone who knows the receiver public key can compute the positions. It is not an encryption of the position.
+16. **Low-payload policy (V8-4).** At most 50% of the clip capacity may be used (header, signature and payload together). The 50% is a provisional policy value, not a measured optimum; the E5/E9 reruns at several fractions have not been run. Reed-Solomon / sync marker (V8-6) is not implemented yet, so small damage or trimming of the stego can still break extraction.

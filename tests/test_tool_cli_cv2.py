@@ -200,3 +200,39 @@ def test_v1_keygen_default_unchanged(tmp_path, monkeypatch):
     monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
     assert CLI.main(["keygen", "--out", str(tmp_path)]) == 0
     assert (tmp_path / "receiver_768.ek").exists()                    # container v1 path keeps plain keys
+
+
+def test_explicit_backend_is_passed_through_the_glue(env):
+    run, d = env
+    assert hide(run, d, "--backend", "liboqs") == 0
+    assert extract(run, d, "--backend", "liboqs") == 0
+    assert (d / "o.txt").read_bytes() == SECRET
+
+
+def test_t20_t21_cli_rejects_oversize_float_stereo_and_policy(env):
+    run, d = env
+    from scipy.io import wavfile as wf
+    t = np.arange(16000 * 12)
+    wf.write(str(d / "f.wav"), 16000, (0.1 * np.sin(t / 7.0)).astype(np.float32))
+    wf.write(str(d / "st.wav"), 16000, np.stack([(3000 * np.sin(t / 7.0)).astype(np.int16)] * 2, axis=1))
+    for bad in ("f.wav", "st.wav"):
+        assert run("hide", "--carrier", d / bad, "--file", d / "m.txt", "--ek", d / "receiver_768.ek", "--out", d / "x.wav") == 6
+        assert not (d / "x.wav").exists()
+    (d / "big.bin").write_bytes(os.urandom(V.max_payload_bytes(d / "c.wav", 768, "pqc") + 50))
+    assert run("hide", "--carrier", d / "c.wav", "--file", d / "big.bin", "--ek", d / "receiver_768.ek", "--out", d / "x.wav") == 7
+    assert not (d / "x.wav").exists()
+
+
+def test_header_is_not_a_fixed_pattern_in_the_stego(env):
+    run, d = env
+    assert hide(run, d) == 0
+    from scipy.io import wavfile as wf
+    from audio_layer import audio_core as A
+    _, s = wf.read(str(d / "s.wav"))
+    n = 100
+    assert A.extract_header(s, n)[:4] != b"PQCS"
+    # the fixed-position reader and a second embed of the same file with another receiver key give different first bytes
+    assert run("keygen", "--out", d / "o", "--plain") == 0
+    assert hide(run, d, out="s2.wav", ek="o/receiver_768.ek") == 0
+    _, s2 = wf.read(str(d / "s2.wav"))
+    assert A.extract_header(s, n) != A.extract_header(s2, n)

@@ -1,0 +1,77 @@
+"""Page "Overview": everything this project does, what is available on THIS computer, and the Week 5 status.
+Only reads: it runs no hide / extract. Status values come from the real code and files, not from typed-in text.
+"""
+import platform
+
+import streamlit as st
+
+import pipeline as P
+import style as UI
+
+import facade_cv2 as F2  # noqa: E402  (pipeline put code/ on sys.path)
+from key_layer.sender_auth import available as sig_available, signature_size  # noqa: E402
+
+ROOT = P.ROOT
+
+FEATURES = [
+    ("Key layer", "ML-KEM-512/768/1024 key pairs (liboqs; OpenSSL and pure-Python fallbacks are labelled 'not the liboqs result')",
+     "code/key_layer/", "Hide page"),
+    ("Key layer", "Hybrid X25519 + ML-KEM-768 and simulated-QKD hybrid (BB84 simulation, NOT quantum security)",
+     "code/key_layer/modes.py, bb84_sim.py", "Hide page (Mode), Decrypt page (QBER chart)"),
+    ("Key layer", "Secret key stored encrypted with a passphrase (.dk.enc, scrypt); wrong passphrase is refused",
+     "code/key_layer/dk_storage.py", "Decrypt page"),
+    ("Key layer", "HKDF key derivation: AES key and the key that places data in the audio (fingerprints only, never the secrets)",
+     "code/key_layer/keys_v2.py", "Hide page 'sender keys', Decrypt page 'keys'"),
+    ("Container", "Container with magic + header, AES-128-CBC + HMAC or AES-GCM",
+     "code/container_crypto.py, container_header.py", "Hide page, Decrypt page"),
+    ("Audio layer", "DCT + QIM embedding in 16-bit mono WAV, keyed placement, capacity check",
+     "code/audio_layer/audio_core.py", "Hide page"),
+    ("Measurements", "SNR, PSNR, SSIM, MSE, correlation, changed samples, BER, avalanche test, imperceptibility checks",
+     "dashboard/metrics.py", "Decrypt page"),
+    ("Measurements", "Compare three audios (original, stego, after extraction): 19 computed parameters per pair, 4 charts, CSV and PDF",
+     "dashboard/compare.py", "Compare 3 audios page"),
+    ("Measurements", "Steganalysis check and signature check of the stego file",
+     "dashboard/extras.py", "Decrypt page, Hide page 'Extra'"),
+    ("Reports", "PDF report of one run",
+     "dashboard/pdf_report.py", "Decrypt page"),
+    ("Tool", "Command-line tool: keygen, hide, extract, capacity, selftest",
+     "code/tool_cli_v2.py", "(command line)"),
+]
+
+def page():
+    st.markdown("### Overview: what this project does")
+    st.caption("A message is encrypted with keys from ML-KEM (post-quantum) and hidden in a WAV file. This page lists every part, "
+               "what works on this computer.")
+
+    st.subheader("This computer")
+    names = ("liboqs", "openssl", "pure-python")
+    avail = []
+    for n in names:
+        try:
+            F2.backend_banner(n)
+            avail.append((n, True))
+        except F2.FacadeError:
+            avail.append((n, False))
+    try:
+        headline = F2.backend_banner("auto")
+    except F2.FacadeError as exc:
+        headline = str(exc)
+    UI.cards([("Python", platform.python_version(), platform.system(), UI.BLUE),
+              ("ML-KEM back-ends", "%d of 3" % sum(a for _, a in avail), ", ".join(n for n, a in avail if a) or "none", UI.TEAL),
+              ("ML-DSA-65 signing", "available" if sig_available() else "not available",
+               "signature %d B" % signature_size() if sig_available() else "needs liboqs", UI.MAGENTA),
+              ("Audio clips", str(len(list((ROOT / "audio" / "carriers").glob("*.wav")))), "in audio/carriers", UI.ORANGE)])
+    st.info(headline)
+    if "NOT the liboqs" in headline:
+        st.warning("liboqs is not available here: timings are not headline results.")
+
+    st.subheader("Hide and extract: the steps")
+    st.markdown(
+        "**Hide:** ML-KEM encapsulate to the receiver public key → HKDF gives the AES key and the placement key → "
+        "AES encrypt → build the container → place the bytes in the audio (DCT + QIM) → stego WAV.  \n"
+        "**Extract:** read the container from the audio → decapsulate with the secret key (passphrase) → derive the same keys → "
+        "decrypt and check integrity → release the file.")
+
+    st.subheader("All functions")
+    st.table({"Area": [f[0] for f in FEATURES], "What it does": [f[1] for f in FEATURES],
+              "Code": [f[2] for f in FEATURES], "Where to see it": [f[3] for f in FEATURES]})

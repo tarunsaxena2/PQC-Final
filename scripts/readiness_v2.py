@@ -54,9 +54,9 @@ def rows() -> list[tuple[str, str, bool, str]]:
     add("D2 facade_cv2 + CLI v2 code", "Tarun",
         (ROOT / "code/facade_cv2.py").exists() and (ROOT / "code/tool_cli_v2.py").exists())
     hs = any("def header_seed" in f.read_text(encoding="utf-8", errors="ignore")
-             for f in (ROOT / "audio").rglob("*.py")) if (ROOT / "audio").exists() else False
+             for f in (ROOT / "code" / "audio_layer").rglob("*.py")) if (ROOT / "code" / "audio_layer").exists() else False
     add("D2 audio header_seed(ek) delivered (Yatharth)", "Yatharth", hs,
-        "AudioAdapter is still the stand-in until Yatharth's module lands")
+        "needs code/audio_layer/audio_v2.py")
     raw = list((ROOT / "results/v2/raw").glob("*")) if (ROOT / "results/v2/raw").exists() else []
     add("D3 raw timing runs kept (results/v2/raw)", "Tarun", len(raw) >= 3,
         f"{len(raw)} files; need >= 3 repeats")

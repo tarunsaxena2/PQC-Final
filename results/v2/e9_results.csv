@@ -1,0 +1,21 @@
+clip,kind,fraction,chi2,p_value,lattice_dist,detected,source
+music1,cover,0.0,187.1,8.71269330457305e-32,0.2479,True,real clips
+music1,stego,0.1,330444.5,0.0,0.0116,True,real clips
+music1,stego,0.3,330438.2,0.0,0.0115,True,real clips
+music1,stego,0.63,330439.0,0.0,0.0115,True,real clips
+music3,cover,0.0,300.0,5.484300894604851e-55,0.2466,True,real clips
+music3,stego,0.1,330448.0,0.0,0.0115,True,real clips
+music3,stego,0.3,330439.0,0.0,0.0115,True,real clips
+music3,stego,0.63,330434.3,0.0,0.0115,True,real clips
+speech1,cover,0.0,19949.1,0.0,0.2167,True,real clips
+speech1,stego,0.1,330436.5,0.0,0.0115,True,real clips
+speech1,stego,0.3,330459.6,0.0,0.0115,True,real clips
+speech1,stego,0.63,330438.8,0.0,0.0115,True,real clips
+speech2,cover,0.0,13580.1,0.0,0.2224,True,real clips
+speech2,stego,0.1,330443.3,0.0,0.0115,True,real clips
+speech2,stego,0.3,330449.9,0.0,0.0115,True,real clips
+speech2,stego,0.63,330437.2,0.0,0.0115,True,real clips
+speech3,cover,0.0,1400.7,1.1477398432844913e-289,0.2435,True,real clips
+speech3,stego,0.1,330436.7,0.0,0.0115,True,real clips
+speech3,stego,0.3,330438.8,0.0,0.0115,True,real clips
+speech3,stego,0.63,330445.8,0.0,0.0115,True,real clips

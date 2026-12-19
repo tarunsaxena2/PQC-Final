@@ -30,3 +30,7 @@ Key layer (Vaibhav) is now used directly: `sender_session_keys`, `receiver_candi
 
 Stand-in left: `AudioAdapter` (Yatharth): the key blob is at the FIXED first positions, not placed by `header_seed(ek)`. That is still a position fingerprint.
 Container v1 mode (`--container v1`, default) still uses the old side-file signature and `sign_keys_v2.py`.
+
+
+## Glue (Uday)
+`code/container_v2_glue.py` is now the one place where container v2 meets the key layer. `facade_cv2.hide` calls `glue.seal(...)`; `facade_cv2.extract` calls `glue.receiver_candidates(...)` (not `open_container`, because `--ct-file` must put the real ciphertext into the blob before the keys are derived). Tarun added an optional `backend=` argument to `seal`, `receiver_candidates` and `open_container` so that `--backend` still works; the default behaviour is unchanged. Assumed layout: hybrid-x25519 ct = ML-KEM ct (1,088 B) + X25519 public key (32 B). `ek` = the exact bytes of the receiver `.ek` file, the same on hide and extract.

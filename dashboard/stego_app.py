@@ -2,7 +2,6 @@
 
     streamlit run dashboard/stego_app.py
 """
-import csv
 import hashlib
 import io
 import tempfile
@@ -13,10 +12,11 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import extras_ui as XU
+import compare_ui as CU
+import overview_ui as OV
 import metrics as M
 import pdf_report as PDF
 import pipeline as P
-import robustness as R
 import style as UI
 
 ROOT = P.ROOT
@@ -150,59 +150,9 @@ def decrypt_page(backend, ch_err):
     res = st.session_state.get("dec")
     if res and wav and hashlib.sha256(wav.getvalue()).digest() == hashlib.sha256(res["stego"]).digest():
         tab, report, report_slot = show_results(res, ch_err)
-        if dk and pw:
-            with tab:
-                report["robustness"] = robustness_section(res, dk.getvalue(), qk.getvalue() if qk else None, pw,
-                                                          backend)
         report["backend"] = P.F.backend_banner(backend)
         report_slot.download_button("📄 Download report (PDF)", lambda: PDF.build(report), "stego_report.pdf",
                                     "application/pdf", type="primary", on_click="ignore")
-
-
-def robustness_section(res, dk, qkd, passphrase, backend):
-    st.subheader("Extra: robustness test (does the message survive an attack?)")
-    st.write("Each attack changes a copy of your stego file. The project's extract() is then run on that copy, "
-             "and the embedded bits are read back and counted. Nothing is pre-filled.")
-    if not R.has_ffmpeg():
-        st.warning("ffmpeg is not on PATH, so the resample and MP3 attacks will be listed as not run.")
-    names = st.multiselect("Attacks to run", list(R.ATTACKS), default=list(R.ATTACKS))
-    key = hashlib.sha256(res["stego"] + dk + passphrase.encode()).hexdigest()
-    if st.button("Run robustness test", disabled=not names):
-        with st.spinner("Attacking and decrypting..."):
-            st.session_state.robust = (key, R.run(names, res["stego"], dk, passphrase, res["data"],
-                                                  res["_keys_for_analysis"], res["record"], qkd, backend))
-    stored = st.session_state.get("robust")
-    if not stored or stored[0] != key:
-        return
-    rows = stored[1]
-    ran = [r for r in rows if r["Message recovered"] != "-"]
-    c1, c2 = st.columns(2)
-    c1.metric("Attacks survived", "%d of %d run" % (sum(r["Message recovered"] == "yes" for r in ran), len(ran)))
-    measured = [r for r in rows if r["BER total"] is not None]
-    c2.metric("Attacks with BER = 0", "%d of %d" % (sum(r["BER total"] == 0 for r in measured), len(measured))
-              if measured else NA)
-    table = [dict(r, **{k: "-" if r[k] is None else "%.5f" % r[k] for k in ("BER total", "BER header", "BER body")},
-                  **{"SNR vs stego (dB)": "-" if r["SNR vs stego (dB)"] is None else "%.2f" % r["SNR vs stego (dB)"],
-                     "Samples": "-" if r["Samples"] is None else str(r["Samples"])}) for r in rows]
-    st.dataframe(table, hide_index=True, width="stretch")
-    if measured:
-        fig = go.Figure(go.Bar(y=[r["Attack"] for r in measured], x=[r["BER total"] for r in measured],
-                               orientation="h", marker_color=BLUE,
-                               text=["%.3f" % r["BER total"] for r in measured]))
-        fig.update_layout(title="Bit error rate after each attack (0 = intact, about 0.5 = lost)",
-                          xaxis_title="BER", xaxis_range=[0, 0.6], yaxis_autorange="reversed",
-                          height=80 + 28 * len(measured), margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(fig, width="stretch")
-    else:
-        st.info("BER is available only for a file hidden by this running app.")
-    text = io.StringIO()
-    wr = csv.DictWriter(text, fieldnames=list(rows[0]))
-    wr.writeheader()
-    wr.writerows(rows)
-    st.download_button("Download robustness results (CSV)", text.getvalue(), "robustness.csv", "text/csv")
-    st.caption("One clip, one noise seed per level: an illustration on your file, not the report's E7 experiment. "
-               "A wrong bit anywhere makes authentication fail, so the message is all or nothing.")
-    return rows
 
 
 def show(v, fmt):
@@ -320,12 +270,18 @@ def show_results(res, ch_err):
               "qber": qb, "qber_eve": qb_eve, "avalanche": av, "imperceptibility": imp,
               "time_hide": record["times_hide"] if record else {}, "time_extract": res["times_extract"],
               "unchanged": res["stego_sha_before"] == res["stego_sha_after"], "steg": steg,
-              "signature": signature, "robustness": None}
+              "signature": signature}
     return t_sec, report, report_slot
 
 
-page = st.radio("Page", ["Hide", "Decrypt and measure"], horizontal=True,
+page = st.radio("Page", ["Overview", "Hide", "Decrypt and measure", "Compare 3 audios"], index=1, horizontal=True,
                 label_visibility="collapsed")
+if page == "Overview":
+    OV.page()
+    st.stop()
+if page == "Compare 3 audios":
+    CU.page()
+    st.stop()
 if page == "Hide":              # the receiver reads these three from the audio header, so no settings there
     with st.sidebar:
         st.header("Settings")

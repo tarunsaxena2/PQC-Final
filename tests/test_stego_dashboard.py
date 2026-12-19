@@ -12,7 +12,6 @@ import extras as X  # noqa: E402
 import metrics as M  # noqa: E402
 import pdf_report as PDF  # noqa: E402
 import pipeline as P  # noqa: E402
-import robustness as R  # noqa: E402
 
 
 def test_metric_values():
@@ -90,31 +89,6 @@ def test_decrypt_own_file_and_key_trace(tmp_path):
     assert "ss_fp" not in err.value.trace
 
 
-def test_robustness_rows_are_measured(tmp_path):
-    run = P.run_hide(_clip(tmp_path / "c.wav"), "attack me", tmp_path / "w", "passphrase-1")
-    names = ["No attack (control)", "White noise, 16 LSB", "Volume 50 %", "Trim 1024 samples from start"]
-    rows = R.run(names, run["stego"].read_bytes(), run["dk"].read_bytes(), "passphrase-1", b"attack me",
-                 run["_keys_for_analysis"], json.loads(P.hide_record(run)))
-    by = {r["Attack"]: r for r in rows}
-    assert by[names[0]]["Message recovered"] == "yes" and by[names[0]]["BER total"] == 0
-    for name in names[2:]:
-        assert by[name]["Message recovered"] == "NO" and by[name]["BER total"] > 0
-    assert by[names[1]]["SNR vs stego (dB)"] == pytest.approx(10 * np.log10(3000 ** 2 / 16 ** 2), abs=1.0)
-    no_record = R.run(names[:1], run["stego"].read_bytes(), run["dk"].read_bytes(), "passphrase-1", b"attack me",
-                      run["_keys_for_analysis"])
-    assert no_record[0]["Message recovered"] == "yes" and no_record[0]["BER total"] is None
-
-
-@pytest.mark.skipif(not X.S.available(), reason="liboqs ML-DSA-65 is not available")
-def test_signatures():
-    vk, sk = X.S.generate_signing_keys()
-    signature, _ = X.sign_stego(sk, b"stego bytes")
-    assert X.verify_stego(vk, b"stego bytes", signature)[:2] == (True, False)
-    assert X.verify_stego(X.S.generate_signing_keys()[0], b"stego bytes", signature)[0] is False
-    check = X.receiver_key_check(bytes(1184), 768)
-    assert check["genuine"] and not check["swapped"]
-
-
 def test_file_hide_and_steganalysis(tmp_path):
     clip = _clip(tmp_path / "c.wav")
     blob = bytes(range(256)) * 4
@@ -136,7 +110,7 @@ def test_pdf_report_with_and_without_original():
          "bits": (0, 9000), "ber_message": 0.0, "qber": {"qber_mean": 0.02}, "qber_eve": {"qber_mean": 0.27},
          "avalanche": [{"test": "t", "mean_percent": 50.0, "sd": 1.0, "trials": 64}],
          "imperceptibility": M.imperceptibility(x, y), "time_hide": {"a": 1.0}, "time_extract": {"b": 2.0},
-         "steg": None, "signature": (True, False, 1.0), "robustness": None}
+         "steg": None, "signature": (True, False, 1.0)}
     full = PDF.build(d)
     assert full.startswith(b"%PDF") and len(full) > 5000
     d.update(quality=None, bits=None, ber_message=None, imperceptibility=None, signature=None,

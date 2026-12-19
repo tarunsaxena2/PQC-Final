@@ -177,6 +177,8 @@ def decrypt(stego, dk, passphrase, qkd_file=None, backend="auto"):
     total = (time.perf_counter() - t0) * 1000
     times["Read, header parse and write"] = max(0.0, total - sum(times.values()))
     return {"data": out.read_bytes(), "times_extract": times, "stego_sha_before": before,
+            "stego_after": stego.read_bytes(),          # the file as the extraction step leaves it (read again from disk)
+            "total_ms": total,
             "_keys_for_analysis": bytes(seen["Key derivation (HKDF)"][3]),
             "stego_sha_after": sha256(stego), "trace": _receiver_trace(trace, seen)}
 

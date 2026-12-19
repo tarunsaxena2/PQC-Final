@@ -172,13 +172,3 @@ def _write(doc, d):
         doc.table(["Check", "Result"], [["Signature on this file", "valid" if ok else "NOT valid"],
                                         ["Copy with one bit flipped", "ACCEPTED" if tampered else "rejected"],
                                         ["Verification time (ms)", "%.2f" % ms]], [2, 2])
-
-    doc.heading("Robustness test")
-    rows = d["robustness"]
-    if not rows:
-        doc.note("Not run. Run it on the Security tests tab, then download the report again.")
-        return
-    doc.table(["Attack", "Recovered", "BER total", "SNR (dB)"],
-              [[r["Attack"], r["Message recovered"], "-" if r["BER total"] is None else "%.5f" % r["BER total"],
-                "-" if r["SNR vs stego (dB)"] is None else "%.2f" % r["SNR vs stego (dB)"]] for r in rows],
-              [3.4, 1, 1, 1], size=8)

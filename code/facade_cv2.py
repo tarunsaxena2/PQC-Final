@@ -22,14 +22,15 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import container_v2 as C2  # noqa: E402
+import container_v2_glue as G  # noqa: E402
 import facade_real as F  # noqa: E402
 import facade_v2 as R  # noqa: E402
 
 from audio_layer import audio_core as A  # noqa: E402
+from audio_layer import audio_v2 as V2  # noqa: E402
 from container_header import LEVEL_OF, ContainerError  # noqa: E402
 from key_layer import KeyLayerError, QkdKeyFileError, ek_file_info  # noqa: E402
 from key_layer import PinnedVerifier, PinStore, SenderAuthError, Signer  # noqa: E402
-from key_layer import receiver_candidate_keys, sender_session_keys  # noqa: E402
 from key_layer.sender_auth import available as sig_available, generate_sender_keys, signature_size  # noqa: E402
 from key_layer.dk_storage import read_ek  # noqa: E402
 from scipy.io import wavfile  # noqa: E402
@@ -48,23 +49,25 @@ SPLIT = 1088            # ML-KEM-768 ct; in hybrid-x25519 the key layer's ct is 
 
 
 class AudioAdapter:
-    """STAND-IN for the audio layer (Yatharth): header_seed(ek) placement is not there yet (blob at fixed positions)."""
+    """Audio layer v2 (audio_layer.audio_v2): header at keyed positions from header_seed(ek), low-payload policy."""
 
     @staticmethod
     def embed(clip, blob_wire, sealed, k_perm, ek):
-        return A.embed_all(clip, blob_wire, sealed, k_perm)
+        return V2.embed_all_v2(clip, blob_wire, sealed, k_perm, V2.header_seed(ek))
 
     @staticmethod
     def check_fits(clip, blob_len, sealed_len):
         A.check_fits(clip, blob_len, sealed_len)
+        V2.check_policy(clip, blob_len, sealed_len)
 
     @staticmethod
     def read_blob(clip, n, ek):
-        return A.extract_header(clip, n)
+        return V2.extract_header_v2(clip, n, V2.header_seed(ek))
 
     @staticmethod
     def read_sealed(clip, blob_len, ek):
-        return lambda k_perm, n: A.extract_body(clip, k_perm, header_len=blob_len, body_len=n)
+        seed = V2.header_seed(ek)
+        return lambda k_perm, n: V2.extract_body_v2(clip, k_perm, seed, blob_len, n)
 
 
 def _need_sign():
@@ -98,6 +101,7 @@ def max_payload_bytes(carrier, level, mode, gcm=False, signed=False):
     """Largest payload: capacity - key blob - nonce - plaintext header - tag (- signature when signed)."""
     cap = F.capacity(carrier)
     sig = signature_size() if signed else 0
+    cap = int(cap * V2.MAX_EMBED_FRACTION)          # low-payload policy (V8-4): only this part of the clip may be used
     return max(0, cap - C2.blob_len(LEVEL_OF[level]) - C2.sealed_len_for(sig, 0))
 
 
@@ -134,30 +138,27 @@ def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="a
         raise KeyMismatchError("mode %s needs %s key pair" % (
             mode, "a hybrid-x25519" if mode == "hybrid-x25519" else "a classical (not hybrid)"))
     clevel = LEVEL_OF[level]
-    keys = None
     written = []
     try:
+        sig_len = signature_size() if signer else 0
         try:
-            ct_full, keys, _m = sender_session_keys(ek, mode, qkd_key_file, backend=backend)
-            k_aes, k_perm = keys.pair()
-        except QkdKeyFileError:
-            raise MissingQkdKeyFileError("the simulated-QKD key file is missing or invalid") from None
-        except KeyLayerError as exc:
-            raise FacadeError(str(exc)) from None
-        kem_ct, slot = bytes(ct_full[:C2.CT_LEN[clevel]]), (bytes(ct_full[C2.CT_LEN[clevel]:]) or None)
-        try:
-            sig_len = signature_size() if signer else 0
             AudioAdapter.check_fits(clip, C2.blob_len(clevel), C2.sealed_len_for(sig_len, len(payload)))
+        except V2.LowPayloadPolicyError as exc:
+            raise PayloadTooLargeError(str(exc)) from None
         except A.PayloadTooLargeError:
             raise PayloadTooLargeError(
                 "payload too large: %d B file needs %d B (key blob %d B + sealed block %d B), carrier holds %d B"
                 % (len(payload), C2.blob_len(clevel) + C2.sealed_len_for(sig_len, len(payload)), C2.blob_len(clevel),
                    C2.sealed_len_for(sig_len, len(payload)), A.capacity(clip))) from None
-        try:
-            wire, sealed = C2.pack_v2(payload, k_aes, clevel, MODE_BY_NAME[mode], kem_ct, ek_bytes, slot32=slot,
-                                      signer=signer)
+        try:                                       # Uday's glue: key layer call + pack_v2 in one place
+            wire, sealed, k_perm = G.seal(payload, ek_bytes, ek, qkd_key_file, mode, signer, backend=backend)
+        except QkdKeyFileError:
+            raise MissingQkdKeyFileError("the simulated-QKD key file is missing or invalid") from None
         except ContainerError as exc:
             raise FacadeError(str(exc)) from None
+        except KeyLayerError as exc:
+            raise FacadeError(str(exc)) from None
+        kem_ct = C2.read_blob(wire, ek_bytes, clevel, len(sealed)).kem_ct
         if ct_file:                                # the ciphertext leaves the audio: random bytes take its place
             wire = os.urandom(C2.CT_LEN[clevel]) + wire[C2.CT_LEN[clevel]:]
         try:
@@ -180,8 +181,6 @@ def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="a
             raise
         return HideResult(out, ct_path, None)
     finally:
-        if keys is not None:
-            keys.zeroise()
         if signer_obj is not None:
             signer_obj.zeroise()
 
@@ -231,14 +230,14 @@ def extract(stego, dk, passphrase, qkd_key_file=None, out=None, backend="auto",
         blob = replace(blob, kem_ct=ct_real, plain=ct_real + blob.plain[len(ct_real):])
     cands_keys = {}
     try:
-        ct_full = blob.kem_ct + (blob.slot32 if hybrid else b"")
-        try:
-            cands_keys = receiver_candidate_keys(dk, passphrase, ct_full, qkd_key_file, backend=backend)
+        try:                                       # Uday's glue: candidate keys for every possible mode
+            cands, cands_keys = G.receiver_candidates(blob, dk, passphrase, qkd_key_file, backend)
         except QkdKeyFileError:
             raise MissingQkdKeyFileError("the simulated-QKD key file is missing or invalid") from None
         except KeyLayerError as exc:
             raise F._key_error(exc) from None
-        cands = [(MODE_BY_NAME[m], *k.pair()) for m, k in cands_keys.items()]
+        except ContainerError:
+            raise KeyMismatchError("wrong key or damaged stego file (authentication failed).") from None
         try:
             opened = C2.open_with_candidates(blob, cands, AudioAdapter.read_sealed(clip, n, ek_bytes))
         except ContainerError:

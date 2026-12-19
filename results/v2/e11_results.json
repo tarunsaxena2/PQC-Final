@@ -7,8 +7,7 @@
     "PQC1",
     "STEG",
     "QSTG",
-    "PQC-STEGO",
-    "YOURMAGIC"
+    "PQC-STEGO"
   ],
   "files_with_magic_hit": 0,
   "constant_byte_positions_in_first_bytes": [],

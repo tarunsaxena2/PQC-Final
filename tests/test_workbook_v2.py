@@ -82,3 +82,23 @@ def test_workbook_v2_end_to_end(tmp_path, monkeypatch):
     wb = load_workbook(out)
     assert "Run_Info" in wb.sheetnames and "Pipeline" in wb.sheetnames
     assert any("pre-v2" in str(c.value) for row in wb["Run_Info"].iter_rows() for c in row)
+
+
+def test_yatharth_sheets_are_copied_with_run_info(tmp_path):
+    import make_workbook_v2 as W
+    from openpyxl import Workbook, load_workbook
+    base = Workbook()
+    base.active.title = "Pipeline"
+    base.create_sheet("Run_Info").append(["sheet", "source file", "run date", "v2"])
+    base.save(tmp_path / "final.xlsx")
+    y = Workbook()
+    y.active.title = "E5_summary"
+    y.active.append(["clip", "psnr_mean"])
+    y.active.append(["music1", 78.1])
+    y.create_sheet("E11").append(["E11_PASS", True])
+    y.save(tmp_path / "y.xlsx")
+    names = W.add_sheets_from(tmp_path / "final.xlsx", tmp_path / "y.xlsx", "Y_", "note")
+    out = load_workbook(tmp_path / "final.xlsx")
+    assert names == ["Y_E5_summary", "Y_E11"] and out["Y_E5_summary"]["B2"].value == 78.1
+    assert [r[0].value for r in out["Run_Info"].iter_rows(min_row=2)] == names
+    assert "Pipeline" in out.sheetnames                      # nothing else was touched

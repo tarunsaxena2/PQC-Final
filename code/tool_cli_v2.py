@@ -98,6 +98,15 @@ def cmd_pin_add(a):
     print("Pinned sender '%s' (fingerprint %s) in %s" % (a.name, fp, a.store))
 
 
+def _ecc(a):
+    """--ecc (Reed-Solomon, container v2 only). Both sides must use it, so the receiver passes --ecc too."""
+    if not getattr(a, "ecc", False):
+        return {}
+    if a.container != "v2" or a.mock:
+        raise R.FacadeError("--ecc needs --container v2 (real audio layer v2)")
+    return {"ecc": True}
+
+
 def cmd_hide(a):
     for p, w in ((a.carrier, "carrier"), (a.file, "file to hide"), (a.ek, "public key file")):
         need_file(p, w)
@@ -112,7 +121,7 @@ def cmd_hide(a):
             except Exception:
                 mode = "pqc"
     r = F.hide(a.carrier, a.file, a.ek, a.level, mode, qkd_key_file=a.qkd_key_file, out=a.out, backend=a.backend,
-               gcm=a.gcm, ct_file=a.ct_file, sign_key=a.sign, sign_passphrase=sp, sig_out=a.sig_out)
+               gcm=a.gcm, ct_file=a.ct_file, sign_key=a.sign, sign_passphrase=sp, sig_out=a.sig_out, **_ecc(a))
     print(F.backend_banner(a.backend))
     print("Stego file written: %s" % r.stego)
     if r.ct_file:
@@ -131,7 +140,7 @@ def cmd_extract(a):
             raise R.FacadeError("--verify needs the sender verification key: --verify SENDER.vk")
         extra = {"verify_key": a.verify, "sig_file": a.sig_file}
     r = F.extract(a.stego, a.dk, ask_passphrase(), qkd_key_file=a.qkd_key_file, out=a.out, backend=a.backend,
-                  ct_file=a.ct_file, **extra)
+                  ct_file=a.ct_file, **extra, **_ecc(a))
     if a.verify:
         print("Sender signature: VALID")
     print("File recovered: %s" % r.out)
@@ -199,6 +208,7 @@ def build_parser():
     h.add_argument("--ct-file", default=None, help="write the KEM ciphertext to this separate file")
     h.add_argument("--sign", default=None, metavar="SENDER.sk", help="sign with this signing key (.sk, or .sigsk.enc with --container v2)")
     h.add_argument("--sig-out", default=None, help="signature file (default <stego>.sig)")
+    h.add_argument("--ecc", action="store_true", help="container v2: add Reed-Solomon parity (fixes a few wrong bytes after noise; costs about 12.5%% of capacity). The receiver must pass --ecc too")
     h.set_defaults(fn=cmd_hide)
     e = sub.add_parser("extract")
     e.add_argument("--stego", required=True)
@@ -213,6 +223,7 @@ def build_parser():
     e.add_argument("--sender", default=None, help="container v2: name of the pinned sender")
     e.add_argument("--sig-file", default=None, help="signature file (default <stego>.sig); container v1 only")
     e.add_argument("--ek", default=None, help="receiver public key; REQUIRED with --container v2")
+    e.add_argument("--ecc", action="store_true", help="container v2: the file was hidden with --ecc")
     e.set_defaults(fn=cmd_extract)
     c = sub.add_parser("capacity")
     c.add_argument("--carrier", required=True)

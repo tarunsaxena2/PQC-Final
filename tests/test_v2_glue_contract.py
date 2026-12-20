@@ -46,12 +46,12 @@ def build_fake():
     mod = types.ModuleType("key_layer")
     mod.KeyLayerError, mod.DkStorageError, mod.QkdKeyFileError = KeyLayerError, DkStorageError, QkdKeyFileError
 
-    def sender_session_keys(ek_path, mode=None, qkd_keyfile=None):
+    def sender_session_keys(ek_path, mode=None, qkd_keyfile=None, backend='auto'):
         mode = mode or ("hybrid-x25519" if "hybrid" in str(ek_path) else "pqc")
         ct = os.urandom(1088 + (32 if mode == "hybrid-x25519" else 0))
         return ct, FakeKeys(mode, ct), mode
 
-    def receiver_candidate_keys(dk_path, passphrase, ct, qkd_keyfile=None):
+    def receiver_candidate_keys(dk_path, passphrase, ct, qkd_keyfile=None, backend='auto'):
         if passphrase != "pw":
             raise DkStorageError("wrong passphrase or damaged key file")
         if "hybrid" in str(dk_path):

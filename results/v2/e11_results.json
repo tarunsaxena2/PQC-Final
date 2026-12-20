@@ -1,0 +1,26 @@
+{
+  "layer": "reference audio layer (audio_v2_ref.py), NOT the ported real layer",
+  "source": "real clips",
+  "files": 20,
+  "patterns_searched": [
+    "PQCS",
+    "PQC1",
+    "STEG",
+    "QSTG",
+    "PQC-STEGO"
+  ],
+  "files_with_magic_hit": 0,
+  "constant_byte_positions_in_first_bytes": [],
+  "scanned_bytes": 256,
+  "positive_control": {
+    "files_flagged": 20,
+    "constant_positions": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "scanner_works": true
+  },
+  "E11_PASS": true
+}

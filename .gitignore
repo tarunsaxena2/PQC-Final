@@ -21,3 +21,4 @@ __pycache__/
 *.pyc
 tmp_test/
 results/vaibhav/dry_run/
+cover_registry.json

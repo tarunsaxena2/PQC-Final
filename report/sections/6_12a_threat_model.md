@@ -1,7 +1,6 @@
-# 6.12a Threat model and sender authentication (v8, rewritten for Week 5)
+# 6.12a Threat model and sender authentication
 
-Owner: Vaibhav Gautam. Replaces the v7 text of 6.12a, which had to admit that the system had no sender
-authentication. Figure: `report/figures/vaibhav_fig_6_12a_v8_sender_auth.png` (Figure 6.12a-1).
+Owner: Vaibhav Gautam. Figure 6.12a-1: `report/figures/vaibhav_fig_6_12a_v8_sender_auth.png`.
 The E1 v2 numbers come from `results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json`; `[ref: ...]` markers are
 mapped to the reference list by the reference-list owner.
 
@@ -31,17 +30,15 @@ direction (the receiver signs its own public key `ek`, so the sender can detect 
 **The sender signs the container with ML-DSA-65** (FIPS 204 [ref: FIPS 204], through liboqs). ML-DSA is a post-quantum signature, so
 authentication also holds against a quantum attacker. ML-DSA-44 and ML-DSA-87 are selectable.
 
-| Signed field | Why it is signed |
+| Signed field (container v2) | Why it is signed |
 |---|---|
-| domain string `PQC-STEGO container-signature v2` | the signature cannot be reused for any other purpose (for example the v7 `ek` signature) |
-| algorithm id | no downgrade to another parameter set |
-| container header, including the mode byte and the KEM ciphertext | mode, level, cipher flag and KEM ciphertext cannot be changed |
-| AEAD nonce | ties the signature to one encryption |
-| SHA-256 of the receiver's public key (not transmitted) | a file made for Bob cannot be passed off as a file for Carol |
+| domain string `PQC-STEGO message-signature v2`, algorithm id and message length (added by the key layer) | the signature cannot be reused for any other purpose, for example the v7 `ek` signature, and cannot be moved to another algorithm |
+| tag `PQCS2-sig`, security level and mode | level and mode cannot be changed or downgraded |
+| KEM ciphertext and the 32-byte X25519 slot | the key-exchange value cannot be swapped |
+| payload length and SHA3-256 of the payload | the signature covers the hidden file itself, not only the headers |
+| SHA3-256 of the receiver's public key (not transmitted) | a file made for Bob cannot be passed off as a file for Carol |
 
-Every variable field is length-prefixed, so two different inputs never give the same signed bytes. The encrypted body is not
-signed: the signature must exist before the GCM tag is computed, because the tag also covers the signature. The body is
-protected by the GCM tag, whose key only the receiver can derive from the signed KEM ciphertext.
+The signature is placed **inside the sealed block**: it is encrypted and authenticated together with the payload by AES-256-GCM, so an outsider cannot read it, strip it or replace it without breaking the GCM tag, and the hash of the payload it contains reveals nothing about the payload. The container builds the message and passes it as opaque bytes to the key layer, which signs it (`Signer.sign`) and verifies it (`PinnedVerifier.verify`, which returns a boolean against the pinned key only).
 
 **The receiver pins the sender's verification key.** A key is pinned only after its fingerprint (16 bytes of SHA-256 over the
 algorithm id and the key, shown as eight groups of four hexadecimal digits) has been compared over a trusted channel: by voice or
@@ -49,9 +46,7 @@ in person. Verification uses the pinned key and never a key that arrives with th
 hard failure. The signing key is stored in its own passphrase-protected file (scrypt and AES-256-GCM, like the receiver's
 decapsulation key) and is independent of the session secret.
 
-The receiver checks in this order: decapsulate, derive keys, verify the signature under the pinned key, decrypt and verify the GCM
-tag, and release the file only if both succeed. Error messages are plain and carry no key material (`sender signature is not valid`,
-`sender key does not match the pinned key`).
+The receiver works in this order: read the key blob, decapsulate and derive the candidate keys for each possible mode, open the sealed block with AES-256-GCM (a wrong mode, a wrong key or a changed byte fails the tag), verify the signature under the pinned key, and release the file only if both checks pass; on any failure no output file is written. Errors are plain and carry no key material (`sender signature is not valid`, `sender key does not match the pinned key`, `no pinned key for this sender name`); a bad signature, an unpinned name and a wrong pinned key all end with exit code 3.
 
 ### Evidence
 

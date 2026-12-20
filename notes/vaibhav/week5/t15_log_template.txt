@@ -1,0 +1,28 @@
+T15 clean-install test, version 2 package
+Date:
+Tester: Vaibhav Gautam
+Package tested (zip name or git tag):
+Windows version (output of "ver"):
+Clean place used (Windows Sandbox / new user account):
+Python version:
+liboqs version (from python -c "import oqs; print(oqs.oqs_version())"):
+
+Step                                              Result (PASS/FAIL)   Note (error text, unclear README line)
+1  Install Python, Git, CMake, C++ build tools
+2  Get the package
+3  venv + pip install -r requirements.txt
+4  pip install liboqs-python (first import builds liboqs)
+5  python -m pytest tests -q                       (passed / failed / skipped:   )
+6  tools\clean_install_test.bat
+7  tool_cli_v2.py selftest
+8  tool_cli_v2.py backends (liboqs listed?)
+9  Flow A: hide --ct-file, extract
+10 Flow B: sign-keygen, hide --sign, pin-add, extract --verify  (VALID?)
+11 Flow C: wrong sender -> exit 3, no output file
+12 pin-add with wrong fingerprint -> nothing pinned (exit 4)
+13 exe: backends and one round trip (if built)
+
+README steps that failed or were unclear:
+
+Overall result: PASS / FAIL
+Signed: Vaibhav Gautam, date

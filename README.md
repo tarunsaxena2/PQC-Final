@@ -96,6 +96,13 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 > Run the last two steps from the **"x64 Native Tools Command Prompt for VS 2022"** the first time, so liboqs can build.
 > The build takes several minutes. Do not close the window.
 
+> [!CAUTION]
+> `pip install liboqs-python` only installs the Python wrapper. The **first `import oqs`** builds the liboqs C library, and for that
+> Git, **CMake (on PATH)** and the **Visual Studio C++ Build Tools** must be installed; use the "x64 Native Tools Command Prompt for
+> VS 2022" (or a prompt where `cmake --version` and `cl` work). Without them the import stops with an error (for example
+> `FileNotFoundError` or `SystemExit`). The tool and pytest then report liboqs as **not available**, liboqs tests are skipped, and
+> timings are not headline results. Check with: `python -c "import oqs; print(oqs.oqs_version())"`.
+
 > [!WARNING]
 > If `import oqs` fails, the tool may fall back to the pure-Python back-end, and every result is then labelled
 > **"NOT the liboqs result"**. Only liboqs results are headline results.

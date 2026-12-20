@@ -70,7 +70,7 @@ except Exception:  # optional: process-level memory columns stay empty
 try:
     import oqs  # liboqs-python
     HAVE_OQS = True
-except Exception:
+except (Exception, SystemExit):   # SystemExit: liboqs-python could not build liboqs
     oqs = None
     HAVE_OQS = False
 

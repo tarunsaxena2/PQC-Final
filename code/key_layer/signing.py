@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 
 from .interface import KeyLayerError
+from .oqs_probe import load_oqs
 
 DEFAULT_ALG = "ML-DSA-65"
 DOMAIN = b"PQC-STEGO ek-signature v1"
@@ -17,7 +18,7 @@ DOMAIN = b"PQC-STEGO ek-signature v1"
 
 def _oqs():
     try:
-        import oqs  # type: ignore
+        oqs = load_oqs()
     except Exception as exc:
         raise KeyLayerError(f"liboqs-python is not available: {exc.__class__.__name__}") from None
     return oqs

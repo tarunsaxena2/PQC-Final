@@ -52,7 +52,7 @@ def main():
     try:
         import oqs
         lines.append(f"liboqs {oqs.oqs_version()}, liboqs-python {oqs.oqs_python_version()}")
-    except Exception:
+    except (Exception, SystemExit):
         lines.append("liboqs: not importable")
     import cryptography
     lines += [f"cryptography {cryptography.__version__}", "",

@@ -30,6 +30,8 @@ import os
 from pathlib import Path
 
 from cryptography.exceptions import InvalidTag
+
+from .oqs_probe import load_oqs
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from .dk_storage import DEFAULT_LOG2_N, MIN_PASSPHRASE, _scrypt_key
@@ -60,7 +62,7 @@ class SenderAuthError(KeyLayerError):
 
 def _oqs():
     try:
-        import oqs  # type: ignore
+        oqs = load_oqs()
     except Exception as exc:
         raise SenderAuthError(f"liboqs-python is not available: {exc.__class__.__name__}") from None
     return oqs

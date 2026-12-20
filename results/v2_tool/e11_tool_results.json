@@ -1,0 +1,19 @@
+{
+  "layer": "TOOL audio layer (code/audio_layer/audio_v2.py) via tools/layer_tool.py; stand-in header bytes, ECC off",
+  "source": "real clips",
+  "magic": "PQCS",
+  "files": 20,
+  "skipped": 0,
+  "blind_fixed_region": 0,
+  "blind_whole_stream": 0,
+  "wrong_ek": 0,
+  "informed_ek": 20,
+  "control_v1_flagged": 20,
+  "header_bits_inside_old_fixed_region_mean": 0.0214,
+  "E11_TOOL_PASS": true,
+  "limits": [
+    "header is a known magic + random bytes, not the real key-blob format",
+    "seed comes from the public receiver key: an observer who knows ek can find the header (informed_ek)",
+    "a magic-free scan does not prove no statistical detector exists (see E9)"
+  ]
+}

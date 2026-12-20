@@ -78,7 +78,11 @@ mid_attacks = [f'{r["attack"]} ({r["parameter"]}): {r["successes"]}/{r["attempts
 skipped = [f'{r["attack"]}' for r in e7 if r["attempts"] in ("0", 0)]
 
 # ---------- E9 sentence (wording follows the data) ----------
-if flag_s == len(stego9) and flag_c == 0:
+if flag_c == len(cover9) and flag_s == len(stego9):
+    e9_text = (f"The chi-square lattice test flagged all {flag_s} of {len(stego9)} stego files and all {flag_c} of {len(cover9)} cover files. "
+               f"It therefore does not separate cover from stego on these clips. This report makes no claim of undetectability, "
+               f"and it makes no claim of detectability from this test either. Stronger detectors were not evaluated.")
+elif flag_s == len(stego9) and flag_c == 0:
     e9_text = (f"The chi-square test on the quantisation-lattice histogram flagged {flag_s} of {len(stego9)} stego files "
                f"(10, 30 and 63% of capacity) and {flag_c} of {len(cover9)} cover files. Plain QIM is therefore "
                f"**detectable by this simple test**, and this report does not claim undetectability. Mean distance to the "

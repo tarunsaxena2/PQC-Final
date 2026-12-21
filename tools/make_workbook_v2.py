@@ -75,11 +75,47 @@ def write(merged, path):
     wb.save(path)
 
 
+YATHARTH_XLSX = Path("results") / "v2" / "yatharth_results_v2.xlsx"
+
+
+def add_sheets_from(path, src, prefix, note):
+    """Copy every sheet of another workbook into the final workbook as <prefix><sheet>, and list each in Run_Info.
+
+    Used for Yatharth's Day 4 workbook (E5 summary and trials, E7, E9, E10, E11, versions), whose shape is different
+    from the E1/E2/E4 results, so merge_final_results cannot read it. Values are copied unchanged. Returns the
+    sheet names added."""
+    from copy import copy
+    from openpyxl import load_workbook
+    out, extra = load_workbook(path), load_workbook(src)
+    run = out["Run_Info"]
+    added = []
+    for sh in extra.worksheets:
+        name = (prefix + sh.title)[:31]
+        if name in out.sheetnames:
+            del out[name]
+        dst = out.create_sheet(name)
+        for row in sh.iter_rows():
+            for c in row:
+                n = dst.cell(row=c.row, column=c.column, value=c.value)
+                if c.has_style:
+                    n.font = copy(c.font)
+        for k, d in sh.column_dimensions.items():
+            dst.column_dimensions[k].width = d.width
+        run.append([name, str(src.name) + " (sheet " + sh.title + ")", "see sheet 'versions'", note])
+        added.append(name)
+    out.save(path)
+    return added
+
+
 def main():
     merged = build()
     out = M.ROOT / V2
     out.mkdir(parents=True, exist_ok=True)
     write(merged, out / "final_results_v2.xlsx")
+    if (M.ROOT / YATHARTH_XLSX).is_file():
+        names = add_sheets_from(out / "final_results_v2.xlsx", M.ROOT / YATHARTH_XLSX, "Y_",
+                                "yes (Day 4) - REFERENCE audio layer audio_v2_ref.py, not the tool's audio layer")
+        print("added Yatharth sheets:", ", ".join(names))
     (out / "final_results_v2.json").write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print("wrote results\\v2\\final_results_v2.xlsx and .json")
     for i in merged["run_info"]:

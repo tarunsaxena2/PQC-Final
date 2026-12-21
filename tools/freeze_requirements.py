@@ -27,7 +27,8 @@ def pinned():
 def render(lines):
     head = [f"# Python {sys.version_info.major}.{sys.version_info.minor} on Windows 10/11 64-bit",
             "# Pinned from the machine that produced the results. Install: pip install -r requirements.txt",
-            "# liboqs-python needs Git, CMake and Visual Studio C++ Build Tools (it builds liboqs on first import)."]
+            "# liboqs-python needs Git, CMake on PATH and Visual Studio C++ Build Tools (it builds liboqs on first import;",
+            "# run that first import from an x64 Native Tools prompt, otherwise it fails and liboqs is reported as not available)."]
     return "\n".join(head + lines) + "\n"
 
 

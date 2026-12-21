@@ -108,7 +108,7 @@ def main():
     try:
         import oqs
         lib = oqs.oqs_version()
-    except Exception:
+    except (Exception, SystemExit):
         lib = "not available"
     note = (f"Total automated tests in this run: {total} ({tot['passed']} passed, {tot['skipped']} skipped, {tot['failed']} failed). "
             f"Environment: {platform.platform()}, Python {py}, liboqs {lib}. "

@@ -59,7 +59,7 @@ def main():
     sys.path.insert(0, str(Path(a.code_dir).resolve()))
     import openpyxl
 
-    import pqc_stego_benchmark as B
+    import pqc_stego_benchmark as B # type: ignore
 
     res, sources = merge(load(a.inputs))
     res = B.scrub(res)

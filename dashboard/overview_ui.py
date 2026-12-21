@@ -22,13 +22,17 @@ FEATURES = [
      "code/key_layer/dk_storage.py", "Decrypt page"),
     ("Key layer", "HKDF key derivation: AES key and the key that places data in the audio (fingerprints only, never the secrets)",
      "code/key_layer/keys_v2.py", "Hide page 'sender keys', Decrypt page 'keys'"),
-    ("Container", "Container with magic + header, AES-128-CBC + HMAC or AES-GCM",
-     "code/container_crypto.py, container_header.py", "Hide page, Decrypt page"),
+    ("Container", "Container v1: magic + header, AES-128-CBC + HMAC or AES-GCM. Container v2: no magic, AES-256-GCM, signature inside",
+     "code/container_crypto.py, container_header.py, container_v2.py", "Hide page, Decrypt page"),
+    ("Container", "Sender signature (ML-DSA-65) with pinned sender keys; wrong sender is refused",
+     "code/key_layer/sender_auth.py", "Command line (sign-keygen, pin-add, --verify)"),
     ("Audio layer", "DCT + QIM embedding in 16-bit mono WAV, keyed placement, capacity check",
      "code/audio_layer/audio_core.py", "Hide page"),
+    ("Audio layer", "v2: header at keyed positions, 50% embed limit, 16-bit mono check; optional Reed-Solomon error correction (--ecc)",
+     "code/audio_layer/audio_v2.py, ecc_rs.py", "Command line (--container v2, --ecc)"),
     ("Measurements", "SNR, PSNR, SSIM, MSE, correlation, changed samples, BER, avalanche test, imperceptibility checks",
      "dashboard/metrics.py", "Decrypt page"),
-    ("Measurements", "Compare three audios (original, stego, after extraction): 19 computed parameters per pair, 4 charts, CSV and PDF",
+    ("Measurements", "Compare three audios (original cover, stego, recovered hidden audio): computed parameters, charts, CSV and PDF",
      "dashboard/compare.py", "Compare 3 audios page"),
     ("Measurements", "Steganalysis check and signature check of the stego file",
      "dashboard/extras.py", "Decrypt page, Hide page 'Extra'"),
@@ -71,6 +75,14 @@ def page():
         "AES encrypt → build the container → place the bytes in the audio (DCT + QIM) → stego WAV.  \n"
         "**Extract:** read the container from the audio → decapsulate with the secret key (passphrase) → derive the same keys → "
         "decrypt and check integrity → release the file.")
+
+    st.subheader("Security notes")
+    st.table({"Question": ["ML-KEM against RSA, AES and DES", "Attacker knows the passphrase", "What the header shows", "How the header is protected"],
+              "Short answer": [
+                  "ML-KEM (lattice) has no known quantum attack; RSA falls to Shor; AES-256 keeps about 128-bit against Grover; DES (56-bit) is broken and not used.",
+                  "The passphrase only opens the .dk.enc key file (scrypt). The attacker also needs that file and the stego file. He cannot sign as the sender.",
+                  "Container v1: a fixed PQCS magic, level, mode and the KEM ciphertext in the clear. Container v2: no magic; the key blob is masked.",
+                  "v2: no magic, key blob masked, placed at keyed positions, everything else in AES-256-GCM; optional Reed-Solomon. Limit: positions come from the public key, so this hides from a blind scan only."]})
 
     st.subheader("All functions")
     st.table({"Area": [f[0] for f in FEATURES], "What it does": [f[1] for f in FEATURES],

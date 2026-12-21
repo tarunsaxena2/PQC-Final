@@ -1,0 +1,6 @@
+clip,trials,snr_mean,psnr_mean,psnr_sd,ber_mean,failures,source
+music1,30,54.59,78.06,0.011,0.0,0,real clips
+music3,30,62.47,78.04,0.01,0.0,0,real clips
+speech1,30,49.76,77.84,0.012,0.0,0,real clips
+speech2,30,53.05,77.87,0.01,0.0,0,real clips
+speech3,30,48.06,78.03,0.012,0.0,0,real clips

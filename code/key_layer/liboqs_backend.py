@@ -2,14 +2,15 @@
 from __future__ import annotations
 
 from .interface import KeyLayerError, check_level
+from .oqs_probe import load_oqs
 
 BACKEND_NAME = "liboqs"
 
 
 def _oqs():
     try:
-        import oqs  # type: ignore
-    except Exception as exc:  # import or DLL problem
+        oqs = load_oqs()
+    except Exception as exc:  # import, DLL or build problem
         raise KeyLayerError(f"liboqs-python is not available: {exc.__class__.__name__}") from None
     return oqs
 

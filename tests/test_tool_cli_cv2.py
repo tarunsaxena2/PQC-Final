@@ -236,3 +236,46 @@ def test_header_is_not_a_fixed_pattern_in_the_stego(env):
     assert hide(run, d, out="s2.wav", ek="o/receiver_768.ek") == 0
     _, s2 = wf.read(str(d / "s2.wav"))
     assert A.extract_header(s, n) != A.extract_header(s2, n)
+
+
+# ---- audio-layer errors from the ported layer (V8-4, V8-6): clean messages and exit codes -----------------------------
+def _named(name, msg="x"):
+    return type(name, (Exception,), {})(msg)
+
+
+@pytest.mark.parametrize("name,cls,code", [
+    ("AudioFormatError", V.BadCarrierError, 6), ("PolicyError", V.PayloadTooLargeError, 7),
+    ("CapacityError", V.PayloadTooLargeError, 7), ("SyncError", V.BadStegoFileError, 6),
+    ("EccError", V.BadStegoFileError, 6), ("HeaderError", V.KeyMismatchError, 4)])
+def test_audio_layer_errors_are_mapped(name, cls, code):
+    e = V.map_audio_error(_named(name, "detail here"))
+    assert isinstance(e, cls) and "detail here" in str(e) and V.exit_code_for(e) == code
+    assert V.map_audio_error(ValueError("other")) is None
+
+
+def test_cover_reuse_error_is_a_clean_facade_error():
+    e = V.map_audio_error(_named("CoverReuseError"))
+    assert isinstance(e, V.FacadeError) and "different cover" in str(e)
+
+
+def test_extract_maps_sync_and_ecc_errors_to_exit_6(env, monkeypatch, capsys):
+    run, d = env
+    assert hide(run, d) == 0
+
+    def boom(*a, **k):
+        raise _named("SyncError", "best distance 31")
+    monkeypatch.setattr(V.AudioAdapter, "read_blob", staticmethod(boom))
+    assert extract(run, d) == 6
+    err = capsys.readouterr().err
+    assert "Error:" in err and "hidden data was not found" in err and "Traceback" not in err
+    assert not (d / "o.txt").exists()
+
+
+def test_hide_maps_audio_format_error_and_leaves_no_file(env, monkeypatch, capsys):
+    run, d = env
+
+    def boom(*a, **k):
+        raise _named("AudioFormatError", "44.1 kHz only")
+    monkeypatch.setattr(V.AudioAdapter, "embed", staticmethod(boom))
+    assert hide(run, d) == 6
+    assert "mono 16-bit PCM" in capsys.readouterr().err and not (d / "s.wav").exists()

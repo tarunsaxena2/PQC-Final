@@ -1,0 +1,11 @@
+ID,section,claim,workbook cell / source,owner,status,old-run flag
+E5-PSNR,6.6 / 6.12b / Table 4.2,Mean PSNR 77.8 to 78.1 dB over 5 clips,"e5_summary.csv, column psnr_mean",Yatharth,open,YES - reference/synthetic
+E5-BER,6.6,"Max mean BER 0.00e+00, 0 failed extractions","e5_summary.csv, columns ber_mean, failures",Yatharth,open,YES - reference/synthetic
+E7-OK,6.9,"Recovered: none (control) (-), gaussian noise (sigma=1), gaussian noise (sigma=3), start trim (1 sample), start trim (100 samples), start trim (511 samples)","e7_results.csv, success_rate = 1",Yatharth,open,YES - reference/synthetic
+E7-FAIL,6.9,"Not recovered: gaussian noise (sigma=10), start trim (1000 samples), end trim (512 samples), end trim (1 s), amplitude scale (x0.9), MP3 128 kbps (ffmpeg)","e7_results.csv, success_rate = 0",Yatharth,open,YES - reference/synthetic
+E9-STEGO,6.12b,Stego flagged 15/15,"e9_results.csv, kind = stego, column detected",Yatharth,open,YES - reference/synthetic
+E9-COVER,6.12b,Cover falsely flagged 5/5,"e9_results.csv, kind = cover, column detected",Yatharth,open,YES - reference/synthetic
+E11,6.12b,PASS,"e11_results.json, E11_PASS",Yatharth,open,YES - reference/synthetic
+CAP20,4.7 / 6.12d,Reference capacity 12888 B for 20 s,docs/v8/ecc_capacity_cost.txt,Yatharth,open,YES - reference/synthetic
+POLICY,6.12b,Payload limit 30% = 3866 B for 20 s,docs/v8/policy_table.txt,Yatharth,open,YES - reference/synthetic
+ECC-OVH,4.7,RS nsym=16: 1024 B +80 B; 4096 B +288 B; 16384 B +1104 B,audio_ecc.coded_len,Yatharth,open,YES - reference/synthetic

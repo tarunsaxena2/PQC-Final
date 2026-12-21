@@ -108,7 +108,8 @@ def collect_meta(backend_filter="all", dry_run=False):
     import psutil
     oqs_ver = oqs_py = None
     try:
-        import oqs
+        from key_layer.oqs_probe import load_oqs
+        oqs = load_oqs()
         oqs_ver, oqs_py = oqs.oqs_version(), oqs.oqs_python_version()
     except Exception:
         pass

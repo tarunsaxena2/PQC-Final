@@ -3,7 +3,7 @@
 Spec file: `docs/week5/facade_v2_spec.md` (run `python scripts\readiness_v2.py` to see its sha256).
 Tick a box only after reading the spec. After all four are ticked the spec is FROZEN: any change needs a new line below and a new sign-off from everybody.
 
-- [ ] sign-off Tarun (author)
+- [x] sign-off Tarun (author)
 - [x] sign-off Vaibhav (key layer: `sender_session_keys`, `receiver_candidate_keys`, Signer, PinStore)
 - [ ] sign-off Yatharth (audio layer: `embed_all`, `extract_*`, `header_seed(ek)` placement)
 - [ ] sign-off Uday (container v2: `pack_v2`, `read_blob`, `open_with_candidates`, `finalize`)

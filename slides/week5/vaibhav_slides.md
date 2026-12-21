@@ -11,7 +11,7 @@ Figure for slide 1: `report/figures/vaibhav_fig_3_6_key_hierarchy_v2.png`. Figur
 
 - ML-KEM-768 on liboqs: 0.65 ms for keygen + encaps + decaps; 2,272 B on the wire (public key 1,184 B + ciphertext 1,088 B); only the ciphertext goes into the audio.
 - Three modes: `pqc`, `hybrid-x25519` (default: X25519 + ML-KEM-768, secure if either half holds), `hybrid-qkdsim` (simulated QKD key, a simulation).
-- HKDF gives each purpose its own key: K_AES 32 B (AES-256-GCM), K_perm, K_hdr, K_sync, K_MAC. The mode and level are bound into every key.
+- HKDF gives each purpose its own key: K_AES 32 B (AES-256-GCM), K_perm, K_MAC (optional cipher); K_hdr and K_sync are derived but reserved. The mode and level are bound into every key.
 - Honest comparison: PQC sends MORE bytes than the BB84 classical channel; its advantage is no quantum hardware, no distance limit, software deployment.
 
 **Speaker notes.** Key exchange runs once per message. ML-KEM is a NIST standard (FIPS 203). We measured it on the real liboqs library, not a toy. The secret is never used directly: HKDF turns it into separate keys, so the encryption key, the key that scatters the bits over the audio and the integrity key can never be confused. The BB84 side is a software simulation for comparison only; we do not call it quantum security. If asked "why not QKD": it needs dedicated hardware and links and has distance limits; ML-KEM runs on an ordinary laptop. If asked "why more bytes": that is the price; we say it openly.

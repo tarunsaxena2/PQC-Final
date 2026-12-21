@@ -18,7 +18,7 @@ Encryption hides what a message says; steganography also hides that a message ex
 
 1. Implement ML-KEM-512, ML-KEM-768 and ML-KEM-1024 key exchange on the liboqs library [14], with a pure-Python and an OpenSSL back-end for validation, and state the back-end behind every result.
 2. Offer three key-exchange modes: plain ML-KEM (`pqc`), X25519 combined with ML-KEM-768 (`hybrid-x25519`, the default at ML-KEM-768) and ML-KEM combined with a simulated QKD key (`hybrid-qkdsim`).
-3. Derive all keys with HKDF so that each purpose (encryption, permutation, header position, sync marker, integrity) has its own key.
+3. Derive all keys with HKDF so that each purpose (encryption, permutation, integrity, and two reserved purposes: header position and sync marker) has its own key.
 4. Authenticate the sender with an ML-DSA signature and a pinned verification key, because a key exchange alone does not say who the sender is.
 5. Build a BB84 software simulation (sifting, error estimation, reconciliation, verification, privacy amplification, retries) as the comparison point, and never call it quantum security.
 6. Measure key-exchange time, memory, bytes on the wire and the share of the end-to-end pipeline for ML-KEM and for the BB84 simulation, and report the comparison honestly, including where ML-KEM is worse.

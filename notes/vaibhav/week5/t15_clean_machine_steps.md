@@ -30,15 +30,20 @@ cd C:\pqc
 ```
 
 ## 3. Follow the README install steps ONLY (nothing from memory)
-Write down every step that failed or was unclear. The expected shape is:
+Write down every step that failed or was unclear. IMPORTANT: `pip install -r requirements.txt` installs the Python package `liboqs-python==0.16.0.2` but does NOT build the liboqs C library.
+The build happens on the FIRST `import oqs` and needs Git, CMake and the Visual Studio C++ Build Tools. Do the install and the first import in the
+**x64 Native Tools Command Prompt for VS 2022** (Start menu, appears after the Build Tools are installed), not in a plain prompt:
 ```
 py -3.14 -m venv venv
 venv\Scripts\activate.bat
 pip install -r requirements.txt
-pip install liboqs-python
 python -c "import oqs; print(oqs.oqs_version())"
 ```
-`pip install liboqs-python` builds liboqs on the first `import oqs` and needs Git, CMake and the Visual Studio C++ tools: allow several minutes. If it fails, note the exact error text.
+The last command takes several minutes the first time (it clones and builds liboqs, internet needed) and must print `0.16.0`.
+Details, versions used and the manual build: `notes\vaibhav\week5\liboqs_windows_build.md`.
+
+If `import oqs` fails (no MSVC or CMake, no internet): the tool and pytest still run, but on the pure-Python back-end and every result says "NOT the liboqs result".
+That is **not a pass**: record T15 as FAIL, copy the exact error text into the log, fix the build (see the note) and run the whole T15 again.
 
 ## 3b. Tests and the clean-install script
 ```
@@ -47,7 +52,7 @@ tools\clean_install_test.bat
 python code\tool_cli_v2.py selftest
 python code\tool_cli_v2.py backends
 ```
-`backends` must list liboqs. Pass means: 0 failed, selftest OK.
+`backends` must list liboqs (if it lists only pure-python, the liboqs build did not work: FAIL). Pass means: 0 failed, selftest OK, liboqs listed.
 
 ## 4. The three flows with `--container v2`
 Use passphrases of 8 or more characters. To avoid typing mistakes at the two prompts, set them once: `set PQC_STEGO_PASSPHRASE=receiver-pass-123` and `set PQC_STEGO_SIGN_PASSPHRASE=sender-pass-123` (test values only; close the window afterwards). Replace the carrier path with any WAV in `audio\carriers`.

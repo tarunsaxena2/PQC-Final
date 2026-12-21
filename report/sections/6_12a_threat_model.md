@@ -79,7 +79,7 @@ Windows 11 (10.0.26300), Python 3.14.5, cryptography 50.0.2, liboqs 0.16.0 (libo
 ## 6.12a.4 Hardened encryption and key use
 
 The encryption key is now AES-256 (32 B) with AES-256-GCM as the default cipher; AES-128 and CBC with HMAC-SHA256 remain as options.
-Each key comes from its own HKDF label (encryption, permutation, MAC, header positions, sync marker), with the mode, the ML-KEM level and
+Each key comes from its own HKDF label (encryption, permutation, MAC, and two reserved labels for header positions and a sync marker that the current tool does not use), with the mode, the ML-KEM level and
 the key size bound into every label. Every message uses a fresh KEM encapsulation, so each message has its own key and a repeated
 GCM nonce cannot occur in practice; 300 packed messages gave 300 different nonces (`tests/test_v8_key_reuse.py`).
 

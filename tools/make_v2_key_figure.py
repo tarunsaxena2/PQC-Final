@@ -38,8 +38,8 @@ ys = [5.2, 4.45, 3.7, 2.95, 2.2]
 keys = [("K_AES  32 B (16 B option)", "AES-256-GCM sealed block"),
         ("K_perm  16 B", "keyed permutation of the body"),
         ("K_MAC  32 B", "only CBC + HMAC option"),
-        ("K_hdr  16 B", "keyed header positions"),
-        ("K_sync  16 B", "keyed sync marker")]
+        ("K_hdr  16 B", "reserved: header positions (not used yet)"),
+        ("K_sync  16 B", "reserved: sync marker (not implemented)")]
 for y, (k, use) in zip(ys, keys):
     box(ax, 8.7, y - 0.28, 2.6, 0.6, f"{k}\n-> {use}", fc="#ffffff", fs=8)
     arrow(ax, (8.1, 4.2), (8.7, y))

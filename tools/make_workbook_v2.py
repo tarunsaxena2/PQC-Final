@@ -107,6 +107,48 @@ def add_sheets_from(path, src, prefix, note):
     return added
 
 
+TOOL_DIR = Path("results") / "v2_tool"
+TOOL_NOTE = ("yes (Day 5) - TOOL audio layer code/audio_layer/audio_v2.py via tools/layer_tool.py; stand-in header "
+             "bytes, ECC off; capacity_B is the body limit under the 50 % policy, not total capacity")
+
+
+def add_tool_sheets(path, folder, prefix="T_", note=TOOL_NOTE):
+    """Add every CSV and JSON of results/v2_tool as <prefix><file name> sheets (values unchanged), listed in Run_Info."""
+    import csv
+    from openpyxl import load_workbook
+    out = load_workbook(path)
+    run = out["Run_Info"]
+    added = []
+    for f in sorted(Path(folder).glob("*")):
+        if f.suffix not in (".csv", ".json"):
+            continue
+        name = (prefix + f.stem.replace("_results", "").replace("_tool", ""))[:31]
+        if name in out.sheetnames:
+            del out[name]
+        ws = out.create_sheet(name)
+        if f.suffix == ".csv":
+            with open(f, newline="", encoding="utf-8") as fh:
+                for r in csv.reader(fh):
+                    ws.append([_num(x) for x in r])
+        else:
+            for k, v in json.loads(f.read_text(encoding="utf-8")).items():
+                ws.append([k, json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else v])
+        run.append([name, f.name, "see sheet", note])
+        added.append(name)
+    out.save(path)
+    return added
+
+
+def _num(x):
+    try:
+        return int(x)
+    except ValueError:
+        try:
+            return float(x)
+        except ValueError:
+            return x
+
+
 def main():
     merged = build()
     out = M.ROOT / V2
@@ -116,6 +158,8 @@ def main():
         names = add_sheets_from(out / "final_results_v2.xlsx", M.ROOT / YATHARTH_XLSX, "Y_",
                                 "yes (Day 4) - REFERENCE audio layer audio_v2_ref.py, not the tool's audio layer")
         print("added Yatharth sheets:", ", ".join(names))
+    if (M.ROOT / TOOL_DIR).is_dir():
+        print("added TOOL sheets:", ", ".join(add_tool_sheets(out / "final_results_v2.xlsx", M.ROOT / TOOL_DIR)))
     (out / "final_results_v2.json").write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print("wrote results\\v2\\final_results_v2.xlsx and .json")
     for i in merged["run_info"]:

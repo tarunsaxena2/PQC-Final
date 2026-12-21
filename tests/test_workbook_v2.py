@@ -102,3 +102,22 @@ def test_yatharth_sheets_are_copied_with_run_info(tmp_path):
     assert names == ["Y_E5_summary", "Y_E11"] and out["Y_E5_summary"]["B2"].value == 78.1
     assert [r[0].value for r in out["Run_Info"].iter_rows(min_row=2)] == names
     assert "Pipeline" in out.sheetnames                      # nothing else was touched
+
+
+def test_add_tool_sheets_from_csv_and_json(tmp_path):
+    import make_workbook_v2 as W
+    from openpyxl import Workbook, load_workbook
+    base = Workbook()
+    base.active.title = "Pipeline"
+    base.create_sheet("Run_Info").append(["sheet", "source file", "run date", "v2"])
+    base.save(tmp_path / "final.xlsx")
+    d = tmp_path / "v2_tool"
+    d.mkdir()
+    (d / "e5_summary.csv").write_text("clip,psnr_mean\nmusic1,85.97\n", encoding="utf-8")
+    (d / "e11_tool_results.json").write_text('{"E11_TOOL_PASS": true, "limits": ["a"]}', encoding="utf-8")
+    (d / "notes.txt").write_text("ignored", encoding="utf-8")
+    names = W.add_tool_sheets(tmp_path / "final.xlsx", d)
+    out = load_workbook(tmp_path / "final.xlsx")
+    assert names == ["T_e11", "T_e5_summary"] and out["T_e5_summary"]["B2"].value == 85.97
+    assert out["T_e11"]["B1"].value is True
+    assert "TOOL audio layer" in out["Run_Info"]["D2"].value

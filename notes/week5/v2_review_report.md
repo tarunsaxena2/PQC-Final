@@ -1,16 +1,25 @@
 # Independent review of container v2 (reviewer: Uday). Status values: pass / fail / fix.
 
+> DRAFT prepared by Claude from the code and tests on 21 Dec 2026. These are not Uday's sign-off: Uday must re-read each item, change anything he disagrees with and then remove 'draft'.
+
 | # | Item | Where to check | Evidence | Status | Fix and owner |
 |---|---|---|---|---|---|
-| 1 | No magic in the embedded bytes | tests: test_embedded_bytes_contain_no_v1_magic, E11 | | | |
-| 2 | Mode byte placement (inside the encrypted block, not a fixed fingerprint) | spec section 2; open_sealed | | | |
-| 3 | Length-field bounds (sealed_len, sig_len, payload_len checked before use) | read_blob, open_sealed; T19 | | | |
-| 4 | Signature checked before the data is trusted (payload not released before verify) | finalize; facade call order | | | |
-| 5 | Constant-time comparisons (tag by GCM; signature by the library; no == on secrets) | grep the facade and key layer | | | |
-| 6 | Nonce uniqueness, fresh KEM encapsulation and fresh key per message | test_nonces_do_not_repeat; Vaibhav's D3 checks | | | |
-| 7 | Authenticated-data coverage (key blob, level, mode, flags, signature, payload) | T18 | | | |
-| 8 | Error messages do not leak (one generic message; separate signature message only after the tag passed) | test_generic_failures_share_one_message | | | |
-| 9 | Version handling (version 2 only; v1 not mixed in) | open_sealed; facade format selection (D-6) | | | |
-| 10 | No secrets in logs, JSON, Excel, exceptions | grep (commands below) | | | |
-| 11 | Randomness sources (os.urandom only for nonce and slot filler) | test_source_scan | | | |
-| 12 | Key buffers: best effort only (bytes copies cannot be wiped) | state in 6.12c | | | |
+| 1 | No magic in the embedded bytes | tests: test_embedded_bytes_contain_no_v1_magic, E11 | Tests test_embedded_bytes_contain_no_v1_magic (200 msgs x all modes, no b'PQCS'); E11 on 20 real clips: 0 magic hits, no constant byte positions, positive control flags 20/20 (reference layer, not the tool layer). | pass (draft) | - |
+| 2 | Mode byte placement (inside the encrypted block, not a fixed fingerprint) | spec section 2; open_sealed | open_sealed: mode is pt[1], inside the AES-GCM plaintext, compared only after the tag passed. Nothing fixed sits in the clear. | pass (draft) | - |
+| 3 | Length-field bounds (sealed_len, sig_len, payload_len checked before use) | read_blob, open_sealed; T19 | read_blob: len(wire)==blob_len, MIN_SEALED<=sealed_len<=max_sealed before any read. open_sealed: sig_len<=MAX_SIG_LEN, len(pt)>=10+sig_len, len(pt)==off+4+payload_len. T19 fuzz covers it. | pass (draft) | - |
+| 4 | Signature checked before the data is trusted (payload not released before verify) | finalize; facade call order | finalize(): signature verified against the pinned key and only then Result(payload) returned; require_signature raises SignatureError when missing. Payload is released only from finalize. | pass (draft) | - |
+| 5 | Constant-time comparisons (tag by GCM; signature by the library; no == on secrets) | grep the facade and key layer | Tag compare inside AESGCM.decrypt (InvalidTag). Signature check by the library via verify(). container_v2.py has no == on secret bytes (only length and field checks after the tag). container_crypto.py (v1) uses hmac.compare_digest. | pass (draft) | - |
+| 6 | Nonce uniqueness, fresh KEM encapsulation and fresh key per message | test_nonces_do_not_repeat; Vaibhav's D3 checks | os.urandom nonce per pack_v2 (test_nonces_do_not_repeat: 5000 distinct); slot filler os.urandom; fresh encapsulation per message is in the key layer (Vaibhav D3 checks, to be confirmed by him). | pass (draft) | Vaibhav confirms fresh KEM per message |
+| 7 | Authenticated-data coverage (key blob, level, mode, flags, signature, payload) | T18 | AAD = b'PQCS2' + level + whole unmasked key blob (KEM ct, slot, sealed_len); version, mode, flags, signature, payload are inside the ciphertext. T18: every bit flip rejected. | pass (draft) | - |
+| 8 | Error messages do not leak (one generic message; separate signature message only after the tag passed) | test_generic_failures_share_one_message | One _FAIL message for wrong key, damage and not-a-container (test_generic_failures_share_one_message); _SIG_FAIL only raised in finalize, after the tag passed. | pass (draft) | - |
+| 9 | Version handling (version 2 only; v1 not mixed in) | open_sealed; facade format selection (D-6) | VERSION checked after the tag (test_version_is_checked_after_the_tag); v1 uses magic PQCS and a separate module, selected by the facade (D-6). | pass (draft) | Uday re-checks facade format selection |
+| 10 | No secrets in logs, JSON, Excel, exceptions | grep (commands below) | Grep of code/ for print/logging with secrets: only file paths are printed. Workbook and reports hold no passphrases or keys. Run the grep again on the final tree before sign-off. | pass (draft) | Uday reruns grep |
+| 11 | Randomness sources (os.urandom only for nonce and slot filler) | test_source_scan | test_source_scan: no import random, numpy, print(), .hex(), logging in container_v2.py; os.urandom and AESGCM present. | pass (draft) | - |
+| 12 | Key buffers: best effort only (bytes copies cannot be wiped) | state in 6.12c | bytes copies cannot be wiped in Python; state it in 6.12c (point 6). | pass (limit stated) | - |
+
+## Findings to resolve (found while drafting)
+
+1. **Two different header seeds.** `code/container_v2.py` derives the blob mask/position seed with SHAKE-256("PQCS2-blob-pos"||ek)[:16] (as in the spec). `code/audio_layer/audio_v2.py` has its own `header_seed(ek)` = SHA-256("PQCS-v2-header-seed"||ek)[:16], and `facade_cv2` uses that one for the audio positions. Not a security bug (both public-key derived, obfuscation only), but the spec and the code should say the same thing: either document the audio-layer seed in the spec or make both call one function. Owner: Uday (spec) with Yatharth.
+2. **Size table.** Layout now frozen from the code: overhead = CT + 74 + signature (ML-KEM-768: 1162 unsigned, 3582 / 4471 / 5789 with ML-DSA-44/65/87), same as spec section 6. `--ecc` adds parity on top: stored length = coded_len(n) (RS(255,223), 32 parity per 223 bytes, about 14.3 %), applied to header and body.
+3. **30 % cap (Yatharth policy_table).** 20 s clip: capacity 12888 B in the reference layer, cap 3866 B. A ML-DSA-65 signed message already costs 4471 B, so the signature alone exceeds the cap in the reference layer; signed messages do not fit a 20 s clip under that policy. Decision needed: raise the cap for signed messages or use longer clips. (Tool layer: MAX_EMBED_FRACTION 0.5, provisional.)
+4. **E11 scope.** E11 ran on the reference layer, not the tool layer. Re-run on the tool layer before claiming it for the tool.

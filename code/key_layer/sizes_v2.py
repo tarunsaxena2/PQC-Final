@@ -50,8 +50,9 @@ def overhead_v1(kem_ct: int, layout: dict | None = None, cipher: str = "cbc") ->
 def overhead_v2(kem_ct: int, sig_alg: str | None, layout: dict | None = None) -> dict:
     """Container v2 (AES-256-GCM): no magic, signature field with a length prefix, GCM nonce and tag."""
     v = (layout or DEFAULT_LAYOUT)["v2"]
-    header = v["magic"] + v["version"] + v["level"] + v["mode"] + kem_ct + v["body_len"]
-    sig = 0 if sig_alg is None else v["sig_len_prefix"] + SIG_ALGS[sig_alg][3]
+    header = (v["magic"] + v["version"] + v["level"] + v["mode"] + kem_ct + v["body_len"]
+              + v.get("flags", 0) + v.get("reserved", 0) + v.get("key_slot", 0) + v.get("sealed_len", 0))
+    sig = (v["sig_len_prefix"] if v.get("sig_len_always") else 0) if sig_alg is None else v["sig_len_prefix"] + SIG_ALGS[sig_alg][3]
     body = v["gcm_nonce"] + v["gcm_tag"]
     total = header + sig + body
     return {"header": header, "signature": sig, "body_fixed": body, "total": total,

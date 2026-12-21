@@ -79,6 +79,7 @@ rows = []
 for attack, param, fn in ATTACKS:
     ok = tries = 0
     errors = Counter()
+    bers = []
     for name, cover in clips:
         n = min(args.payload, capacity_bytes(len(cover)))
         for trial in range(args.trials):
@@ -101,6 +102,7 @@ for attack, param, fn in ATTACKS:
                     ok += 1
                 else:
                     errors["wrong_data"] += 1
+                bers.append(ber(payload, got))
             except (SyncError, HeaderError, EccError) as exc:
                 errors[type(exc).__name__] += 1
             except Exception as exc:
@@ -111,9 +113,9 @@ for attack, param, fn in ATTACKS:
         print(f"{attack:<18}{param:<22} skipped")
         continue
     rows.append({"attack": attack, "parameter": param, "attempts": tries, "successes": ok,
-                 "success_rate": round(ok / tries, 3), "errors": dict(errors), "source": source,
+                 "success_rate": round(ok / tries, 3), "errors": dict(errors), "mean_ber": round(float(np.mean(bers)), 6) if bers else 0.0, "source": source,
                  "layer": LAYER})
-    print(f"{attack:<18}{param:<22} {ok}/{tries} recovered  {dict(errors) if errors else ''}")
+    print(f"{attack:<18}{param:<22} {ok}/{tries} recovered  BER {(float(np.mean(bers)) if bers else 0.0):.2e}  {dict(errors) if errors else ''}")
 
 write_csv("e7_results.csv", rows)
 print("\nwrote results/v2/e7_results.csv")

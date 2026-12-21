@@ -22,7 +22,7 @@ file carries hidden data. v2 removes that.
 ## Results
 **E11 (fixed-pattern scan).** A keyless scan of 20 stego files found no fixed magic (5 patterns, all 8 bit alignments) and no byte position that was identical in all files over the first 256 bytes. The same scanner flagged 20 of 20 control streams that did contain a fixed magic, so the scan is able to detect one.
 
-**E9 (statistical steganalysis).** The chi-square test flagged 15 of 15 stego files and 5 of 5 cover files, so detection is partial. Mean distance to the lattice was 0.235 (cover) and 0.012 (stego). Cover false positives (5) limit how far this test can be trusted.
+**E9 (statistical steganalysis).** The chi-square lattice test flagged all 15 of 15 stego files and all 5 of 5 cover files. It therefore does not separate cover from stego on these clips. This report makes no claim of undetectability, and it makes no claim of detectability from this test either. Stronger detectors were not evaluated.
 
 **E10 (CNN steganalysis).** ﻿E10 can run: wheel found for Python 3.14.10 (torch, tensorflow), checked 2026-12-20. Build the CNN only if time remains; otherwise list it as future work.
 

@@ -71,7 +71,7 @@ def _mask(ek, n):
 
 def header_seed(ek):
     """Seed for the key blob positions (given to the audio layer). Derived from public data."""
-    return hashlib.shake_256(b"PQCS2-blob-pos" + bytes(ek)).digest(16)
+    return hashlib.sha256(b"PQCS-v2-header-seed" + bytes(ek)).digest()[:16]
 
 
 def _xor(a, b):

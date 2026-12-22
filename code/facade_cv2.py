@@ -10,7 +10,7 @@ Same public names as facade_v2 for keygen / hide / extract / capacity, so tool_c
   * the mode is inside the encrypted block: the key layer returns candidate modes and the container tries them
   * --ct-file                              real ciphertext is NOT in the audio; the blob keeps random bytes in its place
 
-Stand-in left: AudioAdapter (Yatharth): header_seed(ek) placement is not there yet (blob at the FIXED first positions).
+Audio placement: AudioAdapter uses audio_v2 (V2.header_seed(ek) places the blob at keyed positions; public-key derived, so obfuscation only, not secrecy).
 """
 import os
 import sys

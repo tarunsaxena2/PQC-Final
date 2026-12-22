@@ -4,8 +4,7 @@
    development notes were extra checks, not the platform.
 2. **Container v1 and v2 exist side by side.** v1 (default) has the plaintext `PQCS` magic and a signature side file. v2 (`--container v2`)
    has no magic, AES-256-GCM and the signature inside the encrypted block.
-3. **v2 key blob is not yet placed by key.** The audio layer still writes it at the first fixed positions; `header_seed(ek)` placement
-   (Yatharth) is pending. So v2 removes the magic value but the position pattern is still a fingerprint.
+3. **v2 key blob placement.** Delivered: the audio layer places the blob at positions from `header_seed(ek)` (point 15). The seed comes from the public receiver key, so this is obfuscation only, not secrecy.
 4. **Key layer v2 is Vaibhav's** (`session_v2.py`, `sender_auth.py`): 32-byte k_aes and 16-byte k_perm per candidate mode, signing keys `.sigvk` / `.sigsk.enc`.
    Container v1 mode still uses the older side-file signature and `sign_keys_v2.py`.
 5. **Signature covers embedded bytes, not the waveform.** Small audio changes that QIM tolerates are not detected. The receiver must get

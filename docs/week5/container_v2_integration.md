@@ -28,7 +28,7 @@ What changed against container v1 (spec `facade_v2_spec.md`, sign-off still need
 Key layer (Vaibhav) is now used directly: `sender_session_keys`, `receiver_candidate_keys` (32 B k_aes, 16 B k_perm per candidate mode),
 `Signer`, `PinStore`, `PinnedVerifier`. The temporary SHA-256 key derivation of the first version is gone.
 
-Stand-in left: `AudioAdapter` (Yatharth): the key blob is at the FIXED first positions, not placed by `header_seed(ek)`. That is still a position fingerprint.
+Audio placement: `AudioAdapter` uses `audio_v2`; the key blob is placed at positions derived from `header_seed(ek)` (public-key derived: obfuscation, not secrecy; see limitations_v2 point 15).
 Container v1 mode (`--container v1`, default) still uses the old side-file signature and `sign_keys_v2.py`.
 
 

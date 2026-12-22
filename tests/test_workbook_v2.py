@@ -121,3 +121,19 @@ def test_add_tool_sheets_from_csv_and_json(tmp_path):
     assert names == ["T_e11", "T_e5_summary"] and out["T_e5_summary"]["B2"].value == 85.97
     assert out["T_e11"]["B1"].value is True
     assert "TOOL audio layer" in out["Run_Info"]["D2"].value
+
+
+def test_e8_v2_container_rows_work_with_median(tmp_path):
+    sys.path.insert(0, str(ROOT / "experiments"))
+    import e8_v2_container as E8
+    outs = []
+    for i in range(3):
+        p = tmp_path / ("e8_r%d.csv" % i)
+        E8.main(["--out", str(p), "--trials", "3", "--warmup", "1"])
+        outs.append(T.read_rows(p))
+    med = T.median_e8(outs)
+    assert len(med) == 20
+    row = next(r for r in med if r["cipher"] == "GCM v2 unsigned" and r["level"] == 2 and r["payload_B"] == 1024)
+    assert row["overhead_B"] == 1088 + 36 + 38 and row["pack_ms_mean"] > 0
+    signed = next(r for r in med if "stand-in" in r["cipher"] and r["level"] == 2 and r["payload_B"] == 1024)
+    assert signed["overhead_B"] == row["overhead_B"] + 3309

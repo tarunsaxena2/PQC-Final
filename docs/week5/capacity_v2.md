@@ -2,7 +2,7 @@
 
 Computed with `facade_cv2.max_payload_bytes` on a 20 s, 44.1 kHz, mono 16-bit clip (capacity depends only on the length). These are sizes, not measurements of speed.
 
-- Total embedding capacity of a 20 s clip: **51,660 B**.
+- Total embedding capacity of a 20 s clip: **51,660 B** (raw: 861 frames x 480 bits / 8). The Summary sheet and `sizes_v2.py` use 51,652 B (= raw minus 8); the team decision is still open (docs/week1_week2/docs/capacity_decision.md). The percentages in the tables (2.25 %, 8.66 %) are the same at two decimals with either figure.
 - Shipped policy: `MAX_EMBED_FRACTION = 0.5` (provisional, V8-4), so at most **25,830 B** (header + body together). The 30 % policy and 12.9 KB capacity belong to Yatharth's REFERENCE layer, not to the tool.
 - Maximum payload in bytes (container v2, 20 s clip):
 

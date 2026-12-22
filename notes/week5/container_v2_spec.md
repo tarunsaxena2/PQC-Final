@@ -50,7 +50,7 @@ sealed block. Nothing derived from public data is then in the audio.
 
 ## 3. Mask and position seed (public-key-derived)
 mask = SHAKE-256 of the text "PQCS2-blob-mask" followed by ek, first KB bytes. wire_blob = plain_blob XOR mask.
-header_seed = SHAKE-256 of the text "PQCS2-blob-pos" followed by ek, first 16 bytes (given to the audio layer).
+header_seed = SHA-256 of the text "PQCS-v2-header-seed" followed by ek, first 16 bytes (given to the audio layer; same function as audio_v2.header_seed, cross-checked by tests/test_v2_header_seed_crosscheck.py).
 ek = the receiver's ML-KEM public key bytes. Both sides know it.
 Why: an unmasked length field starts with zero bytes and an X25519 public key always has its top bit clear, which
 would be fixed patterns. The mask removes them for anyone who does not know ek. It is NOT a secret:

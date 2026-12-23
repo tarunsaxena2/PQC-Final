@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph S["📤 Sender"]
+        direction LR
+        A["Receiver's<br/>public key"] --> B["ML-KEM<br/>encapsulate"]
+        B --> C["HKDF-SHA256<br/>AES key + placement key"]
+        C --> D["Encrypt + authenticate<br/>AES-256-GCM"]
+        D --> SG["Optional<br/>ML-DSA-65 signature"]
+        SG --> E["Keyed QIM<br/>in DCT"]
+    end
+    E --> W(["🎵 Stego WAV"])
+    W --> F
+    subgraph R["📥 Receiver"]
+        direction LR
+        F["Secret key<br/>+ passphrase"] --> G["ML-KEM<br/>decapsulate"]
+        G --> H["Same keys"]
+        H --> I["Extract"]
+        I --> V["Verify sender<br/>(pinned key)"]
+        V --> X["Decrypt"]
+    end
+    classDef key fill:#dbeafe,stroke:#2563eb,color:#1e1b4b
+    classDef enc fill:#fae8ff,stroke:#c026d3,color:#1e1b4b
+    classDef aud fill:#ccfbf1,stroke:#0d9488,color:#1e1b4b
+    classDef file fill:#ffedd5,stroke:#ea580c,color:#1e1b4b,stroke-width:2px
+    class A,B,F,G key
+    class C,D,SG,H,V,X enc
+    class E,I aud
+    class W file
+    style S fill:#f5f3ff,stroke:#7c3aed,stroke-width:1px
+    style R fill:#f5f3ff,stroke:#7c3aed,stroke-width:1px

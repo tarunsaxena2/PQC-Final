@@ -108,33 +108,9 @@ old version 1 control was flagged in **20 of 20**.
 
 ## 🧭 How it works
 
-```mermaid
-flowchart LR
-    subgraph S["📤 Sender"]
-        direction TB
-        A["Receiver's public key"] --> B["ML-KEM encapsulate"]
-        B --> C["HKDF-SHA256<br/>AES key · placement key"]
-        C --> D["Encrypt + authenticate<br/>AES-256-GCM"]
-        D --> G2["Optional: sign with ML-DSA-65"]
-        G2 --> E["Keyed QIM in DCT"]
-    end
-    E --> W(["🎵 Stego WAV"])
-    subgraph R["📥 Receiver"]
-        direction TB
-        F["Secret key + passphrase"] --> G["ML-KEM decapsulate"]
-        G --> H["Same keys"]
-        H --> I["Extract · verify sender · decrypt"]
-    end
-    W --> F
-    classDef key fill:#dbeafe,stroke:#2563eb,color:#1e1b4b
-    classDef enc fill:#fae8ff,stroke:#c026d3,color:#1e1b4b
-    classDef aud fill:#ccfbf1,stroke:#0d9488,color:#1e1b4b
-    classDef file fill:#ffedd5,stroke:#ea580c,color:#1e1b4b,stroke-width:2px
-    class A,B,F,G key
-    class C,D,G2,H enc
-    class E,I aud
-    class W file
-```
+<p align="center"><img src="docs/readme/flow.png" width="100%" alt="Sender: receiver public key, ML-KEM encapsulate, HKDF, AES-256-GCM, optional ML-DSA-65 signature, keyed QIM in DCT, stego WAV. Receiver: secret key, ML-KEM decapsulate, same keys, extract, verify sender, decrypt."></p>
+<p align="center"><sub>Diagram source: <a href="docs/readme/flow.mmd">docs/readme/flow.mmd</a></sub></p>
+
 
 ### Four layers, four owners
 

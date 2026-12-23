@@ -373,6 +373,7 @@ PQC-Final/
 | Facade and exit codes | `docs/week5/facade_v2_spec.md` |
 | How much fits in a clip | `docs/week5/capacity_v2.md` |
 | Limits of version 2 | `docs/week5/limitations_v2.md` |
+| Open decisions (capacity, embed limit, audio layer) | `docs/week5/decisions_open.md` |
 | Questions and answers for the viva | `docs/week5/sir_qa.md` |
 | Status for the supervisor | `docs/week5/status_for_sir.md` |
 | Audio layer status | `docs/week5/yatharth_audio_status.md` |

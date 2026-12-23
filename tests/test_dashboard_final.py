@@ -105,3 +105,14 @@ def test_old_hide_page_also_offers_techniques():
     at = go("Hide")
     at.radio(key="hide_view").set_value(at.radio(key="hide_view").options[1]).run()
     assert "liboqs (headline result)" in list(at.sidebar.selectbox(key="v1_backend").options)
+
+
+def test_system_page_mldsa_button():
+    pytest.importorskip("oqs")
+    at = go("System")
+    btn = [b for b in at.button if b.label == "Sign and verify a test message"]
+    if not btn:
+        pytest.skip("ML-DSA-65 not available")
+    btn[0].click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("Signed in" in s.value for s in at.success)

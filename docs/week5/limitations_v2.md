@@ -1,6 +1,6 @@
 # Limitations note v2 (Week 5, D5) - state on 16 Dec 2026
 
-1. **Windows only, Python 3.14.** Tests (462 at the last full run), the exe and the clean install are on Windows 10. The Linux runs in the
+1. **Windows only, Python 3.14.** Tests (over 640 at the last full run), the exe and the clean install are on Windows 10. The Linux runs in the
    development notes were extra checks, not the platform.
 2. **Container v1 and v2 exist side by side.** v1 (default) has the plaintext `PQCS` magic and a signature side file. v2 (`--container v2`)
    has no magic, AES-256-GCM and the signature inside the encrypted block.

@@ -22,3 +22,4 @@ __pycache__/
 tmp_test/
 results/vaibhav/dry_run/
 cover_registry.json
+.pytest_tmp/

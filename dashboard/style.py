@@ -66,7 +66,7 @@ def header():
     flow = "<i>➜</i>".join("<span>%s</span>" % escape(s) for s in STEPS)
     st.markdown('<div class="hero"><h1>🔐 Post-Quantum Audio Steganography</h1>'
                 "<p>A message is encrypted with keys from ML-KEM and hidden inside a sound file. "
-                "Every number on this dashboard is measured live on this computer.</p>"
+                "Hide, extract and the System page run live on this computer; the Results page shows stored result files and says where each came from.</p>"
                 '<div class="flow">%s</div></div>' % flow, unsafe_allow_html=True)
 
 

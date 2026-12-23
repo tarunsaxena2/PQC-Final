@@ -1,4 +1,4 @@
-"""Page "Overview": everything this project does, what is available on THIS computer, and the Week 5 status.
+"""Page "Overview": everything this project does, what is available on THIS computer, and how far the release is.
 Only reads: it runs no hide / extract. Status values come from the real code and files, not from typed-in text.
 """
 import platform
@@ -17,19 +17,19 @@ FEATURES = [
     ("Key layer", "ML-KEM-512/768/1024 key pairs (liboqs; OpenSSL and pure-Python fallbacks are labelled 'not the liboqs result')",
      "code/key_layer/", "Hide page"),
     ("Key layer", "Hybrid X25519 + ML-KEM-768 and simulated-QKD hybrid (BB84 simulation, NOT quantum security)",
-     "code/key_layer/modes.py, bb84_sim.py", "Hide page (Mode), Decrypt page (QBER chart)"),
+     "code/key_layer/modes.py, bb84_sim.py", "Hide page (Mode); Decrypt page (QBER chart)"),
     ("Key layer", "Secret key stored encrypted with a passphrase (.dk.enc, scrypt); wrong passphrase is refused",
      "code/key_layer/dk_storage.py", "Decrypt page"),
     ("Key layer", "HKDF key derivation: AES key and the key that places data in the audio (fingerprints only, never the secrets)",
-     "code/key_layer/keys_v2.py", "Hide page 'sender keys', Decrypt page 'keys'"),
+     "code/key_layer/keys_v2.py", "Hide page (key trace view) 'sender keys', Decrypt page 'keys'"),
     ("Container", "Container v1: magic + header, AES-128-CBC + HMAC or AES-GCM. Container v2: no magic, AES-256-GCM, signature inside",
-     "code/container_crypto.py, container_header.py, container_v2.py", "Hide page, Decrypt page"),
+     "code/container_crypto.py, container_header.py, container_v2.py", "Hide page (both views)"),
     ("Container", "Sender signature (ML-DSA-65) with pinned sender keys; wrong sender is refused",
-     "code/key_layer/sender_auth.py", "Command line (sign-keygen, pin-add, --verify)"),
+     "code/key_layer/sender_auth.py", "Hide page (full tool view) (Sign), System page (test)"),
     ("Audio layer", "DCT + QIM embedding in 16-bit mono WAV, keyed placement, capacity check",
-     "code/audio_layer/audio_core.py", "Hide page"),
+     "code/audio_layer/audio_core.py", "Hide page (key trace view)"),
     ("Audio layer", "v2: header at keyed positions, 50% embed limit, 16-bit mono check; optional Reed-Solomon error correction (--ecc)",
-     "code/audio_layer/audio_v2.py, ecc_rs.py", "Command line (--container v2, --ecc)"),
+     "code/audio_layer/audio_v2.py, ecc_rs.py", "Hide page (full tool view) (ECC, ciphertext file)"),
     ("Measurements", "SNR, PSNR, SSIM, MSE, correlation, changed samples, BER, avalanche test, imperceptibility checks",
      "dashboard/metrics.py", "Decrypt page"),
     ("Measurements", "Compare three audios (original cover, stego, recovered hidden audio): computed parameters, charts, CSV and PDF",
@@ -38,8 +38,14 @@ FEATURES = [
      "dashboard/extras.py", "Decrypt page, Hide page 'Extra'"),
     ("Reports", "PDF report of one run",
      "dashboard/pdf_report.py", "Decrypt page"),
-    ("Tool", "Command-line tool: keygen, hide, extract, capacity, selftest",
-     "code/tool_cli_v2.py", "(command line)"),
+    ("Tool", "Command-line tool: keygen, sign-keygen, pin-add, hide, extract, capacity, selftest (exit codes 0 to 7)",
+     "code/tool_cli_v2.py", "Hide page (full tool view) shows the exit code of each refused attack"),
+    ("System", "liboqs and Python versions, every ML-KEM back-end, live KEM test, ML-DSA test, packages, result files",
+     "dashboard/system_ui.py", "System page"),
+    ("Results", "E1 key exchange, E2 pipeline, E8 container v2, tool-layer E5/E7/E9/E11, reference layer, claims register",
+     "results/v2, results/v2_tool", "Results page"),
+    ("Release", "Week 5 readiness table (computed) and the Week 5 documents: capacity, limitations, questions for sir",
+     "scripts/readiness_v2.py, docs/week5", "Status and docs page"),
 ]
 
 def page():

@@ -12,8 +12,13 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import extras_ui as XU
+import backend_pick as BP
 import compare_ui as CU
 import overview_ui as OV
+import results_ui as RU
+import system_ui as SU
+import v2_ui as V2U
+import week5_ui as WU
 import metrics as M
 import pdf_report as PDF
 import pipeline as P
@@ -274,24 +279,32 @@ def show_results(res, ch_err):
     return t_sec, report, report_slot
 
 
-page = st.radio("Page", ["Overview", "Hide", "Decrypt and measure", "Compare 3 audios"], index=1, horizontal=True,
-                label_visibility="collapsed")
-if page == "Overview":
-    OV.page()
-    st.stop()
-if page == "Compare 3 audios":
-    CU.page()
-    st.stop()
-if page == "Hide":              # the receiver reads these three from the audio header, so no settings there
+PAGES = ["Overview", "System", "Hide", "Decrypt and measure", "Compare 3 audios", "Results", "Status and docs"]
+page = st.radio("Page", PAGES, index=0, horizontal=True, label_visibility="collapsed")
+for name, mod in (("Overview", OV), ("System", SU), ("Compare 3 audios", CU), ("Results", RU), ("Status and docs", WU)):
+    if page == name:
+        mod.page()
+        st.stop()
+HIDE_FULL = "Full tool: signature, error correction, separate ciphertext file, attack tests"
+HIDE_TRACE = "Key trace: every key step shown, feeds the Decrypt and measure page"
+if page == "Hide":
+    hide_view = st.radio("Hide view", [HIDE_FULL, HIDE_TRACE], horizontal=True, key="hide_view",
+                         label_visibility="collapsed")
+    if hide_view == HIDE_FULL:
+        V2U.page()
+        st.stop()
+if page == "Hide":            # the receiver reads these three from the audio header, so no settings there
     with st.sidebar:
         st.header("Settings")
-        level = st.selectbox("ML-KEM level", [768, 512, 1024])
+        v1_backend, v1_levels = BP.pick("v1_backend", st.sidebar)
+        st.session_state["v1_backend_name"] = v1_backend
+        level = st.selectbox("ML-KEM level", [l for l in (768, 512, 1024) if l in v1_levels])
         modes = ["pqc", "hybrid-x25519", "hybrid-qkdsim"] if level == 768 else ["pqc", "hybrid-qkdsim"]
         mode = st.selectbox("Mode", modes, help="hybrid-qkdsim uses a SIMULATED QKD key. It is not quantum security.")
         gcm = st.radio("Cipher", ["AES-CBC + HMAC", "AES-GCM"]) == "AES-GCM"
 
 if page == "Decrypt and measure":
-    decrypt_page(BACKEND, CHANNEL_ERROR)
+    decrypt_page(st.session_state.get("v1_backend_name", BACKEND), CHANNEL_ERROR)
     st.stop()
 
 st.subheader("1. Input")
@@ -330,7 +343,8 @@ if st.button("Hide message", type="primary", disabled=carrier is None or not mes
     st.session_state.pop("run", None)
     try:
         with st.spinner("Generating keys, encrypting and embedding..."):
-            run = P.run_hide(carrier, message, work, passphrase, level, mode, gcm, BACKEND, CHANNEL_ERROR)
+            run = P.run_hide(carrier, message, work, passphrase, level, mode, gcm,
+                              st.session_state.get("v1_backend_name", BACKEND), CHANNEL_ERROR)
         run["cover_bytes"] = run["carrier"].read_bytes()
         run["file_name"] = file_name
         st.session_state.run = run

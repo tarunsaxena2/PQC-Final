@@ -1,6 +1,6 @@
-clip,trials,snr_mean,psnr_mean,psnr_sd,ber_mean,failures,source
-music1,30,62.49,85.97,0.009,0.0,0,real clips
-music3,30,70.37,85.95,0.008,0.0,0,real clips
-speech1,30,57.76,85.83,0.011,0.0,0,real clips
-speech2,30,61.01,85.82,0.011,0.0,0,real clips
-speech3,30,55.61,85.57,0.008,0.0,0,real clips
+clip,trials,snr_mean,psnr_mean,psnr_sd,ber_mean,failures,source,capacity_B_meaning,header_note,ecc_note
+music1,30,62.49,85.97,0.009,0.0,0,real clips,body limit under the 50% policy minus 1088 B header (24742 B for 20 s); NOT total capacity (51660 B),"1088 B stand-in header (pseudo-random), not the real key blob",ECC off (no --ecc)
+music3,30,70.37,85.95,0.008,0.0,0,real clips,body limit under the 50% policy minus 1088 B header (24742 B for 20 s); NOT total capacity (51660 B),"1088 B stand-in header (pseudo-random), not the real key blob",ECC off (no --ecc)
+speech1,30,57.76,85.83,0.011,0.0,0,real clips,body limit under the 50% policy minus 1088 B header (24742 B for 20 s); NOT total capacity (51660 B),"1088 B stand-in header (pseudo-random), not the real key blob",ECC off (no --ecc)
+speech2,30,61.01,85.82,0.011,0.0,0,real clips,body limit under the 50% policy minus 1088 B header (24742 B for 20 s); NOT total capacity (51660 B),"1088 B stand-in header (pseudo-random), not the real key blob",ECC off (no --ecc)
+speech3,30,55.61,85.57,0.008,0.0,0,real clips,body limit under the 50% policy minus 1088 B header (24742 B for 20 s); NOT total capacity (51660 B),"1088 B stand-in header (pseudo-random), not the real key blob",ECC off (no --ecc)

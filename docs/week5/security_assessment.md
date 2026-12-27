@@ -45,3 +45,6 @@ In `hybrid-qkdsim` the QKD part is a simulation (the ML-KEM part is still real).
 
 ## 5. Short answer for the viva
 The cryptography is the standard ML-KEM and ML-DSA from liboqs, checked three ways (sizes, call counts, cross-implementation). We found no way to read or forge a message without the key, and tampering is always refused. What an attacker, including a machine-learning classifier, **can** do is tell that a file probably contains hidden data. The weakest link in practice is a short passphrase.
+ 
+## Re-run on the project laptop 
+On 28 Dec 2026 check_liboqs.py and fuzz_tamper.py were run on the DELL laptop, Windows 10, Python 3.14, liboqs 0.16.0, wrapper 0.16.0.2. Results match the Linux run above: real liboqs calls for ML-KEM and ML-DSA-65, cross-implementation shared secrets equal, tamper fuzzing 0 wrong plaintexts, 47 refused and 13 identical without ECC, 37 refused and 23 identical with ECC. ml_steganalysis.py was not re-run there. 

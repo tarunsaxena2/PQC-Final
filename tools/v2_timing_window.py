@@ -47,7 +47,8 @@ def median_e2(docs):
 
 def median_e8(tables):
     """tables: list of row lists (dicts). Rows matched on (cipher, level, payload_B)."""
-    key = lambda r: (r["cipher"], r["level"], r["payload_B"])  # noqa: E731
+    # rows are matched on every identifying column the CSV has; a CSV without clip / mode / signed (container-only E8) still works
+    key = lambda r: tuple(r.get(c) for c in ("clip", "mode", "cipher", "signed", "level", "payload_B"))  # noqa: E731
     base = tables[0]
     result = []
     for r in base:
@@ -150,6 +151,9 @@ def main(argv=None):
                 shutil.copy2(newest, RAW / ("e2_r%d.json" % i))
             if not (a.resume and (RAW / ("e8_r%d.csv" % i)).is_file()):
                 run([sys.executable, ROOT / "experiments" / "e8_v2_container.py", "--out", RAW / ("e8_r%d.csv" % i)])
+            if not (a.resume and (RAW / ("e8full_r%d.csv" % i)).is_file()):
+                # end-to-end E8 on the real facade: real ML-DSA signing, hide / extract through the audio, failure cases
+                run([sys.executable, ROOT / "experiments" / "e8_roundtrip_v2.py", "--out", RAW / ("e8full_r%d.csv" % i)])
     e2s = sorted(RAW.glob("e2_r*.json"))
     e8s = sorted(RAW.glob("e8_r*.csv"))
     if not e2s or not e8s:
@@ -162,6 +166,9 @@ def main(argv=None):
     out = V2 / ("e2_%s_%s.json" % (a.machine, datetime.now().strftime("%Y%m%d")))
     out.write_text(json.dumps(med, indent=2) + "\n", encoding="utf-8")
     write_rows(V2 / "e8_median.csv", median_e8([read_rows(p) for p in e8s]))
+    e8full = sorted(RAW.glob("e8full_r*.csv"))
+    if e8full:
+        write_rows(V2 / "e8_full_median.csv", median_e8([read_rows(p) for p in e8full]))
     print("wrote %s and %s (median of %d runs)" % (out.relative_to(ROOT), "results\\v2\\e8_median.csv", len(docs)))
 
 

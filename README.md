@@ -16,7 +16,9 @@
   <br>
   <img alt="Python 3.14" src="https://img.shields.io/badge/Python-3.14-3776ab?style=flat-square&logo=python&logoColor=white">
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078d4?style=flat-square&logo=windows&logoColor=white">
-  <img alt="640+ tests" src="https://img.shields.io/badge/tests-640%2B%20passing-16a34a?style=flat-square">
+  <img alt="669 tests passing" src="https://img.shields.io/badge/tests-669%20passing-16a34a?style=flat-square">
+  <img alt="Release v2-hardening-final" src="https://img.shields.io/badge/release-v2--hardening--final-f59e0b?style=flat-square&logo=git&logoColor=white">
+  <img alt="Readiness 15 of 15" src="https://img.shields.io/badge/readiness-15%2F15-16a34a?style=flat-square">
   <img alt="Streamlit dashboard" src="https://img.shields.io/badge/dashboard-Streamlit-ff4b4b?style=flat-square&logo=streamlit&logoColor=white">
 </p>
 
@@ -24,6 +26,7 @@
   <a href="#idea">💡 Idea</a> &nbsp;•&nbsp;
   <a href="#results">📈 Results</a> &nbsp;•&nbsp;
   <a href="#how">🧭 How it works</a> &nbsp;•&nbsp;
+  <a href="#security">🛡️ Security</a> &nbsp;•&nbsp;
   <a href="#dashboard">📊 Dashboard</a> &nbsp;•&nbsp;
   <a href="#start">🚀 Quick start</a> &nbsp;•&nbsp;
   <a href="#cli">⌨️ Command line</a> &nbsp;•&nbsp;
@@ -32,6 +35,11 @@
 </p>
 
 <p align="center"><img src="docs/readme/cards.svg" width="100%" alt="Post-quantum keys, authenticated encryption, hidden in sound, measured results"></p>
+
+> [!NOTE]
+> **Release `v2-hardening-final`** (Week 5, "v8 security hardening", 28 Dec 2026): readiness check **15 of 15**,
+> **669 tests passed, 2 skipped** on Windows 10 / Python 3.14, clean-install log kept in `results/vaibhav/t15_v2_log.txt`,
+> timing window on the booked machine (Intel Core i5-12450H) in `results/v2/`.
 
 <a id="idea"></a>
 
@@ -97,10 +105,23 @@ SNR 59.6 to 74.3 dB, **BER 0, no failures**.
 **Header placement** (E11, 20 real files): a blind scan of the fixed region found the version 2 header in **0 of 20** files, while the
 old version 1 control was flagged in **20 of 20**.
 
+**Container version 2, end to end** (E8 full, booked machine, liboqs, ML-KEM-768, 2 real clips, 3 modes, 48 rows, medians of 3 runs)
+
+| Check | Result |
+|:--|:--|
+| Round trip returns the original file | ✅ **48 of 48** identical |
+| Wrong key | ✅ clean failure in 48 of 48 |
+| Damaged WAV | ✅ clean failure in 48 of 48 |
+| Wrong sender (signed rows) | ✅ clean failure (bad signature) in 24 of 24 |
+| Missing QKD key file (`hybrid-qkdsim`) | ✅ clean failure in 16 of 16 |
+| Hide time (signing included) | 101 – 128 ms unsigned, 166 – 191 ms signed |
+| Extract time (signature check included) | 185 – 341 ms |
+
 > [!NOTE]
-> Numbers that rest on the older E2 pipeline run use the version 1 container; the version 2 container is timed separately (E8, pack and
-> unpack only, signature field as a stand-in). The workbook, `results/v2/final_results_v2.json` and the dashboard **Results** page say
-> which run each number comes from.
+> Where each number comes from: the **pipeline** timing (E2) was measured on the version 1 container; the **container** itself
+> (E8) is version 2, as pack and unpack only (`e8_median.csv`, signature field as a stand-in) and end to end with real ML-DSA
+> signing (`e8_full_median.csv`). The workbook, `results/v2/final_results_v2.json` and the dashboard **Results** page say which run
+> each number comes from. The DELL laptop run of 22 Dec is kept in `results/v2_dell_old/` and is **not** quoted.
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
@@ -145,6 +166,26 @@ old version 1 control was flagged in **20 of 20**.
 - **Optional error correction** (`--ecc`): Reed-Solomon RS(255,223), 14.3 % parity, repairs a damaged burst.
 - **Separate ciphertext** (`--ct-file`): the real KEM ciphertext travels outside the audio.
 - **Clear failure codes**: wrong key, bad signature, missing file and oversized payload each have their own exit code.
+
+<a id="security"></a>
+
+## 🛡️ Security assessment
+
+We tried to break our own tool. The full write-up with tables is in
+[`docs/week5/security_assessment.md`](docs/week5/security_assessment.md); the scripts are in `scripts/security_audit/`.
+
+<p align="center"><img src="docs/readme/security.svg" width="100%" alt="Real liboqs, tamper-proof, detectable by steganalysis, passphrase is the weakest link"></p>
+
+| Question | What we found |
+|:--|:--|
+| 🧬 **Is the real liboqs ML-KEM used, not a demo?** | **Yes.** liboqs 0.16.0 reports FIPS 203 sizes (ML-KEM-768: public key 1,184 B, ciphertext 1,088 B, secret 32 B). A real hide and extract makes exactly one liboqs keygen, encaps and decaps of the chosen level and one ML-DSA-65 keygen, sign and verify. A secret made by liboqs is decapsulated to the same value by the pure-Python and OpenSSL back-ends, and the other way round. `--mock` exists only as an explicit flag for flow tests. Same result on Linux and on the project's Windows laptop |
+| 🛡️ **Can a file be tampered with?** | 120 trials (bit flips, bursts, truncation, damaged WAV header, damaged ciphertext file, with and without `--ecc`): **0 wrong plaintexts**. 84 refused, 36 returned the identical file. A wrong passphrase, wrong sender key or missing side file stops with its own exit code |
+| 🤖 **Can machine learning break it?** | **Not the cryptography.** ML-KEM and AES-256-GCM have no known practical attack, classical or quantum (as far as we know). But **statistics and machine learning can detect that audio carries hidden data**: a random forest reached AUC 1.00 on our test clips even for a 150 B payload. The tool hides the *content*, not the *existence* |
+| 🔑 **What is the weakest link?** | The **passphrase** that protects the key file. With scrypt (about 74 ms per guess on one core) 8 lowercase letters can fall in months on a large cluster; 12 random characters or 6 diceware words are out of reach |
+
+> [!IMPORTANT]
+> Say it as it is: **confidential and authenticated, but not stealthy.** Use a passphrase of 12 or more random characters and sign
+> with `--sign` plus a pinned sender key. This is our own review, not an independent audit.
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
@@ -357,9 +398,9 @@ its workbook cell and says whether it rests on a run made after the Week 5 chang
 PQC-Final/
 ├── code/          key_layer/ · audio_layer/ · containers · command line · window app
 ├── dashboard/     Streamlit dashboard: System, Hide, Decrypt, Compare, Results, Status
-├── tests/         pytest suite (640+ tests)
+├── tests/         pytest suite (669 tests)
 ├── tools/         benchmarks, timing window, workbook, build scripts
-├── scripts/       readiness check, flow check, claims register, experiments
+├── scripts/       readiness check, flow check, claims register, experiments, security_audit/
 ├── results/       measured data behind the report (v2 = Week 5 runs)
 ├── report/        report sources, claims register, exports
 └── docs/          design notes, Week 5 specification, limits, sir's Q&A
@@ -373,6 +414,7 @@ PQC-Final/
 | Facade and exit codes | `docs/week5/facade_v2_spec.md` |
 | How much fits in a clip | `docs/week5/capacity_v2.md` |
 | Limits of version 2 | `docs/week5/limitations_v2.md` |
+| Security assessment (real liboqs, attacks, ML steganalysis) | `docs/week5/security_assessment.md` |
 | Open decisions (capacity, embed limit, audio layer) | `docs/week5/decisions_open.md` |
 | Questions and answers for the viva | `docs/week5/sir_qa.md` |
 | Status for the supervisor | `docs/week5/status_for_sir.md` |
@@ -412,12 +454,16 @@ Technical University, Lucknow), session 2026-27. Project guide: **Diwakar Shriva
 - 🌀 `hybrid-qkdsim` is a **simulation** of BB84, not quantum security.
 - 🐢 The pure-Python ML-KEM is not constant-time and is for validation only. A liboqs build made with MSVC warns that constant-time
   behaviour is not guaranteed by the compiler. Wiping keys from memory is best effort in Python.
-- ⏱️ Timings are valid for their booked window on the stated Windows machine only. The older E2 pipeline timing still uses container
-  version 1; the version 2 container timing (E8) excludes signing time.
-- 💻 Windows 10 / 11 and Python 3.14 only; no Linux or embedded testing was done for the results.
+- ⏱️ Timings are valid for their booked window on the stated Windows machine only (Intel Core i5-12450H, 27 Dec 2026). The E2
+  pipeline timing uses container version 1. Container version 2 is timed by E8 (pack and unpack only, and end to end with signing).
+  The sheets E5, E6, E7, key exchange and QBER sweep are from before the Week 5 changes and are marked **PRE-V2** in the workbook.
+- 🧰 The clean-install test (T15) passed on a developer Windows account; the liboqs build was reused, not built from zero again.
+- 🔑 The key file is only as strong as its passphrase (minimum 8 characters is a floor, not advice). There is no replay protection,
+  and without `--sign` anyone who knows the receiver's public key can send a message that looks valid.
+- 💻 Windows 10 / 11 and Python 3.14 only for the results. The security checks were also run on Linux.
 
 Full list: [`docs/week5/limitations_v2.md`](docs/week5/limitations_v2.md).
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
-<p align="center"><sub>Built by four students, measured on one laptop, honest about what it cannot do.</sub></p>
+<p align="center"><sub>Built by four students, measured on one booked laptop, attacked by ourselves, honest about what it cannot do.</sub></p>

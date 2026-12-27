@@ -109,3 +109,12 @@ File recovered: got.txt
 Comparing files m.txt and GOT.TXT
 FC: no differences encountered
 
+ 
+===== T15 SUMMARY ===== 
+Date: 27-12-2026 23:12:12.40 
+Tester: Vaibhav Gautam 
+Package: main at commit 0f7bb58, fresh clone in C:\pqc_t15, new venv, Python 3.14, liboqs 0.16.0 
+Tests: 642 passed, 8 skipped, 0 failed 
+Flow: keygen, hide, extract with liboqs, recovered file identical 
+Limit: run on the developer Windows account, the liboqs build from earlier installs was reused, so a build from nothing was not repeated 
+RESULT: PASS 

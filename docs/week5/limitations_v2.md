@@ -29,3 +29,9 @@
 16. **Low-payload policy (V8-4).** At most 50% of the clip capacity may be used (header, signature and payload together). The 50% is a provisional policy value, not a measured optimum; the E5/E9 reruns at several fractions have not been run.
 17. **Reed-Solomon (V8-6) is optional.** `--ecc` (container v2, on both hide and extract) stores header and body with RS(255,223) parity: up to 16 wrong bytes per 255-byte block are corrected, light noise of one sample level is recovered in tests. It costs about 12.5% of the capacity, and the receiver must pass `--ecc` too (it is not signalled in the file, because a flag would be a fingerprint). The keyed **sync marker** is not implemented, so trimming, resampling and MP3 are still not survived.
 18. **Two audio layers.** The tool uses `audio_v2.py` (+ optional `--ecc`). Yatharth's reference layer (`audio_v2_ref.py`: sync marker, always-on RS nsym=16, 30% policy, 44.1 kHz only) is evaluated in E5/E7/E9/E11 but is not plugged into the tool; those results describe the reference layer (`docs/week5/yatharth_audio_status.md`).
+ 
+## Timing scope (added before the final tag) 
+- Pipeline timing (E2, sheets Pipeline and Pipeline_Raw_Trials) was measured on container v1 (CBC + HMAC), not on container v2. Do not quote it as v2 end-to-end timing. 
+- Container timing (E8) is container v2. results/v2/e8_median.csv is pack/unpack only with a stand-in signature field. results/v2/e8_full_median.csv is end-to-end with real ML-DSA signing. 
+- Booked machine: vaibhav-laptop, i5-12450H, 27 Dec 2026. The DELL run of 22 Dec and results/v2/sign_timing_desktop-92f7jh7_20261223.csv are not from the booked machine and are not headline numbers. 
+- Sheets E5, E6, E7, KeyExchange and QBER_Sweep are PRE-V2 and are not v2 results. 

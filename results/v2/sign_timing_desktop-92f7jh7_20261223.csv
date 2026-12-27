@@ -1,0 +1,4 @@
+operation,n,message_B,signature_B,median_ms,mean_ms,sd_ms,min_ms,max_ms,machine,python,date
+keygen + save key files (scrypt log2n=10),200,1300,3309,10.4598,11.1320,4.9441,9.5300,68.1166,DESKTOP-92F7JH7,3.14.0,20261223
+sign,200,1300,3309,5.5664,7.2633,4.8823,3.0310,37.1311,DESKTOP-92F7JH7,3.14.0,20261223
+verify,200,1300,3309,1.8998,1.9115,0.0462,1.8851,2.3891,DESKTOP-92F7JH7,3.14.0,20261223

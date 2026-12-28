@@ -1,4 +1,5 @@
-r"""GUI (real): four tabs, Keygen, Hide, Extract, Benchmark. Uses facade_real, so it runs the real pipeline.
+r"""GUI (real): four tabs, Keygen, Hide, Extract, Benchmark. Uses facade_cv2 (container v2): every hide is
+signed and every extract checks the pinned sender.
 
     python code\gui_real.py
 Passphrase fields are masked and cleared after each action. Every error is shown in plain language and nothing is
@@ -15,36 +16,41 @@ from tkinter import filedialog, messagebox, ttk
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import facade_real as F  # noqa: E402
+import facade_cv2 as F  # noqa: E402
+import facade_v2 as R  # noqa: E402  (error classes)
+from key_layer import ek_file_info  # noqa: E402
 
-MODES = ("pqc", "hybrid-x25519", "hybrid-qkdsim")
+MODES = ("auto", "pqc", "hybrid-x25519", "hybrid-qkdsim")
 LEVELS = ("512", "768", "1024")
 BACKENDS = ("auto", "liboqs", "openssl", "pure-python")
 
 
-class App(tk.Tk):
-    def __init__(self, interactive=True):
-        super().__init__()
+class Core:
+    """Widgets and actions. Used by App (own window) and Embedded (tabs inside another window)."""
+
+    def setup(self, host, nb, interactive):
         self.interactive = interactive
-        self.title("PQC (ML-KEM) hybrid audio steganography")
-        self.geometry("760x640")
-        self.v = {k: tk.StringVar(value=val) for k, val in dict(
+        self.v = {k: tk.StringVar(self, value=val) for k, val in dict(
+            sk_name="sender", sk_pass="", sk_pass2="", pin_store=str(Path("keys") / "pins.json"), pin_vk="", pin_fp="",
+            pin_name="sender", hy_sign="", hy_signpass="", ex_ek="", ex_pins=str(Path("keys") / "pins.json"),
+            ex_sender="sender",
             backend="auto", kg_level="768", kg_out="keys", kg_pass="", kg_pass2="", hy_carrier="", hy_file="", hy_ek="",
-            hy_level="768", hy_mode="pqc", hy_qkd="", hy_out="", ex_stego="", ex_dk="", ex_qkd="", ex_out="",
+            hy_level="768", hy_mode="auto", hy_qkd="", hy_out="", ex_stego="", ex_dk="", ex_qkd="", ex_out="",
             ex_pass="", status="Ready.", banner="", info="").items()}
-        self.kg_hybrid, self.hy_gcm = tk.BooleanVar(value=False), tk.BooleanVar(value=False)
+        self.kg_hybrid = tk.BooleanVar(self, value=True)
         self._q = queue.Queue()
         self._bench_running = False
-        top = ttk.Frame(self)
+        top = ttk.Frame(host)
         top.pack(fill="x", padx=8, pady=6)
         ttk.Label(top, text="ML-KEM back-end:").pack(side="left")
         cb = ttk.Combobox(top, textvariable=self.v["backend"], values=BACKENDS, width=12, state="readonly")
         cb.pack(side="left", padx=4)
         cb.bind("<<ComboboxSelected>>", lambda e: self.refresh_banner())
         ttk.Label(top, textvariable=self.v["banner"], foreground="#444").pack(side="left", padx=8)
-        nb = ttk.Notebook(self)
+        if nb is None:
+            nb = ttk.Notebook(host)
+            nb.pack(fill="both", expand=True, padx=8, pady=4)
         self.nb = nb
-        nb.pack(fill="both", expand=True, padx=8, pady=4)
         self.tabs = {}
         for name, builder in (("Keygen", self._tab_keygen), ("Hide", self._tab_hide), ("Extract", self._tab_extract),
                               ("Benchmark", self._tab_bench)):
@@ -52,8 +58,8 @@ class App(tk.Tk):
             nb.add(f, text=name)
             builder(f)
             self.tabs[name] = f
-        ttk.Label(self, textvariable=self.v["status"], relief="sunken", anchor="w", padding=4).pack(fill="x", side="bottom")
-        self.log = tk.Text(self, height=7, state="disabled")
+        ttk.Label(host, textvariable=self.v["status"], relief="sunken", anchor="w", padding=4).pack(fill="x", side="bottom")
+        self.log = tk.Text(host, height=5, state="disabled")
         self.log.pack(fill="x", padx=8, pady=4, side="bottom")
         self.refresh_banner()
 
@@ -74,7 +80,18 @@ class App(tk.Tk):
         self._row(f, 2, "Passphrase (min 8 chars)", "kg_pass", show="*")
         self._row(f, 3, "Repeat passphrase", "kg_pass2", show="*")
         ttk.Checkbutton(f, text="Hybrid X25519 + ML-KEM-768 key pair (level 768)", variable=self.kg_hybrid).grid(row=4, column=1, sticky="w")
-        ttk.Button(f, text="Generate keys", command=self.run_keygen).grid(row=5, column=1, sticky="w", pady=8)
+        ttk.Button(f, text="Generate keys", command=self.run_keygen).grid(row=5, column=1, sticky="w", pady=4)
+        ttk.Label(f, text="Sender: create a signing key").grid(row=6, column=0, sticky="w", pady=(10, 2))
+        self._row(f, 7, "Sender name", "sk_name")
+        self._row(f, 8, "Signing passphrase", "sk_pass", show="*")
+        self._row(f, 9, "Repeat passphrase", "sk_pass2", show="*")
+        ttk.Button(f, text="Create signing key", command=self.run_sign_keygen).grid(row=10, column=1, sticky="w", pady=4)
+        ttk.Label(f, text="Receiver: pin the sender").grid(row=11, column=0, sticky="w", pady=(10, 2))
+        self._row(f, 12, "Sender key (.sigvk)", "pin_vk", browse="open")
+        self._row(f, 13, "Fingerprint (from sender)", "pin_fp")
+        self._row(f, 14, "Sender name", "pin_name")
+        self._row(f, 15, "Pin store (pins.json)", "pin_store")
+        ttk.Button(f, text="Pin sender", command=self.run_pin).grid(row=16, column=1, sticky="w", pady=4)
 
     def _tab_hide(self, f):
         self._row(f, 0, "Carrier (16-bit mono WAV)", "hy_carrier", browse="open")
@@ -84,9 +101,10 @@ class App(tk.Tk):
         self._row(f, 4, "Mode", "hy_mode", values=MODES)
         self._row(f, 5, "Simulated-QKD key file", "hy_qkd", browse="open")
         self._row(f, 6, "Output stego WAV", "hy_out", browse="save")
-        ttk.Checkbutton(f, text="AES-GCM instead of AES-CBC + HMAC", variable=self.hy_gcm).grid(row=7, column=1, sticky="w")
-        ttk.Label(f, textvariable=self.v["info"], foreground="#444").grid(row=8, column=0, columnspan=3, sticky="w", pady=4)
-        ttk.Button(f, text="Hide file", command=self.run_hide).grid(row=9, column=1, sticky="w", pady=8)
+        self._row(f, 7, "Signing key (.sigsk.enc)", "hy_sign", browse="open")
+        self._row(f, 10, "Signing passphrase", "hy_signpass", show="*")
+        ttk.Label(f, textvariable=self.v["info"], foreground="#444").grid(row=11, column=0, columnspan=3, sticky="w", pady=4)
+        ttk.Button(f, text="Hide file", command=self.run_hide).grid(row=12, column=1, sticky="w", pady=8)
 
     def _tab_extract(self, f):
         self._row(f, 0, "Stego WAV", "ex_stego", browse="open")
@@ -94,7 +112,10 @@ class App(tk.Tk):
         self._row(f, 2, "Passphrase", "ex_pass", show="*")
         self._row(f, 3, "Simulated-QKD key file", "ex_qkd", browse="open")
         self._row(f, 4, "Save recovered file as", "ex_out", browse="save")
-        ttk.Button(f, text="Extract file", command=self.run_extract).grid(row=5, column=1, sticky="w", pady=8)
+        self._row(f, 5, "Receiver public key (.ek)", "ex_ek", browse="open")
+        self._row(f, 6, "Pin store (pins.json)", "ex_pins", browse="open")
+        self._row(f, 7, "Sender name", "ex_sender")
+        ttk.Button(f, text="Extract file", command=self.run_extract).grid(row=8, column=1, sticky="w", pady=8)
 
     def _tab_bench(self, f):
         ttk.Label(f, text="Quick benchmark check (3 trials, a dry run: not report data).\nThe real timing runs use tools\\harness.py "
@@ -125,7 +146,7 @@ class App(tk.Tk):
     def refresh_banner(self):
         try:
             self.v["banner"].set(F.backend_banner(self.v["backend"].get()))
-        except F.FacadeError as exc:
+        except R.FacadeError as exc:
             self.v["banner"].set(str(exc))
 
     def browse(self, key, kind):
@@ -142,24 +163,69 @@ class App(tk.Tk):
 
     def show_capacity(self):
         try:
-            lv, mode = int(self.v["hy_level"].get()), self.v["hy_mode"].get()
+            lv, mode = int(self.v["hy_level"].get()), self.mode()
             cap = F.capacity(self.v["hy_carrier"].get())
-            mx = F.max_payload_bytes(self.v["hy_carrier"].get(), lv, mode, self.hy_gcm.get())
+            mx = F.max_payload_bytes(self.v["hy_carrier"].get(), lv, mode, signed=True)
             self.v["info"].set("Carrier capacity %d B; largest file for this setting: %d B" % (cap, mx))
-        except F.FacadeError as exc:
+        except R.FacadeError as exc:
             self.v["info"].set(str(exc))
 
+    def mode(self):
+        """'auto' follows the receiver key file, like the CLI."""
+        m = self.v["hy_mode"].get()
+        if m != "auto":
+            return m
+        try:
+            return "hybrid-x25519" if ek_file_info(self.v["hy_ek"].get())[1] else "pqc"
+        except Exception:
+            return "pqc"
+
+    def may_write(self, path):
+        """F-14c: ask before replacing a file; without a person to ask, refuse."""
+        if not path or not Path(path).exists():
+            return True
+        if self.interactive and messagebox.askyesno("Replace file?", "%s exists. Replace it?" % path):
+            return True
+        self.fail("output file exists, nothing written: %s" % path)
+        return False
+
     # ------------------------------------------------------------------ actions
+    def run_sign_keygen(self):
+        try:
+            if self.v["sk_pass"].get() != self.v["sk_pass2"].get():
+                raise R.FacadeError("The two passphrases differ.")
+            info = F.sign_keygen_info(self.v["kg_out"].get(), self.v["sk_pass"].get(), self.v["sk_name"].get())
+            self.v["hy_sign"].set(str(info["sk_path"]))
+            self.v["pin_vk"].set(str(info["vk_path"]))
+            self.say("Fingerprint (tell the receiver by voice or in person): %s" % info["fingerprint"])
+            self.ok("signing key created")
+        except (R.FacadeError, ValueError, OSError) as exc:
+            self.fail(str(exc))
+        finally:
+            self.v["sk_pass"].set("")
+            self.v["sk_pass2"].set("")
+
+    def run_pin(self):
+        try:
+            F.pin_add(self.v["pin_store"].get(), self.v["pin_name"].get(), self.v["pin_vk"].get(), self.v["pin_fp"].get().strip())
+            self.v["ex_pins"].set(self.v["pin_store"].get())
+            self.v["ex_sender"].set(self.v["pin_name"].get())
+            self.ok("sender pinned: %s" % self.v["pin_name"].get())
+        except (R.FacadeError, ValueError, OSError) as exc:
+            self.fail(str(exc))
+
     def run_keygen(self):
         try:
             if self.v["kg_pass"].get() != self.v["kg_pass2"].get():
-                raise F.FacadeError("The two passphrases differ.")
+                raise R.FacadeError("The two passphrases differ.")
             ek, dk = F.keygen(int(self.v["kg_level"].get()), self.v["kg_out"].get(), self.v["kg_pass"].get(),
-                              backend=self.v["backend"].get(), hybrid=self.kg_hybrid.get())
+                              backend=self.v["backend"].get(),
+                              hybrid=self.kg_hybrid.get() and self.v["kg_level"].get() == "768")
             self.v["hy_ek"].set(str(ek))
             self.v["ex_dk"].set(str(dk))
+            self.v["ex_ek"].set(str(ek))
             self.ok("keys written: %s and %s" % (Path(ek).name, Path(dk).name))
-        except (F.FacadeError, ValueError) as exc:
+        except (R.FacadeError, ValueError) as exc:
             self.fail(str(exc))
         finally:
             self.v["kg_pass"].set("")
@@ -167,22 +233,35 @@ class App(tk.Tk):
 
     def run_hide(self):
         try:
-            out = F.hide(self.v["hy_carrier"].get(), self.v["hy_file"].get(), self.v["hy_ek"].get(),
-                         int(self.v["hy_level"].get()), self.v["hy_mode"].get(),
-                         qkd_key_file=self.v["hy_qkd"].get() or None, out=self.v["hy_out"].get() or None,
-                         backend=self.v["backend"].get(), gcm=self.hy_gcm.get())
-            self.v["ex_stego"].set(str(out))
-            self.ok("stego file written: %s" % out)
-        except (F.FacadeError, ValueError) as exc:
+            if not self.v["hy_sign"].get():
+                raise R.FacadeError("Choose your signing key: every file must be signed.")
+            carrier = Path(self.v["hy_carrier"].get())
+            out = self.v["hy_out"].get() or str(carrier.with_name(carrier.stem + "_stego.wav"))
+            if not self.may_write(out):
+                return
+            r = F.hide(str(carrier), self.v["hy_file"].get(), self.v["hy_ek"].get(), int(self.v["hy_level"].get()),
+                       self.mode(), qkd_key_file=self.v["hy_qkd"].get() or None, out=out,
+                       backend=self.v["backend"].get(), sign_key=self.v["hy_sign"].get(),
+                       sign_passphrase=self.v["hy_signpass"].get())
+            self.v["ex_stego"].set(str(r.stego))
+            self.ok("signed stego file written: %s" % r.stego)
+        except (R.FacadeError, ValueError, OSError) as exc:
             self.fail(str(exc))
+        finally:
+            self.v["hy_signpass"].set("")
 
     def run_extract(self):
         try:
-            out = F.extract(self.v["ex_stego"].get(), self.v["ex_dk"].get(), self.v["ex_pass"].get(),
-                            qkd_key_file=self.v["ex_qkd"].get() or None, out=self.v["ex_out"].get() or None,
-                            backend=self.v["backend"].get())
-            self.ok("file recovered: %s" % out)
-        except (F.FacadeError, ValueError) as exc:
+            stego = Path(self.v["ex_stego"].get())
+            out = self.v["ex_out"].get() or str(stego.with_name(stego.stem + "_extracted.bin"))
+            if not self.may_write(out):
+                return
+            r = F.extract(str(stego), self.v["ex_dk"].get(), self.v["ex_pass"].get(),
+                          qkd_key_file=self.v["ex_qkd"].get() or None, out=out, backend=self.v["backend"].get(),
+                          ek=self.v["ex_ek"].get() or None, verify=True, pin_store=self.v["ex_pins"].get(),
+                          sender=self.v["ex_sender"].get())
+            self.ok("signature valid, file recovered: %s" % r.out)
+        except (R.FacadeError, ValueError, OSError) as exc:
             self.fail(str(exc))
         finally:
             self.v["ex_pass"].set("")
@@ -219,6 +298,22 @@ class App(tk.Tk):
         except queue.Empty:
             pass
         self.after(100, self._poll)
+
+
+class App(Core, tk.Tk):
+    def __init__(self, interactive=True):
+        tk.Tk.__init__(self)
+        self.title("PQC (ML-KEM) hybrid audio steganography")
+        self.geometry("760x780")
+        self.setup(self, None, interactive)
+
+
+class Embedded(Core, ttk.Frame):
+    """The same tabs inside another window's notebook (used by gui_tabs.build_tabs)."""
+
+    def __init__(self, parent, notebook=None, interactive=True):
+        ttk.Frame.__init__(self, parent)
+        self.setup(self if notebook is None else parent, notebook, interactive)
 
 
 def main(argv=None):

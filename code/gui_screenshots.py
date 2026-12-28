@@ -84,7 +84,15 @@ def capture_all(out_dir, with_benchmark=True, backend="auto"):
         app.v["kg_pass"].set("")
         app.v["kg_pass2"].set("")
 
+        app.v["sk_pass"].set(PASSPHRASE)             # v9: sign every file, pin the sender
+        app.v["sk_pass2"].set(PASSPHRASE)
+        app.run_sign_keygen()
+        app.v["pin_store"].set(str(work / "keys" / "pins.json"))
+        app.v["pin_fp"].set(app.log.get("1.0", "end").split("in person): ")[1].split()[0])
+        app.run_pin()
+
         app.select_tab("Hide")
+        app.v["hy_signpass"].set(PASSPHRASE)
         app.v["hy_carrier"].set(str(carrier))
         app.v["hy_file"].set(str(work / "secret.txt"))
         app.v["hy_out"].set(str(work / "stego.wav"))

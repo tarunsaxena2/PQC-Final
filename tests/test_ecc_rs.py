@@ -72,9 +72,19 @@ def env(tmp_path, monkeypatch):
                   (6000 * np.sin(t / 7.0) + np.random.default_rng(2).normal(0, 300, t.size)).astype(np.int16))
     (tmp_path / "m.txt").write_bytes(SECRET)
 
-    def run(*a):
-        return CLI.main(["--container", "v2"] + [str(x) for x in a])
+    def run(*args):
+        a = [str(x) for x in args]
+        if SIGN.available() and a[0] == "hide":
+            a += ["--sign", str(tmp_path / "alice.sigsk.enc")]
+        if a[0] == "extract":
+            a += ["--pin-store", str(tmp_path / "pins.json"), "--sender", "alice"]
+        return CLI.main(["--container", "v2"] + a)
     assert run("keygen", "--out", tmp_path, "--plain") == 0
+    if SIGN.available():
+        import facade_cv2 as V
+        monkeypatch.setenv(CLI.ENV_SIGN, "signer-pass-1")
+        info = V.sign_keygen_info(tmp_path, "signer-pass-1", "alice")
+        V.pin_add(tmp_path / "pins.json", "alice", info["vk_path"], info["fingerprint"])
     return run, tmp_path
 
 
@@ -133,8 +143,8 @@ def test_ecc_needs_container_v2(env):
 def test_ecc_capacity_estimate_is_safe(env):
     import facade_cv2 as V
     run, d = env
-    plain = V.max_payload_bytes(d / "c.wav", 768, "pqc")
-    coded = V.max_payload_bytes(d / "c.wav", 768, "pqc", ecc=True)
+    plain = V.max_payload_bytes(d / "c.wav", 768, "pqc", signed=True)
+    coded = V.max_payload_bytes(d / "c.wav", 768, "pqc", ecc=True, signed=True)
     assert 0 < coded < plain
     (d / "big.bin").write_bytes(os.urandom(coded))
     assert run("hide", "--carrier", d / "c.wav", "--file", d / "big.bin", "--ek", d / "receiver_768.ek", "--out", d / "b.wav", "--ecc") == 0

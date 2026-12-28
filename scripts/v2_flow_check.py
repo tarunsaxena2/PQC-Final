@@ -76,33 +76,35 @@ def main():
         check("pin-add alice", rc == 0, out)
         h = ["hide", "--carrier", str(tmp / "c.wav"), "--file", str(tmp / "s.txt"), "--ek", str(ek)]
         x = ["extract", "--dk", str(dk), "--ek", str(ek), "--ct-file", str(tmp / "ct.bin")]
+        pin = ["--pin-store", str(tmp / "pins.json"), "--sender", "alice"]      # v9: always required in v2
+        sign = ["--sign", str(tmp / "tx" / "alice.sigsk.enc")]
         rc, out = run(cli + h + ["--sign", str(tmp / "tx" / "alice.sigsk.enc"), "--ct-file", str(tmp / "ct.bin"), "--out", str(tmp / "st.wav")])
         check("hide (signed, ct-file)", rc == 0, out)
         rc, out = run(cli + x + ["--stego", str(tmp / "st.wav"), "--verify", "--pin-store", str(tmp / "pins.json"),
                                  "--sender", "alice", "--out", str(tmp / "o.txt")])
         same = (tmp / "o.txt").is_file() and (tmp / "o.txt").read_bytes() == (tmp / "s.txt").read_bytes()
         check("extract + signature VALID + file identical", rc == 0 and same and "VALID" in out, out)
-        rc, out = run(cli + x + ["--stego", str(tmp / "st.wav"), "--out", str(tmp / "o2.txt")], {"PQC_STEGO_PASSPHRASE": "wrong-pass-99"})
+        rc, out = run(cli + x + pin + ["--stego", str(tmp / "st.wav"), "--out", str(tmp / "o2.txt")], {"PQC_STEGO_PASSPHRASE": "wrong-pass-99"})
         check("wrong passphrase -> exit 4, no output file", rc == 4 and not (tmp / "o2.txt").exists(), out)
         rc, out = run(cli + h + ["--sign", str(tmp / "tx" / "mallory.sigsk.enc"), "--ct-file", str(tmp / "ct2.bin"), "--out", str(tmp / "st2.wav")])
         rc2, out2 = run(cli + ["extract", "--dk", str(dk), "--ek", str(ek), "--ct-file", str(tmp / "ct2.bin"), "--stego", str(tmp / "st2.wav"),
                                "--verify", "--pin-store", str(tmp / "pins.json"), "--sender", "alice", "--out", str(tmp / "o3.txt")])
         check("signed by someone else -> exit 3, no output file", rc == 0 and rc2 == 3 and not (tmp / "o3.txt").exists(), out + out2)
-        rc, out = run(cli + x[:-1] + [str(tmp / "missing.bin"), "--stego", str(tmp / "st.wav"), "--out", str(tmp / "o4.txt")])
+        rc, out = run(cli + x[:-1] + [str(tmp / "missing.bin")] + pin + ["--stego", str(tmp / "st.wav"), "--out", str(tmp / "o4.txt")])
         check("missing ct file -> exit 5", rc == 5, out)
-        rc, out = run(cli + ["hide", "--carrier", str(tmp / "stereo.wav"), "--file", str(tmp / "s.txt"), "--ek", str(ek),
+        rc, out = run(cli + ["hide", "--carrier", str(tmp / "stereo.wav"), "--file", str(tmp / "s.txt"), "--ek", str(ek)] + sign + [
                              "--ct-file", str(tmp / "ct5.bin"), "--out", str(tmp / "st5.wav")])
         check("stereo carrier -> exit 6", rc == 6, out)
-        rc, out = run(cli + ["hide", "--carrier", str(tmp / "c.wav"), "--file", str(tmp / "big.bin"), "--ek", str(ek),
+        rc, out = run(cli + ["hide", "--carrier", str(tmp / "c.wav"), "--file", str(tmp / "big.bin"), "--ek", str(ek)] + sign + [
                              "--ct-file", str(tmp / "ct6.bin"), "--out", str(tmp / "st6.wav")])
         check("payload too large -> exit 7", rc == 7, out)
-        rc, out = run(cli + h + ["--ecc", "--ct-file", str(tmp / "ct7.bin"), "--out", str(tmp / "st7.wav")])
+        rc, out = run(cli + h + sign + ["--ecc", "--ct-file", str(tmp / "ct7.bin"), "--out", str(tmp / "st7.wav")])
         check("hide --ecc", rc == 0, out)
-        rc, out = run(cli + ["extract", "--dk", str(dk), "--ek", str(ek), "--ct-file", str(tmp / "ct7.bin"), "--stego", str(tmp / "st7.wav"),
+        rc, out = run(cli + ["extract", "--dk", str(dk), "--ek", str(ek), "--ct-file", str(tmp / "ct7.bin"), "--stego", str(tmp / "st7.wav")] + pin + [
                              "--ecc", "--out", str(tmp / "o7.txt")])
         check("extract --ecc, file identical", rc == 0 and (tmp / "o7.txt").is_file() and
               (tmp / "o7.txt").read_bytes() == (tmp / "s.txt").read_bytes(), out)
-        rc, out = run(cli + ["extract", "--dk", str(dk), "--ek", str(ek), "--ct-file", str(tmp / "ct7.bin"), "--stego", str(tmp / "st7.wav"),
+        rc, out = run(cli + ["extract", "--dk", str(dk), "--ek", str(ek), "--ct-file", str(tmp / "ct7.bin"), "--stego", str(tmp / "st7.wav")] + pin + [
                              "--out", str(tmp / "o8.txt")])
         check("extract of an --ecc file WITHOUT --ecc fails cleanly (exit != 0, no output)", rc != 0 and not (tmp / "o8.txt").exists(), out)
     finally:

@@ -13,6 +13,7 @@ New in v2:
 Passphrases: hidden prompt, or env PQC_STEGO_PASSPHRASE (key) / PQC_STEGO_SIGN_PASSPHRASE (signing key).
 Week 6 (v9): --container defaults to v2 and may follow the subcommand; --mock needs --container v1;
     hide / extract do not replace an existing output file without --force.
+    In v2, hide requires --sign and extract requires --pin-store and --sender.
 Exit codes: 0 ok | 1 cancelled | 2 other error / usage | 3 bad signature | 4 wrong key, passphrase or authentication
             | 5 missing or bad side file (--ct-file, signature, QKD key) | 6 bad stego file, carrier or unsupported audio
             | 7 payload too large
@@ -70,6 +71,15 @@ def refuse_overwrite(force, *paths):
             raise R.FacadeError("output file exists: %s (use --force)" % p)
 
 
+def reject_v1_flags(a, *names):
+    """These flags belong to container v1; v2 must not silently ignore them."""
+    if a.container != "v2":
+        return
+    for name in names:
+        if getattr(a, name):
+            raise R.FacadeError("--%s needs --container v1" % name.replace("_", "-"))
+
+
 def cmd_backends(a):
     for name in ("liboqs", "openssl", "pure-python"):
         try:
@@ -121,6 +131,9 @@ def _ecc(a):
 def cmd_hide(a):
     for p, w in ((a.carrier, "carrier"), (a.file, "file to hide"), (a.ek, "public key file")):
         need_file(p, w)
+    reject_v1_flags(a, "sig_out", "gcm")
+    if a.container == "v2" and not a.sign:
+        raise R.FacadeError("signing is required: pass --sign SENDER.sigsk.enc")
     out = Path(a.out) if a.out else Path(a.carrier).with_name(Path(a.carrier).stem + "_stego.wav")
     sig = (a.sig_out or str(out) + ".sig") if a.sign and a.container == "v1" else None
     refuse_overwrite(a.force, out, a.ct_file, sig)     # before any passphrase prompt
@@ -147,8 +160,11 @@ def cmd_hide(a):
 def cmd_extract(a):
     need_file(a.stego, "stego file")
     need_file(a.dk, "secret key file")
+    reject_v1_flags(a, "sig_file")
     if a.container == "v2":
-        extra = {"ek": a.ek, "verify": bool(a.verify), "pin_store": a.pin_store, "sender": a.sender}
+        if not a.pin_store or not a.sender:
+            raise R.FacadeError("pass --pin-store pins.json and --sender NAME")
+        extra = {"ek": a.ek, "verify": True, "pin_store": a.pin_store, "sender": a.sender}
     else:
         if a.verify is True:
             raise R.FacadeError("--verify needs the sender verification key: --verify SENDER.vk")
@@ -162,7 +178,7 @@ def cmd_extract(a):
             raise
         hint = "" if a.ecc else " If it was hidden with --ecc, pass --ecc."
         raise R.BadStegoFileError("%s.%s For an old v1 file use --container v1." % (str(exc).rstrip("."), hint)) from None
-    if a.verify:
+    if a.container == "v2" or a.verify:
         print("Sender signature: VALID")
     print("File recovered: %s" % r.out)
 
@@ -170,10 +186,11 @@ def cmd_extract(a):
 def cmd_capacity(a):
     need_file(a.carrier, "carrier")
     print("Total capacity: %d bytes (header + body)" % F.capacity(a.carrier))
+    signed = {"signed": True} if a.container == "v2" else {}     # v2 hide is always signed
     for mode in ("pqc", "hybrid-qkdsim", "hybrid-x25519"):
         for gcm in (False, True):
             print("  largest file, level %d, %-14s %-9s: %d bytes" % (
-                a.level, mode, "GCM" if gcm else "CBC+HMAC", F.max_payload_bytes(a.carrier, a.level, mode, gcm)))
+                a.level, mode, "GCM" if gcm else "CBC+HMAC", F.max_payload_bytes(a.carrier, a.level, mode, gcm, **signed)))
 
 
 def cmd_qkd(a):
@@ -243,7 +260,7 @@ def build_parser():
     e.add_argument("--backend", default="auto", choices=BACKENDS)
     e.add_argument("--ct-file", default=None, help="read the KEM ciphertext from this file")
     e.add_argument("--verify", nargs="?", const=True, default=None, metavar="SENDER.vk",
-                   help="check the sender signature. v1: give SENDER.vk. v2: no value, use --pin-store and --sender")
+                   help="check the sender signature. v1: give SENDER.vk. v2: always on, needs --pin-store and --sender")
     e.add_argument("--pin-store", default=None, help="container v2: pins.json with the pinned sender keys")
     e.add_argument("--sender", default=None, help="container v2: name of the pinned sender")
     e.add_argument("--sig-file", default=None, help="signature file (default <stego>.sig); container v1 only")

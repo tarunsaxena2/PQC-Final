@@ -1,6 +1,6 @@
 # v2 byte table (Week 5, Vaibhav)
 
-All sizes in bytes. Key, ciphertext and signature sizes are fixed by FIPS 203 / FIPS 204. The container v2 fields come from `notes/vaibhav/week5/container_v2_layout.json` (**ASSUMED layout: replace with Uday's final spec**).
+All sizes in bytes. Key, ciphertext and signature sizes are fixed by FIPS 203 / FIPS 204. The container v2 fields come from `notes/vaibhav/week5/container_v2_layout.json` (frozen spec).
 
 ## Signature sizes (ML-DSA, FIPS 204)
 
@@ -23,10 +23,10 @@ All sizes in bytes. Key, ciphertext and signature sizes are fixed by FIPS 203 / 
 
 | Key exchange | v1 (plaintext magic, CBC + HMAC, no signature) | v2 without signature (GCM) | v2 with ML-DSA-44 | v2 with ML-DSA-65 (default) | v2 with ML-DSA-87 |
 |---|---|---|---|---|---|
-| ML-KEM-512 | 827 (1.6%) | 803 (1.55%) | 3225 (6.24%) | 4114 (7.96%) | 5432 (10.52%) |
-| ML-KEM-768 | 1147 (2.22%) | 1123 (2.17%) | 3545 (6.86%) | 4434 (8.58%) | 5752 (11.14%) |
-| ML-KEM-1024 | 1627 (3.15%) | 1603 (3.1%) | 4025 (7.79%) | 4914 (9.51%) | 6232 (12.07%) |
-| X25519+ML-KEM-768 | 1179 (2.28%) | 1155 (2.24%) | 3577 (6.93%) | 4466 (8.65%) | 5784 (11.2%) |
+| ML-KEM-512 | 827 (1.6%) | 842 (1.63%) | 3262 (6.32%) | 4151 (8.04%) | 5469 (10.59%) |
+| ML-KEM-768 | 1147 (2.22%) | 1162 (2.25%) | 3582 (6.93%) | 4471 (8.66%) | 5789 (11.21%) |
+| ML-KEM-1024 | 1627 (3.15%) | 1642 (3.18%) | 4062 (7.86%) | 4951 (9.59%) | 6269 (12.14%) |
+| X25519+ML-KEM-768 | 1179 (2.28%) | 1194 (2.31%) | 3614 (7.0%) | 4503 (8.72%) | 5821 (11.27%) |
 
 Percentages are of the 51,652 B capacity of a 20 s clip. Reed-Solomon parity and the sync marker (Yatharth, V8-6) come on top and are not in this table.
 

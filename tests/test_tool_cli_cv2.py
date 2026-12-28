@@ -28,7 +28,13 @@ def env(tmp_path, monkeypatch):
     (tmp_path / "m.txt").write_bytes(SECRET)
 
     def run(*args):
-        return CLI.main(["--container", "v2"] + [str(a) for a in args])
+        a = [str(x) for x in args]
+        # v9: v2 hide must be signed and extract needs the pinned sender; add them unless the test sets its own
+        if a[0] == "hide" and "--sign" not in a:
+            a += ["--sign", str(tmp_path / "alice.sigsk.enc")]
+        if a[0] == "extract" and "--pin-store" not in a:
+            a += ["--pin-store", str(tmp_path / "pins.json"), "--sender", "alice"]
+        return CLI.main(["--container", "v2"] + a)
     assert run("keygen", "--out", tmp_path, "--plain") == 0
     info = V.sign_keygen_info(tmp_path, SPW, "alice")
     assert run("pin-add", "--store", tmp_path / "pins.json", "--name", "alice", "--vk", info["vk_path"],
@@ -69,7 +75,7 @@ def test_sign_inside_container_no_sig_file(env, capsys):
 
 def test_unsigned_file_with_verify_exit3(env):
     run, d = env
-    hide(run, d)
+    V.hide(d / "c.wav", d / "m.txt", d / "receiver_768.ek", 768, "pqc", out=d / "s.wav")   # CLI refuses unsigned
     assert extract(run, d, "--verify", "--pin-store", d / "pins.json", "--sender", "alice") == 3 and not (d / "o.txt").exists()
 
 
@@ -90,7 +96,7 @@ def test_pin_add_wrong_fingerprint_and_v1_refusal(env):
     assert run("pin-add", "--store", d / "pins.json", "--name", "carol", "--vk", carol["vk_path"],
                "--fingerprint", "0000-0000-0000-0000-0000-0000-0000-0000") == 4
     assert "carol" not in V.PinStore(d / "pins.json").names()
-    assert CLI.main(["pin-add", "--store", str(d / "pins.json"), "--name", "x", "--vk", str(carol["vk_path"]),
+    assert CLI.main(["--container", "v1", "pin-add", "--store", str(d / "pins.json"), "--name", "x", "--vk", str(carol["vk_path"]),
                      "--fingerprint", "x"]) == 2
 
 
@@ -166,7 +172,7 @@ def test_failed_sign_leaves_no_files(env, monkeypatch):
 
 def test_max_payload_estimate_is_honest(env):
     run, d = env
-    n = V.max_payload_bytes(d / "c.wav", 768, "pqc")
+    n = V.max_payload_bytes(d / "c.wav", 768, "pqc", signed=True)
     (d / "edge.bin").write_bytes(os.urandom(n))
     assert run("hide", "--carrier", d / "c.wav", "--file", d / "edge.bin", "--ek", d / "receiver_768.ek",
                "--out", d / "e.wav") == 0
@@ -198,7 +204,7 @@ def test_keygen_plain_and_other_levels(env):
 
 def test_v1_keygen_default_unchanged(tmp_path, monkeypatch):
     monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
-    assert CLI.main(["keygen", "--out", str(tmp_path)]) == 0
+    assert CLI.main(["--container", "v1", "keygen", "--out", str(tmp_path)]) == 0
     assert (tmp_path / "receiver_768.ek").exists()                    # container v1 path keeps plain keys
 
 
@@ -218,7 +224,7 @@ def test_t20_t21_cli_rejects_oversize_float_stereo_and_policy(env):
     for bad in ("f.wav", "st.wav"):
         assert run("hide", "--carrier", d / bad, "--file", d / "m.txt", "--ek", d / "receiver_768.ek", "--out", d / "x.wav") == 6
         assert not (d / "x.wav").exists()
-    (d / "big.bin").write_bytes(os.urandom(V.max_payload_bytes(d / "c.wav", 768, "pqc") + 50))
+    (d / "big.bin").write_bytes(os.urandom(V.max_payload_bytes(d / "c.wav", 768, "pqc", signed=True) + 50))
     assert run("hide", "--carrier", d / "c.wav", "--file", d / "big.bin", "--ek", d / "receiver_768.ek", "--out", d / "x.wav") == 7
     assert not (d / "x.wav").exists()
 

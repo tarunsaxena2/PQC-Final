@@ -85,114 +85,11 @@ def run_extract(stego, dk, passphrase, qkd_key_file, out, backend="auto"):
 
 # ---------------------------------------------------------------- UI
 def build_tabs(parent, notebook=None):
-    import tkinter as tk
-    from tkinter import ttk, filedialog
+    """F-06: the visible tabs are the real v2 tabs. The mock logic above is used only by --selftest."""
+    import gui_real
 
-    nb = notebook if notebook is not None else ttk.Notebook(parent)
-
-    def make_tab(title):
-        f = ttk.Frame(nb, padding=10)
-        nb.add(f, text=title)
-        return f
-
-    def field(frame, label, var, r, browse=None, save=False, secret=False):
-        ttk.Label(frame, text=label).grid(row=r, column=0, sticky="w", pady=3)
-        e = ttk.Entry(frame, textvariable=var, width=52, show=("*" if secret else ""))
-        e.grid(row=r, column=1, pady=3, padx=4)
-        if browse == "file":
-            def pick():
-                p = (filedialog.asksaveasfilename() if save else filedialog.askopenfilename())
-                if p:
-                    var.set(p)
-            ttk.Button(frame, text="...", width=3, command=pick).grid(row=r, column=2)
-        elif browse == "dir":
-            def pick_dir():
-                p = filedialog.askdirectory()
-                if p:
-                    var.set(p)
-            ttk.Button(frame, text="...", width=3, command=pick_dir).grid(row=r, column=2)
-        return e
-
-    def status_box(frame, r):
-        lbl = ttk.Label(frame, text="", wraplength=620, justify="left")
-        lbl.grid(row=r, column=0, columnspan=3, sticky="w", pady=10)
-        return lbl
-
-    def show(lbl, result):
-        ok, message = result
-        lbl.config(text=message, foreground=("#1a7f37" if ok else "#c62828"))
-
-    # ---- Keygen
-    t = make_tab("Keygen")
-    level = tk.StringVar(value="768")
-    kdir = tk.StringVar(value=str(Path("keys").resolve()))
-    kpass, kconf = tk.StringVar(), tk.StringVar()
-    kback = tk.StringVar(value="auto")
-    ttk.Label(t, text="Security level").grid(row=0, column=0, sticky="w", pady=3)
-    ttk.Combobox(t, textvariable=level, values=[str(x) for x in facade.LEVELS],
-                 state="readonly", width=8).grid(row=0, column=1, sticky="w", padx=4)
-    field(t, "Save keys in folder", kdir, 1, browse="dir")
-    field(t, "Passphrase (min 8 characters)", kpass, 2, secret=True)
-    field(t, "Repeat passphrase", kconf, 3, secret=True)
-    ttk.Label(t, text="Back-end").grid(row=4, column=0, sticky="w", pady=3)
-    ttk.Combobox(t, textvariable=kback, values=list(facade.BACKENDS),
-                 state="readonly", width=14).grid(row=4, column=1, sticky="w", padx=4)
-    k_status = status_box(t, 6)
-    ttk.Button(t, text="Generate keys",
-               command=lambda: show(k_status, run_keygen(level.get(), kdir.get(), kpass.get(),
-                                                         kconf.get(), kback.get()))
-               ).grid(row=5, column=0, sticky="w", pady=6)
-
-    # ---- Hide
-    t = make_tab("Hide")
-    carrier, hfile, hek = tk.StringVar(), tk.StringVar(), tk.StringVar()
-    hlevel, hmode = tk.StringVar(value="768"), tk.StringVar(value="pqc")
-    hqkd, hout = tk.StringVar(), tk.StringVar()
-    field(t, "Carrier audio", carrier, 0, browse="file")
-    field(t, "File to hide", hfile, 1, browse="file")
-    field(t, "Receiver public key (ek)", hek, 2, browse="file")
-    ttk.Label(t, text="Security level").grid(row=3, column=0, sticky="w", pady=3)
-    ttk.Combobox(t, textvariable=hlevel, values=[str(x) for x in facade.LEVELS],
-                 state="readonly", width=8).grid(row=3, column=1, sticky="w", padx=4)
-    ttk.Label(t, text="Mode").grid(row=4, column=0, sticky="w", pady=3)
-    ttk.Combobox(t, textvariable=hmode, values=sorted(facade.MODES),
-                 state="readonly", width=18).grid(row=4, column=1, sticky="w", padx=4)
-    qkd_entry = field(t, "QKD key file (simulation)", hqkd, 5, browse="file")
-    field(t, "Output file (optional)", hout, 6, browse="file", save=True)
-    hback = tk.StringVar(value="auto")
-    ttk.Label(t, text="Back-end").grid(row=7, column=0, sticky="w", pady=3)
-    ttk.Combobox(t, textvariable=hback, values=list(facade.BACKENDS),
-                 state="readonly", width=14).grid(row=7, column=1, sticky="w", padx=4)
-    h_status = status_box(t, 9)
-
-    def sync_qkd(*_):
-        qkd_entry.config(state=("normal" if hmode.get() == "hybrid-qkdsim" else "disabled"))
-    hmode.trace_add("write", sync_qkd)
-    sync_qkd()
-    ttk.Button(t, text="Hide file",
-               command=lambda: show(h_status, run_hide(carrier.get(), hfile.get(), hek.get(),
-                                                       hlevel.get(), hmode.get(), hqkd.get(),
-                                                       hout.get(), hback.get()))
-               ).grid(row=8, column=0, sticky="w", pady=6)
-
-    # ---- Extract
-    t = make_tab("Extract")
-    stego, edk, epass, eqkd, eout = (tk.StringVar() for _ in range(5))
-    eback = tk.StringVar(value="auto")
-    field(t, "Stego file", stego, 0, browse="file")
-    field(t, "Private key (dk)", edk, 1, browse="file")
-    field(t, "Passphrase", epass, 2, secret=True)
-    field(t, "QKD key file (hybrid-qkdsim only)", eqkd, 3, browse="file")
-    field(t, "Output file (optional)", eout, 4, browse="file", save=True)
-    ttk.Label(t, text="Back-end").grid(row=5, column=0, sticky="w", pady=3)
-    ttk.Combobox(t, textvariable=eback, values=list(facade.BACKENDS),
-                 state="readonly", width=14).grid(row=5, column=1, sticky="w", padx=4)
-    e_status = status_box(t, 7)
-    ttk.Button(t, text="Extract file",
-               command=lambda: show(e_status, run_extract(stego.get(), edk.get(), epass.get(),
-                                                          eqkd.get(), eout.get(), eback.get()))
-               ).grid(row=6, column=0, sticky="w", pady=6)
-    return nb
+    panel = gui_real.Embedded(parent, notebook)
+    return notebook if notebook is not None else panel
 
 
 def _selftest():
@@ -243,12 +140,8 @@ def main():
     if "--selftest" in sys.argv:
         _selftest()
         return
-    import tkinter as tk
-    root = tk.Tk()
-    root.title("PQC Stego tool - Keygen / Hide / Extract (MOCK facade)")
-    root.geometry("780x520")
-    build_tabs(root).pack(fill="both", expand=True)
-    root.mainloop()
+    import gui_real
+    gui_real.App().mainloop()
 
 
 if __name__ == "__main__":

@@ -1,11 +1,10 @@
 # Limitations note v2 (Week 5, D5) - state on 16 Dec 2026
 
-1. **Windows only, Python 3.14.** Tests (462 at the last full run), the exe and the clean install are on Windows 10. The Linux runs in the
+1. **Windows only, Python 3.14.** Tests (over 640 at the last full run), the exe and the clean install are on Windows 10. The Linux runs in the
    development notes were extra checks, not the platform.
 2. **Container v1 and v2 exist side by side.** v1 (default) has the plaintext `PQCS` magic and a signature side file. v2 (`--container v2`)
    has no magic, AES-256-GCM and the signature inside the encrypted block.
-3. **v2 key blob is not yet placed by key.** The audio layer still writes it at the first fixed positions; `header_seed(ek)` placement
-   (Yatharth) is pending. So v2 removes the magic value but the position pattern is still a fingerprint.
+3. **v2 key blob placement.** Delivered: the audio layer places the blob at positions from `header_seed(ek)` (point 15). The seed comes from the public receiver key, so this is obfuscation only, not secrecy.
 4. **Key layer v2 is Vaibhav's** (`session_v2.py`, `sender_auth.py`): 32-byte k_aes and 16-byte k_perm per candidate mode, signing keys `.sigvk` / `.sigsk.enc`.
    Container v1 mode still uses the older side-file signature and `sign_keys_v2.py`.
 5. **Signature covers embedded bytes, not the waveform.** Small audio changes that QIM tolerates are not detected. The receiver must get
@@ -30,3 +29,9 @@
 16. **Low-payload policy (V8-4).** At most 50% of the clip capacity may be used (header, signature and payload together). The 50% is a provisional policy value, not a measured optimum; the E5/E9 reruns at several fractions have not been run.
 17. **Reed-Solomon (V8-6) is optional.** `--ecc` (container v2, on both hide and extract) stores header and body with RS(255,223) parity: up to 16 wrong bytes per 255-byte block are corrected, light noise of one sample level is recovered in tests. It costs about 12.5% of the capacity, and the receiver must pass `--ecc` too (it is not signalled in the file, because a flag would be a fingerprint). The keyed **sync marker** is not implemented, so trimming, resampling and MP3 are still not survived.
 18. **Two audio layers.** The tool uses `audio_v2.py` (+ optional `--ecc`). Yatharth's reference layer (`audio_v2_ref.py`: sync marker, always-on RS nsym=16, 30% policy, 44.1 kHz only) is evaluated in E5/E7/E9/E11 but is not plugged into the tool; those results describe the reference layer (`docs/week5/yatharth_audio_status.md`).
+ 
+## Timing scope (added before the final tag) 
+- Pipeline timing (E2, sheets Pipeline and Pipeline_Raw_Trials) was measured on container v1 (CBC + HMAC), not on container v2. Do not quote it as v2 end-to-end timing. 
+- Container timing (E8) is container v2. results/v2/e8_median.csv is pack/unpack only with a stand-in signature field. results/v2/e8_full_median.csv is end-to-end with real ML-DSA signing. 
+- Booked machine: vaibhav-laptop, i5-12450H, 27 Dec 2026. The DELL run of 22 Dec and results/v2/sign_timing_desktop-92f7jh7_20261223.csv are not from the booked machine and are not headline numbers. 
+- Sheets E5, E6, E7, KeyExchange and QBER_Sweep are PRE-V2 and are not v2 results. 

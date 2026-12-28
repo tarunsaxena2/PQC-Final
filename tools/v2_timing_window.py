@@ -4,7 +4,7 @@ r"""D3 - rerun E2 and E8 in a booked timing window and keep the MEDIAN of the re
     python tools\v2_timing_window.py --machine tarun-laptop --median-only     (only recompute medians from results\v2\raw)
 Before starting: close other apps, plug in the charger, set the power plan to High performance. The script checks all
 three and REFUSES to start if one fails (--skip-preflight exists for a dry test only and is written into the output).
-Each repeat runs the FULL harness E2 (no --trials shortcut unless you pass --trials) and e8_roundtrip.py.
+Each repeat runs the FULL harness E2 (no --trials shortcut unless you pass --trials) and experiments\e8_v2_container.py.
 Raw output of every repeat is kept in results\v2\raw. Result: results\v2\e2_<machine>_<date>.json (median of timing
 cells, everything else from repeat 1) and results\v2\e8_median.csv. Timing columns: t_*_ms, *_ms_mean, *_ms_sd, *_std_ms.
 """
@@ -47,7 +47,8 @@ def median_e2(docs):
 
 def median_e8(tables):
     """tables: list of row lists (dicts). Rows matched on (cipher, level, payload_B)."""
-    key = lambda r: (r["cipher"], r["level"], r["payload_B"])  # noqa: E731
+    # rows are matched on every identifying column the CSV has; a CSV without clip / mode / signed (container-only E8) still works
+    key = lambda r: tuple(r.get(c) for c in ("clip", "mode", "cipher", "signed", "level", "payload_B"))  # noqa: E731
     base = tables[0]
     result = []
     for r in base:
@@ -122,6 +123,8 @@ def main(argv=None):
     ap.add_argument("--backend", default="auto")
     ap.add_argument("--median-only", action="store_true")
     ap.add_argument("--skip-preflight", action="store_true")
+    ap.add_argument("--resume", action="store_true",
+                    help="keep raw files of repeats that already finished in results\\v2\\raw (same session, same machine state)")
     a = ap.parse_args(argv)
     if a.runs < 3 and not a.median_only:
         sys.exit("Use at least 3 repeats so that the median means something.")
@@ -138,14 +141,19 @@ def main(argv=None):
             print("WARNING: preflight skipped; this is written into the result and the run is NOT a booked-window run.")
         for i in range(1, a.runs + 1):
             m = "%s-r%d" % (a.machine, i)
-            cmd = [sys.executable, ROOT / "tools" / "harness.py", "--only", "E2", "--machine", m, "--backend", a.backend,
-                   "--force"]
-            if a.trials:
-                cmd += ["--trials", a.trials]
-            run(cmd)
-            newest = sorted((ROOT / "results" / "vaibhav").glob("e2_%s_*.json" % m), key=lambda p: p.stat().st_mtime)[-1]
-            shutil.copy2(newest, RAW / ("e2_r%d.json" % i))
-            run([sys.executable, ROOT / "experiments" / "e8_roundtrip.py", "--out", RAW / ("e8_r%d.csv" % i)])
+            if not (a.resume and (RAW / ("e2_r%d.json" % i)).is_file()):
+                cmd = [sys.executable, ROOT / "tools" / "harness.py", "--only", "E2", "--machine", m, "--backend",
+                       a.backend, "--force"]
+                if a.trials:
+                    cmd += ["--trials", a.trials]
+                run(cmd)
+                newest = sorted((ROOT / "results" / "vaibhav").glob("e2_%s_*.json" % m), key=lambda p: p.stat().st_mtime)[-1]
+                shutil.copy2(newest, RAW / ("e2_r%d.json" % i))
+            if not (a.resume and (RAW / ("e8_r%d.csv" % i)).is_file()):
+                run([sys.executable, ROOT / "experiments" / "e8_v2_container.py", "--out", RAW / ("e8_r%d.csv" % i)])
+            if not (a.resume and (RAW / ("e8full_r%d.csv" % i)).is_file()):
+                # end-to-end E8 on the real facade: real ML-DSA signing, hide / extract through the audio, failure cases
+                run([sys.executable, ROOT / "experiments" / "e8_roundtrip_v2.py", "--out", RAW / ("e8full_r%d.csv" % i)])
     e2s = sorted(RAW.glob("e2_r*.json"))
     e8s = sorted(RAW.glob("e8_r*.csv"))
     if not e2s or not e8s:
@@ -158,6 +166,9 @@ def main(argv=None):
     out = V2 / ("e2_%s_%s.json" % (a.machine, datetime.now().strftime("%Y%m%d")))
     out.write_text(json.dumps(med, indent=2) + "\n", encoding="utf-8")
     write_rows(V2 / "e8_median.csv", median_e8([read_rows(p) for p in e8s]))
+    e8full = sorted(RAW.glob("e8full_r*.csv"))
+    if e8full:
+        write_rows(V2 / "e8_full_median.csv", median_e8([read_rows(p) for p in e8full]))
     print("wrote %s and %s (median of %d runs)" % (out.relative_to(ROOT), "results\\v2\\e8_median.csv", len(docs)))
 
 

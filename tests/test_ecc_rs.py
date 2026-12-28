@@ -72,9 +72,19 @@ def env(tmp_path, monkeypatch):
                   (6000 * np.sin(t / 7.0) + np.random.default_rng(2).normal(0, 300, t.size)).astype(np.int16))
     (tmp_path / "m.txt").write_bytes(SECRET)
 
-    def run(*a):
-        return CLI.main(["--container", "v2"] + [str(x) for x in a])
+    def run(*args):
+        a = [str(x) for x in args]
+        if SIGN.available() and a[0] == "hide":
+            a += ["--sign", str(tmp_path / "alice.sigsk.enc")]
+        if a[0] == "extract":
+            a += ["--pin-store", str(tmp_path / "pins.json"), "--sender", "alice"]
+        return CLI.main(["--container", "v2"] + a)
     assert run("keygen", "--out", tmp_path, "--plain") == 0
+    if SIGN.available():
+        import facade_cv2 as V
+        monkeypatch.setenv(CLI.ENV_SIGN, "signer-pass-1")
+        info = V.sign_keygen_info(tmp_path, "signer-pass-1", "alice")
+        V.pin_add(tmp_path / "pins.json", "alice", info["vk_path"], info["fingerprint"])
     return run, tmp_path
 
 
@@ -106,7 +116,7 @@ def test_light_noise_breaks_plain_but_ecc_recovers(env):
     assert _hide(run, d) == 0
     _noise(d, 1)
     assert _extract(run, d, "n.wav") != 0                       # without ECC the changed bits break authentication
-    assert _hide(run, d, "--ecc") == 0
+    assert _hide(run, d, "--ecc", "--force") == 0
     _noise(d, 1)
     (d / "o.txt").unlink(missing_ok=True)
     assert _extract(run, d, "n.wav", "--ecc") == 0
@@ -125,7 +135,7 @@ def test_ecc_flag_must_match_on_both_sides(env):
 def test_ecc_needs_container_v2(env):
     import tool_cli_v2 as CLI
     run, d = env
-    assert CLI.main(["hide", "--carrier", str(d / "c.wav"), "--file", str(d / "m.txt"), "--ek", str(d / "receiver_768.ek"),
+    assert CLI.main(["--container", "v1", "hide", "--carrier", str(d / "c.wav"), "--file", str(d / "m.txt"), "--ek", str(d / "receiver_768.ek"),
                      "--ecc"]) == 2
 
 
@@ -133,8 +143,8 @@ def test_ecc_needs_container_v2(env):
 def test_ecc_capacity_estimate_is_safe(env):
     import facade_cv2 as V
     run, d = env
-    plain = V.max_payload_bytes(d / "c.wav", 768, "pqc")
-    coded = V.max_payload_bytes(d / "c.wav", 768, "pqc", ecc=True)
+    plain = V.max_payload_bytes(d / "c.wav", 768, "pqc", signed=True)
+    coded = V.max_payload_bytes(d / "c.wav", 768, "pqc", ecc=True, signed=True)
     assert 0 < coded < plain
     (d / "big.bin").write_bytes(os.urandom(coded))
     assert run("hide", "--carrier", d / "c.wav", "--file", d / "big.bin", "--ek", d / "receiver_768.ek", "--out", d / "b.wav", "--ecc") == 0

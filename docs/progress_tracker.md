@@ -1,3 +1,5 @@
+> **Archived.** This table is the Week 1 to 4 plan as it stood in December. The status words below are not maintained any more. Current state: run `python scripts\readiness_v2.py` and read `docs/week5/remaining_by_member.md`.
+
 # Progress tracker: Tarun's 20 tasks (plan v7)
 
 Status words: PUSHED = in your branch. READY = files made, you must run, check and commit. BLOCKED = needs others. TODO = not started.

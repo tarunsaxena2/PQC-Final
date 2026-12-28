@@ -46,6 +46,14 @@ def test_keygen_hide_extract_through_the_gui(app, files):
     app.v["kg_pass2"].set(PW)
     app.run_keygen()
     assert app.v["status"].get().startswith("OK") and app.v["kg_pass"].get() == ""        # passphrase cleared
+    app.v["sk_pass"].set(PW)
+    app.v["sk_pass2"].set(PW)
+    app.run_sign_keygen()
+    app.v["pin_store"].set(str(files / "pins.json"))
+    app.v["pin_fp"].set(app.log.get("1.0", "end").split("in person): ")[1].split()[0])
+    app.run_pin()
+    assert app.v["status"].get().startswith("OK")
+    app.v["hy_signpass"].set(PW)
     app.v["hy_carrier"].set(str(files / "c.wav"))
     app.v["hy_file"].set(str(files / "m.txt"))
     app.v["hy_out"].set(str(files / "s.wav"))
@@ -62,6 +70,9 @@ def test_keygen_hide_extract_through_the_gui(app, files):
     app.run_extract()
     assert app.v["status"].get().startswith("OK")
     assert (files / "o.txt").read_bytes() == (files / "m.txt").read_bytes()
+    app.v["ex_pass"].set(PW)
+    app.run_extract()                                                              # output exists: refused
+    assert "output file exists" in app.v["status"].get()
 
 
 def test_errors_are_shown_not_raised(app, files):

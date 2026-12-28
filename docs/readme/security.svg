@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="150" viewBox="0 0 900 150" role="img" aria-label="Security checks: real liboqs, tamper-proof, detectable by steganalysis, passphrase is the weakest link">
+<style>
+  text { font-family: "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; }
+  .i { font-size: 24px; } .t { font-size: 16.5px; font-weight: 800; } .d { font-size: 13px; fill: #3f3d63; }
+  .card { animation: rise .7s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+</style>
+<g class="card" style="animation-delay:0.00s"><rect x="4" y="6" width="214" height="138" rx="16" fill="#eff6ff" stroke="#2563eb" stroke-opacity=".35"/><rect x="22" y="6" width="178" height="5" rx="2.5" fill="#2563eb"/><text class="i" x="22" y="50">🧬</text><text class="t" x="22" y="82" fill="#2563eb">Real liboqs</text><text class="d" x="22" y="108">ML-KEM sizes match FIPS 203</text><text class="d" x="22" y="127">3 back-ends agree</text></g>
+<g class="card" style="animation-delay:0.15s"><rect x="230" y="6" width="214" height="138" rx="16" fill="#f0fdfa" stroke="#0d9488" stroke-opacity=".35"/><rect x="248" y="6" width="178" height="5" rx="2.5" fill="#0d9488"/><text class="i" x="248" y="50">🛡️</text><text class="t" x="248" y="82" fill="#0d9488">Tamper-proof</text><text class="d" x="248" y="108">120 attack trials,</text><text class="d" x="248" y="127">0 wrong plaintexts</text></g>
+<g class="card" style="animation-delay:0.30s"><rect x="456" y="6" width="214" height="138" rx="16" fill="#fff1f2" stroke="#e11d48" stroke-opacity=".35"/><rect x="474" y="6" width="178" height="5" rx="2.5" fill="#e11d48"/><text class="i" x="474" y="50">🔍</text><text class="t" x="474" y="82" fill="#e11d48">Detectable</text><text class="d" x="474" y="108">ML steganalysis finds</text><text class="d" x="474" y="127">the embedding (AUC ≈ 1.0)</text></g>
+<g class="card" style="animation-delay:0.45s"><rect x="682" y="6" width="214" height="138" rx="16" fill="#fffbeb" stroke="#d97706" stroke-opacity=".35"/><rect x="700" y="6" width="178" height="5" rx="2.5" fill="#d97706"/><text class="i" x="700" y="50">🔑</text><text class="t" x="700" y="82" fill="#d97706">Weakest link</text><text class="d" x="700" y="108">a short passphrase</text><text class="d" x="700" y="127">use 12+ characters</text></g>
+</svg>

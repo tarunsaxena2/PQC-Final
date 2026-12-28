@@ -106,7 +106,7 @@ def test_light_noise_breaks_plain_but_ecc_recovers(env):
     assert _hide(run, d) == 0
     _noise(d, 1)
     assert _extract(run, d, "n.wav") != 0                       # without ECC the changed bits break authentication
-    assert _hide(run, d, "--ecc") == 0
+    assert _hide(run, d, "--ecc", "--force") == 0
     _noise(d, 1)
     (d / "o.txt").unlink(missing_ok=True)
     assert _extract(run, d, "n.wav", "--ecc") == 0
@@ -125,7 +125,7 @@ def test_ecc_flag_must_match_on_both_sides(env):
 def test_ecc_needs_container_v2(env):
     import tool_cli_v2 as CLI
     run, d = env
-    assert CLI.main(["hide", "--carrier", str(d / "c.wav"), "--file", str(d / "m.txt"), "--ek", str(d / "receiver_768.ek"),
+    assert CLI.main(["--container", "v1", "hide", "--carrier", str(d / "c.wav"), "--file", str(d / "m.txt"), "--ek", str(d / "receiver_768.ek"),
                      "--ecc"]) == 2
 
 

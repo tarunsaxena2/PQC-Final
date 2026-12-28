@@ -90,7 +90,7 @@ def test_pin_add_wrong_fingerprint_and_v1_refusal(env):
     assert run("pin-add", "--store", d / "pins.json", "--name", "carol", "--vk", carol["vk_path"],
                "--fingerprint", "0000-0000-0000-0000-0000-0000-0000-0000") == 4
     assert "carol" not in V.PinStore(d / "pins.json").names()
-    assert CLI.main(["pin-add", "--store", str(d / "pins.json"), "--name", "x", "--vk", str(carol["vk_path"]),
+    assert CLI.main(["--container", "v1", "pin-add", "--store", str(d / "pins.json"), "--name", "x", "--vk", str(carol["vk_path"]),
                      "--fingerprint", "x"]) == 2
 
 
@@ -198,7 +198,7 @@ def test_keygen_plain_and_other_levels(env):
 
 def test_v1_keygen_default_unchanged(tmp_path, monkeypatch):
     monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
-    assert CLI.main(["keygen", "--out", str(tmp_path)]) == 0
+    assert CLI.main(["--container", "v1", "keygen", "--out", str(tmp_path)]) == 0
     assert (tmp_path / "receiver_768.ek").exists()                    # container v1 path keeps plain keys
 
 

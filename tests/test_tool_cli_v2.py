@@ -31,7 +31,7 @@ def env(request, tmp_path, monkeypatch):
     pre = ["--mock"] if request.param == "mock" else []
 
     def run(*args):
-        return CLI.main(pre + [str(a) for a in args])
+        return CLI.main(["--container", "v1"] + pre + [str(a) for a in args])
     assert run("keygen", "--out", tmp_path) == 0
     assert run("sign-keygen", "--out", tmp_path) == 0
     return run, tmp_path

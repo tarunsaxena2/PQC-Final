@@ -1,4 +1,5 @@
 """Every page of the final dashboard runs, and the v2 page really hides, extracts, signs and refuses attacks."""
+import sys
 from pathlib import Path
 
 import pytest
@@ -102,6 +103,10 @@ def test_hide_page_offers_techniques_and_uses_the_chosen_one(backend):
 
 
 def test_old_hide_page_also_offers_techniques():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "code"))
+    from key_layer import signing as SIGN
+    if not SIGN.available():
+        pytest.skip("needs liboqs")
     at = go("Hide")
     at.radio(key="hide_view").set_value(at.radio(key="hide_view").options[1]).run()
     assert "liboqs (headline result)" in list(at.sidebar.selectbox(key="v1_backend").options)

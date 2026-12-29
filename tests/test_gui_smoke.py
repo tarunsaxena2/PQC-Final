@@ -12,6 +12,7 @@ from scipy.io import wavfile  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 import gui_real as G  # noqa: E402
+from key_layer import signing as SIGN  # noqa: E402
 
 PW = "gui-test-passphrase"
 
@@ -40,6 +41,7 @@ def test_four_tabs_and_banner(app):
     assert "back-end" in app.v["banner"].get() and "pure-python" in app.v["banner"].get()
 
 
+@pytest.mark.skipif(not SIGN.available(), reason="needs liboqs with ML-DSA-65")
 def test_keygen_hide_extract_through_the_gui(app, files):
     app.v["kg_out"].set(str(files / "k"))
     app.v["kg_pass"].set(PW)

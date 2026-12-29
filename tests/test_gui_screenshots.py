@@ -9,8 +9,10 @@ tk = pytest.importorskip("tkinter")
 PIL = pytest.importorskip("PIL")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 import gui_screenshots as S  # noqa: E402
+from key_layer import signing as SIGN  # noqa: E402
 
 
+@pytest.mark.skipif(not SIGN.available(), reason="needs liboqs with ML-DSA-65")
 def test_screenshots_are_taken_without_input(tmp_path):
     try:
         files = S.capture_all(tmp_path, with_benchmark=False, backend="pure-python")

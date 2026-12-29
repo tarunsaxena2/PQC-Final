@@ -1,0 +1,4 @@
+﻿ clip  capacity B  10% limit B  header+body coded  file room (header 1088 + overhead assumed 4500 B)
+ 20 s       51660         5166               3918  body raw max about 3426 B
+ 60 s      154980        15498              14250  body raw max about 12461 B
+The tool's body = signature + container + GCM + replay fields. Compare 'body raw max' with that real size.

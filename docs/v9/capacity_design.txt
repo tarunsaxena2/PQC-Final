@@ -1,0 +1,11 @@
+﻿fixed overhead assumed: 4465 B
+
+  clip  capacity B  limit  limit B  file B ECC off  file B ECC on
+  20 s       51660     5%     2583         NO ROOM        NO ROOM
+  20 s       51660    10%     5166             701             29
+  60 s      154980     5%     7749            3284           2292
+  60 s      154980    10%    15498           11033           9081
+  90 s      232500     5%    11625            7160           5688
+  90 s      232500    10%    23250           18785          15841
+
+Current code: MAX_EMBED_FRACTION = 0.5 in code/audio_layer/audio_v2.py (provisional).

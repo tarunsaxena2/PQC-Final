@@ -76,7 +76,7 @@ def test_errors_exit_2_without_output_or_traceback(tmp_path, carrier):
     r = run("extract", "--stego", tmp_path / "s.wav", "--dk", dk, "--out", tmp_path / "o.txt", pw="wrong-passphrase-1")
     assert r.returncode == 2 and "Wrong passphrase" in r.stderr and "Traceback" not in r.stderr and not (tmp_path / "o.txt").exists()
     r = run("keygen", "--out", tmp_path / "k2", pw="short")
-    assert r.returncode == 2 and "at least 8" in r.stderr
+    assert r.returncode == 2 and "at least 12" in r.stderr
     r = run("hide", "--carrier", tmp_path / "missing.wav", "--file", tmp_path / "msg.txt", "--ek", ek)
     assert r.returncode == 2 and "carrier not found" in r.stderr
 

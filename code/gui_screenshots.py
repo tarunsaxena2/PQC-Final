@@ -91,6 +91,12 @@ def capture_all(out_dir, with_benchmark=True, backend="auto"):
         app.v["pin_fp"].set(app.log.get("1.0", "end").split("in person): ")[1].split()[0])
         app.run_pin()
 
+        rid = G.F.sign_keygen_info(str(work / "keys"), PASSPHRASE, "receiver_id")     # v9 F-04
+        G.F.pin_add(str(work / "keys" / "receiver_pins.json"), "receiver", rid["vk_path"], rid["fingerprint"])
+        G.F.sign_ek(app.v["hy_ek"].get(), rid["sk_path"], PASSPHRASE)
+        app.v["hy_rpins"].set(str(work / "keys" / "receiver_pins.json"))
+        app.v["hy_receiver"].set("receiver")
+
         app.select_tab("Hide")
         app.v["hy_signpass"].set(PASSPHRASE)
         app.v["hy_carrier"].set(str(carrier))

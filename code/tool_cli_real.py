@@ -7,7 +7,7 @@ r"""Command-line tool (real): keygen, hide, extract, capacity, backends, qkd-key
     python code\tool_cli_real.py capacity --carrier audio\carriers\speech1.wav
     python code\tool_cli_real.py qkd-keyfile --out sim_qkd.key          (simulated QKD key: a SIMULATION)
     python code\tool_cli_real.py selftest
-The passphrase (at least 8 characters) is asked with a hidden prompt, never taken from the command line. For scripts
+The passphrase (at least 12 characters for new keys) is asked with a hidden prompt, never taken from the command line. For scripts
 and tests only, set the environment variable PQC_STEGO_PASSPHRASE. Exit codes: 0 ok, 1 cancelled, 2 error.
 """
 import argparse
@@ -31,7 +31,7 @@ def ask_passphrase(confirm=False):
     if env:
         return env
     try:
-        p = getpass.getpass("Passphrase (at least 8 characters): ")
+        p = getpass.getpass("Passphrase (new keys need at least 12 characters): ")
         if confirm and getpass.getpass("Repeat passphrase: ") != p:
             raise F.FacadeError("The two passphrases differ.")
         return p

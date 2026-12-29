@@ -32,7 +32,7 @@ class Core:
         self.interactive = interactive
         self.v = {k: tk.StringVar(self, value=val) for k, val in dict(
             sk_name="sender", sk_pass="", sk_pass2="", pin_store=str(Path("keys") / "pins.json"), pin_vk="", pin_fp="",
-            pin_name="sender", hy_sign="", hy_signpass="", ex_ek="", ex_pins=str(Path("keys") / "pins.json"),
+            pin_name="sender", hy_rpins=str(Path("keys") / "receiver_pins.json"), hy_receiver="receiver", hy_sign="", hy_signpass="", ex_ek="", ex_pins=str(Path("keys") / "pins.json"),
             ex_sender="sender",
             backend="auto", kg_level="768", kg_out="keys", kg_pass="", kg_pass2="", hy_carrier="", hy_file="", hy_ek="",
             hy_level="768", hy_mode="auto", hy_qkd="", hy_out="", ex_stego="", ex_dk="", ex_qkd="", ex_out="",
@@ -77,7 +77,7 @@ class Core:
     def _tab_keygen(self, f):
         self._row(f, 0, "Security level", "kg_level", values=LEVELS)
         self._row(f, 1, "Output folder", "kg_out", browse="dir")
-        self._row(f, 2, "Passphrase (min 8 chars)", "kg_pass", show="*")
+        self._row(f, 2, "Passphrase (min 12 chars)", "kg_pass", show="*")
         self._row(f, 3, "Repeat passphrase", "kg_pass2", show="*")
         ttk.Checkbutton(f, text="Hybrid X25519 + ML-KEM-768 key pair (level 768)", variable=self.kg_hybrid).grid(row=4, column=1, sticky="w")
         ttk.Button(f, text="Generate keys", command=self.run_keygen).grid(row=5, column=1, sticky="w", pady=4)
@@ -92,6 +92,8 @@ class Core:
         self._row(f, 14, "Sender name", "pin_name")
         self._row(f, 15, "Pin store (pins.json)", "pin_store")
         ttk.Button(f, text="Pin sender", command=self.run_pin).grid(row=16, column=1, sticky="w", pady=4)
+        ttk.Button(f, text="Sign my public key", command=self.run_sign_ek).grid(row=17, column=1, sticky="w", pady=4)
+        ttk.Label(f, text="Uses the .ek on the Hide tab and the signing key and passphrase above.").grid(row=18, column=0, columnspan=3, sticky="w")
 
     def _tab_hide(self, f):
         self._row(f, 0, "Carrier (16-bit mono WAV)", "hy_carrier", browse="open")
@@ -103,6 +105,8 @@ class Core:
         self._row(f, 6, "Output stego WAV", "hy_out", browse="save")
         self._row(f, 7, "Signing key (.sigsk.enc)", "hy_sign", browse="open")
         self._row(f, 10, "Signing passphrase", "hy_signpass", show="*")
+        self._row(f, 8, "Receiver pin store", "hy_rpins", browse="open")
+        self._row(f, 9, "Pinned receiver name", "hy_receiver")
         ttk.Label(f, textvariable=self.v["info"], foreground="#444").grid(row=11, column=0, columnspan=3, sticky="w", pady=4)
         ttk.Button(f, text="Hide file", command=self.run_hide).grid(row=12, column=1, sticky="w", pady=8)
 
@@ -214,6 +218,17 @@ class Core:
         except (R.FacadeError, ValueError, OSError) as exc:
             self.fail(str(exc))
 
+    def run_sign_ek(self):
+        try:
+            key = Path(self.v["kg_out"].get()) / (self.v["sk_name"].get() + ".sigsk.enc")
+            out = F.sign_ek(self.v["hy_ek"].get(), str(key), self.v["sk_pass"].get())
+            self.ok("receiver key signed: %s" % out)
+        except (R.FacadeError, ValueError, OSError) as exc:
+            self.fail(str(exc))
+        finally:
+            self.v["sk_pass"].set("")
+            self.v["sk_pass2"].set("")
+
     def run_keygen(self):
         try:
             if self.v["kg_pass"].get() != self.v["kg_pass2"].get():
@@ -235,6 +250,8 @@ class Core:
         try:
             if not self.v["hy_sign"].get():
                 raise R.FacadeError("Choose your signing key: every file must be signed.")
+            if not (self.v["hy_rpins"].get() and self.v["hy_receiver"].get()):
+                raise R.FacadeError("Verify the receiver: give the receiver pin store and name.")
             carrier = Path(self.v["hy_carrier"].get())
             out = self.v["hy_out"].get() or str(carrier.with_name(carrier.stem + "_stego.wav"))
             if not self.may_write(out):
@@ -242,7 +259,8 @@ class Core:
             r = F.hide(str(carrier), self.v["hy_file"].get(), self.v["hy_ek"].get(), int(self.v["hy_level"].get()),
                        self.mode(), qkd_key_file=self.v["hy_qkd"].get() or None, out=out,
                        backend=self.v["backend"].get(), sign_key=self.v["hy_sign"].get(),
-                       sign_passphrase=self.v["hy_signpass"].get())
+                       sign_passphrase=self.v["hy_signpass"].get(),
+                       receiver_pins=self.v["hy_rpins"].get(), receiver=self.v["hy_receiver"].get())
             self.v["ex_stego"].set(str(r.stego))
             self.ok("signed stego file written: %s" % r.stego)
         except (R.FacadeError, ValueError, OSError) as exc:

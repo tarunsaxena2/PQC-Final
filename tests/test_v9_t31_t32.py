@@ -43,7 +43,10 @@ def test_t31_default_command_writes_v2(files, monkeypatch):
     assert run("pin-add", "--store", d / "pins.json", "--name", "alice", "--vk", info["vk_path"],
                "--fingerprint", info["fingerprint"]) == 0
     ek, dk = next(d.glob("*.ek")), next(d.glob("*.dk.enc"))
-    assert run("hide", "--carrier", d / "c.wav", "--file", d / "m.txt", "--ek", ek,
+    rid = V.sign_keygen_info(d, PW, "rid")
+    V.pin_add(d / "rpins.json", "bob", rid["vk_path"], rid["fingerprint"])
+    V.sign_ek(ek, rid["sk_path"], PW)
+    assert run("hide", "--receiver-pins", d / "rpins.json", "--receiver", "bob", "--carrier", d / "c.wav", "--file", d / "m.txt", "--ek", ek,
                "--sign", info["sk_path"], "--out", d / "s.wav") == 0
     assert not (d / "s.wav.sig").exists()             # v1 writes a side-file signature, v2 does not
     out = V.extract(d / "s.wav", dk, PW, ek=ek, verify=True, pin_store=d / "pins.json",
@@ -85,6 +88,11 @@ def test_t32_gui_tabs_call_the_real_facade(files, monkeypatch):
         put(pin_store=d / "pins.json", pin_fp=app.log.get("1.0", "end").split("in person): ")[1].split()[0])
         app.run_pin()
         put(hy_carrier=d / "c.wav", hy_file=d / "m.txt", hy_out=d / "s.wav", hy_signpass=PW)
+        from key_layer.sender_auth import PinStore, generate_sender_keys   # not the spied facade calls
+        rid = generate_sender_keys(d, PW, basename="rid")
+        PinStore(d / "rpins.json").add("bob", rid["vk_path"], rid["fingerprint"])
+        V.sign_ek(app.v["hy_ek"].get(), rid["sk_path"], PW)
+        put(hy_rpins=d / "rpins.json", hy_receiver="bob")
         app.run_hide()
         put(ex_pass=PW, ex_out=d / "o.txt")
         app.run_extract()

@@ -189,7 +189,8 @@ def max_payload_bytes(carrier, level, mode, gcm=False):
 
 def keygen(level, out_dir, passphrase, backend="auto", hybrid=False):
     _check_level(level)
-    check_passphrase(passphrase)
+    if not isinstance(passphrase, str) or len(passphrase) < 12:      # F-05: new keys; old keys still open
+        raise WeakPassphraseError("The passphrase must be at least 12 characters.")
     backend = normalize_backend(backend)
     base = "receiver_%d%s" % (level, "_hybrid" if hybrid else "")
     try:

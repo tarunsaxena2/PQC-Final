@@ -1,4 +1,4 @@
-"""Back-end selector (Week 2 Day 1). liboqs first, then pure-Python.
+"""Back-end selector (Week 2 Day 1). liboqs by default; no silent fallback (Week 6, F-13).
 
 OpenSSL (cryptography wheel) is available for ML-KEM-768/1024 but is only used when
 asked for by name, because its dk is a 64-byte seed, not the FIPS 203 dk the other two use.
@@ -18,7 +18,7 @@ DK_SEED = 1   # 64-byte seed (OpenSSL / cryptography wheel)
 DK_HYBRID_FIPS = 2   # hybrid-x25519 blob: FIPS 203 dk + 32-byte X25519 private key
 DK_HYBRID_SEED = 3   # hybrid-x25519 blob: 64-byte seed + 32-byte X25519 private key (OpenSSL)
 
-AUTO_ORDER = ("liboqs", "pure-python")          # OpenSSL only on request
+AUTO_ORDER = ("liboqs",)     # F-13: no silent fallback; OpenSSL and pure-Python only on request
 ALL_NAMES = ("liboqs", "openssl", "pure-python")
 _MODULES = {"liboqs": "liboqs_backend", "openssl": "openssl_backend", "pure-python": "pure_backend"}
 _LEVELS = {"liboqs": (512, 768, 1024), "openssl": (768, 1024), "pure-python": (512, 768, 1024)}
@@ -77,7 +77,7 @@ def available_backends() -> dict:
 
 
 def select_backend(name: str = "auto", level: int = 768) -> Backend:
-    """name: 'auto' (liboqs, then pure-Python), or 'liboqs' / 'openssl' / 'pure-python'."""
+    """name: 'auto' (liboqs only), or 'liboqs' / 'openssl' / 'pure-python'."""
     check_level(level)
     if name in (None, "auto"):
         for n in AUTO_ORDER:
@@ -87,7 +87,7 @@ def select_backend(name: str = "auto", level: int = 768) -> Backend:
                 continue
             if level in b.levels:
                 return b
-        raise KeyLayerError("no ML-KEM back-end is available")
+        raise KeyLayerError("liboqs is not available; install it, or ask for another back-end with --backend")
     try:
         b = _probe(name)
     except KeyLayerError:

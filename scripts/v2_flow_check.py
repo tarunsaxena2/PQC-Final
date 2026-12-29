@@ -74,7 +74,15 @@ def main():
         rc, out = run(cli + ["pin-add", "--store", str(tmp / "pins.json"), "--name", "alice",
                              "--vk", str(tmp / "tx" / "alice.sigvk"), "--fingerprint", fps["alice"]])
         check("pin-add alice", rc == 0, out)
-        h = ["hide", "--carrier", str(tmp / "c.wav"), "--file", str(tmp / "s.txt"), "--ek", str(ek)]
+        rc, out = run(cli + ["sign-keygen", "--out", str(tmp / "rx"), "--name", "bob"])
+        m = re.search(r"Fingerprint:\s*([0-9a-f-]+)", out)
+        check("receiver identity key", rc == 0 and m, out)
+        rc, out = run(cli + ["pin-add", "--store", str(tmp / "rpins.json"), "--name", "bob",
+                             "--vk", str(tmp / "rx" / "bob.sigvk"), "--fingerprint", m.group(1) if m else ""])
+        check("pin-add bob", rc == 0, out)
+        rc, out = run(cli + ["sign-ek", "--ek", str(ek), "--sign", str(tmp / "rx" / "bob.sigsk.enc")])
+        check("sign-ek", rc == 0, out)
+        h = ["hide", "--receiver-pins", str(tmp / "rpins.json"), "--receiver", "bob", "--carrier", str(tmp / "c.wav"), "--file", str(tmp / "s.txt"), "--ek", str(ek)]
         x = ["extract", "--dk", str(dk), "--ek", str(ek), "--ct-file", str(tmp / "ct.bin")]
         pin = ["--pin-store", str(tmp / "pins.json"), "--sender", "alice"]      # v9: always required in v2
         sign = ["--sign", str(tmp / "tx" / "alice.sigsk.enc")]
@@ -92,10 +100,10 @@ def main():
         check("signed by someone else -> exit 3, no output file", rc == 0 and rc2 == 3 and not (tmp / "o3.txt").exists(), out + out2)
         rc, out = run(cli + x[:-1] + [str(tmp / "missing.bin")] + pin + ["--stego", str(tmp / "st.wav"), "--out", str(tmp / "o4.txt")])
         check("missing ct file -> exit 5", rc == 5, out)
-        rc, out = run(cli + ["hide", "--carrier", str(tmp / "stereo.wav"), "--file", str(tmp / "s.txt"), "--ek", str(ek)] + sign + [
+        rc, out = run(cli + ["hide", "--receiver-pins", str(tmp / "rpins.json"), "--receiver", "bob", "--carrier", str(tmp / "stereo.wav"), "--file", str(tmp / "s.txt"), "--ek", str(ek)] + sign + [
                              "--ct-file", str(tmp / "ct5.bin"), "--out", str(tmp / "st5.wav")])
         check("stereo carrier -> exit 6", rc == 6, out)
-        rc, out = run(cli + ["hide", "--carrier", str(tmp / "c.wav"), "--file", str(tmp / "big.bin"), "--ek", str(ek)] + sign + [
+        rc, out = run(cli + ["hide", "--receiver-pins", str(tmp / "rpins.json"), "--receiver", "bob", "--carrier", str(tmp / "c.wav"), "--file", str(tmp / "big.bin"), "--ek", str(ek)] + sign + [
                              "--ct-file", str(tmp / "ct6.bin"), "--out", str(tmp / "st6.wav")])
         check("payload too large -> exit 7", rc == 7, out)
         rc, out = run(cli + h + sign + ["--ecc", "--ct-file", str(tmp / "ct7.bin"), "--out", str(tmp / "st7.wav")])

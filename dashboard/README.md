@@ -8,7 +8,7 @@ If streamlit or plotly has no wheel for your Python 3.14.x, skip the dashboard; 
 
     streamlit run dashboard\stego_app.py
 
-See START_HERE.md.
+See the README.md in the project root.
 
 
 ### Pages (stego_app.py): one final dashboard

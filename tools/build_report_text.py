@@ -41,7 +41,7 @@ e5s, e5t, e7, e9 = (read_csv(n) for n in ("e5_summary.csv", "e5_results.csv", "e
 e11p = RESULTS / "e11_results.json"
 e10p = ROOT / "docs" / "v8" / "e10_status.md"
 if not (e5s and e5t and e7 and e9 and e11p.exists()):
-    sys.exit("Day 4 result files are missing or empty. Run run_all_v8_day4.ps1 first.")
+    sys.exit("Day 4 result files are missing or empty. See archive/run_all_v8_day4.ps1 for how they were made.")
 e11 = json.loads(e11p.read_text(encoding="utf-8"))
 e10 = e10p.read_text(encoding="utf-8").strip() if e10p.exists() else "E10 status note missing (run Day 4 Step 7)."
 

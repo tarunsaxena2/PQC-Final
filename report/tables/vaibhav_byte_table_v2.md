@@ -34,18 +34,18 @@ Percentages are of the 51,652 B capacity of a 20 s clip. Reed-Solomon parity and
 
 | Scheme | back-end | keygen ms | encaps ms | decaps ms | total ms (mean +- sd) | trials |
 |---|---|---|---|---|---|---|
-| ML-KEM-512 | liboqs | 0.119 | 0.148 | 0.185 | 0.453 +- 0.032 | 30 |
-| ML-KEM-768 | liboqs | 0.177 | 0.226 | 0.246 | 0.649 +- 0.109 | 30 |
-| ML-KEM-1024 | liboqs | 0.245 | 0.285 | 0.335 | 0.866 +- 0.047 | 30 |
-| X25519+ML-KEM-768 | liboqs | 0.203 | 0.258 | 0.293 | 0.754 +- 0.011 | 30 |
-| Hybrid(ML-KEM-768+BB84-sim) | liboqs | 0.192 | 0.206 | 0.253 | 1.497 +- 0.252 | 30 |
+| ML-KEM-512 | liboqs | 0.113 | 0.137 | 0.168 | 0.418 +- 0.020 | 30 |
+| ML-KEM-768 | liboqs | 0.169 | 0.206 | 0.235 | 0.610 +- 0.041 | 30 |
+| ML-KEM-1024 | liboqs | 0.245 | 0.280 | 0.322 | 0.846 +- 0.027 | 30 |
+| X25519+ML-KEM-768 | liboqs | 0.202 | 0.266 | 0.302 | 0.770 +- 0.026 | 30 |
+| Hybrid(ML-KEM-768+BB84-sim) | liboqs | 0.181 | 0.204 | 0.244 | 1.420 +- 0.228 | 30 |
 
 ## ML-DSA timing rows (liboqs, from the rerun)
 
 | Algorithm | keygen ms | sign ms | verify ms | signature B | trials |
 |---|---|---|---|---|---|
-| ML-DSA-44 | 0.290 | 1.227 | 0.376 | 2420 | 30 |
-| ML-DSA-65 | 0.501 | 2.168 | 0.573 | 3309 | 30 |
-| ML-DSA-87 | 0.772 | 2.299 | 0.880 | 4627 | 30 |
+| ML-DSA-44 | 0.270 | 1.271 | 0.351 | 2420 | 30 |
+| ML-DSA-65 | 0.465 | 1.888 | 0.527 | 3309 | 30 |
+| ML-DSA-87 | 0.730 | 2.511 | 0.829 | 4627 | 30 |
 
-Machine: 12th Gen Intel(R) Core(TM) i5-12450H, 8 cores, 15.73 GiB; Windows-11-10.0.26300-SP0; Python 3.14.5; liboqs 0.16.0; cryptography 50.0.2; power plan High performance; run 2026-12-16 17:21:53.
+Machine: 12th Gen Intel(R) Core(TM) i5-12450H, 8 cores, 15.73 GiB; Windows-11-10.0.26300-SP0; Python 3.14.5; liboqs 0.16.0; cryptography 50.0.2; power plan High performance; run 2026-12-29 13:11:30.

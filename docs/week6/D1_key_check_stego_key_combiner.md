@@ -43,4 +43,4 @@ New keys need a 12-character passphrase and use scrypt N = 2^17; old key files s
 | Member | Date | Comment |
 |---|---|---|
 | Yatharth Raghuvanshi | | |
-| Tarun Saxena | | |
+| Tarun Saxena | 2026-12-29 | Approved. Minor: unpinned receiver error says "sender"; short passphrase gives exit 2 in keygen but 4 in sign-keygen. F-11 still open. |

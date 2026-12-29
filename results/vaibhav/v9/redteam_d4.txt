@@ -1,0 +1,11 @@
+PASS     genuine hide works
+PASS     swapped receiver key is refused, no file
+PASS     swapped key with the real signature is refused
+PASS     hide without receiver check is refused
+PASS     genuine extract works
+PASS     clean audio gives a clean error
+PASS     old v1 file is not accepted by v2
+PASS     extract without pinned sender is refused
+PASS     11-character passphrase refused at keygen
+PASS     no passphrase or payload in any console output
+10 checks, 0 findings

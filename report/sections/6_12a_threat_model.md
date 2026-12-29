@@ -83,10 +83,29 @@ Each key comes from its own HKDF label (encryption, permutation, MAC, and two re
 the key size bound into every label. Every message uses a fresh KEM encapsulation, so each message has its own key and a repeated
 GCM nonce cannot occur in practice; 300 packed messages gave 300 different nonces (`tests/test_v8_key_reuse.py`).
 
-## 6.12a.5 Remaining limits (stated, not hidden)
+## 6.12a.5 Receiver key check (version 3)
+
+Sender authentication protects the receiver. The sender also needs to know that the public key belongs to the intended
+receiver, because a substituted key would let an attacker read the message. The receiver signs the public key file with a
+long-term ML-DSA-65 identity key. The sender pins the matching verification key after comparing its fingerprint over a
+trusted channel, and the command-line tool and GUI verify the signature before any encapsulation. A swapped key, a swapped
+signature, a missing signature or an unpinned name stops the operation and writes no file (`tests/test_v9_t22_t24.py`).
+
+The hybrid combiner now also hashes both ciphertexts and both receiver public keys. New key files need a passphrase of at
+least 12 characters and use scrypt with N = 2^17. The default back-end is liboqs, with no silent fallback.
+
+## 6.12a.6 Replay
+
+A valid signed file that is sent a second time is still accepted. A signed timestamp, a message ID and a list of seen IDs
+(F-08) are planned and are **not yet implemented**.
+
+## 6.12a.7 Remaining limits (stated, not hidden)
 
 * **The trusted-channel step is part of the security.** If the receiver pins a fingerprint that an attacker supplied, the attacker
   is "Alice". Authentication moves the trust to one fingerprint comparison; it does not remove it.
+* **The receiver check is a tool rule.** It is enforced by the v2 command line and the Tk GUI, not by the dashboard, the
+  benchmark scripts or the legacy v1 container. A receiver key signature has no expiry.
+* **Header position.** It is still derived from the receiver's public key. A secret stego key is designed but not yet used.
 * **A stolen signing key is a stolen identity.** There is no revocation: a pin is removed by hand. The signing-key file is
   passphrase-protected, and a weak passphrase weakens it.
 * **The signature costs payload space** (6.41 % of a 20 s clip with ML-DSA-65), on top of the header, and Reed-Solomon parity.

@@ -304,7 +304,7 @@ python code\tool_cli_v2.py --container v2 extract --stego stego.wav --dk keys\re
 python code\tool_cli_v2.py capacity --carrier audio\carriers\speech1.wav
 ```
 
-Without the two environment variables the passphrase is asked with a hidden prompt (at least 8 characters). `keygen` makes the hybrid
+Without the two environment variables the passphrase is asked with a hidden prompt (new keys need at least 12 characters). `keygen` makes the hybrid
 X25519 + ML-KEM-768 pair by default; add `--plain` for the classical ML-KEM pair (then the files are `receiver_768.*`).
 
 | Option | What it does |

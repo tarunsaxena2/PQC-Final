@@ -17,8 +17,8 @@ from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 from key_layer import signing as S
 
 VK_MAGIC, SK_MAGIC, VERSION = b"PQVK", b"PQSK", 1
-LOG2N = 15
-MIN_PASSPHRASE = 8
+LOG2N = 17
+MIN_PASSPHRASE = 12
 
 
 class SignKeyError(Exception):

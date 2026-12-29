@@ -50,11 +50,11 @@ def _ask(env, prompt, confirm=False):
 
 
 def ask_passphrase(confirm=False):
-    return _ask(ENV_PASSPHRASE, "Passphrase (at least 8 characters): ", confirm)
+    return _ask(ENV_PASSPHRASE, "Passphrase (new keys need at least 12 characters): ", confirm)
 
 
 def ask_sign_passphrase(confirm=False):
-    return _ask(ENV_SIGN, "Signing-key passphrase (at least 8 characters): ", confirm)
+    return _ask(ENV_SIGN, "Signing-key passphrase (new keys need at least 12 characters): ", confirm)
 
 
 def need_file(path, what):
@@ -137,6 +137,8 @@ def cmd_hide(a):
     out = Path(a.out) if a.out else Path(a.carrier).with_name(Path(a.carrier).stem + "_stego.wav")
     sig = (a.sig_out or str(out) + ".sig") if a.sign and a.container == "v1" else None
     refuse_overwrite(a.force, out, a.ct_file, sig)     # before any passphrase prompt
+    if a.container == "v2" and not (a.receiver_pins and a.receiver):
+        raise R.FacadeError("the receiver key must be verified: pass --receiver-pins pins.json and --receiver NAME")
     sp = ask_sign_passphrase() if a.sign else None
     mode = a.mode
     if mode is None:
@@ -148,7 +150,9 @@ def cmd_hide(a):
             except Exception:
                 mode = "pqc"
     r = F.hide(a.carrier, a.file, a.ek, a.level, mode, qkd_key_file=a.qkd_key_file, out=a.out, backend=a.backend,
-               gcm=a.gcm, ct_file=a.ct_file, sign_key=a.sign, sign_passphrase=sp, sig_out=a.sig_out, **_ecc(a))
+               gcm=a.gcm, ct_file=a.ct_file, sign_key=a.sign, sign_passphrase=sp, sig_out=a.sig_out, **_ecc(a),
+               **({"receiver_pins": a.receiver_pins, "receiver": a.receiver, "ek_sig": a.ek_sig}
+                  if a.container == "v2" else {}))
     print(F.backend_banner(a.backend))
     print("Stego file written: %s" % r.stego)
     if r.ct_file:
@@ -181,6 +185,26 @@ def cmd_extract(a):
     if a.container == "v2" or a.verify:
         print("Sender signature: VALID")
     print("File recovered: %s" % r.out)
+
+
+def cmd_sign_ek(a):
+    if a.container != "v2" or a.mock:
+        raise R.FacadeError("sign-ek is part of container v2")
+    need_file(a.ek, "public key file")
+    need_file(a.sign, "signing key")
+    out = F.sign_ek(a.ek, a.sign, ask_sign_passphrase(), a.out, a.force)
+    print("Receiver key signature written: %s (send it with the .ek file)" % out)
+
+
+def cmd_stego_keygen(a):
+    from key_layer import KeyLayerError
+    from key_layer.stego_key import write_stego_key
+    try:
+        out = write_stego_key(a.out)
+    except KeyLayerError as exc:
+        raise R.FacadeError(str(exc)) from None
+    print("Secret stego key written: %s (share over a trusted channel only)" % out)
+    print("Note: hide and extract do not use this key yet (audio layer, F-11).")
 
 
 def cmd_capacity(a):
@@ -250,6 +274,9 @@ def build_parser():
     h.add_argument("--sign", default=None, metavar="SENDER.sk", help="sign with this signing key (.sk, or .sigsk.enc with --container v2)")
     h.add_argument("--sig-out", default=None, help="signature file (default <stego>.sig)")
     h.add_argument("--ecc", action="store_true", help="container v2: add Reed-Solomon parity (fixes a few wrong bytes after noise; costs about 12.5%% of capacity). The receiver must pass --ecc too")
+    h.add_argument("--receiver-pins", default=None, help="pins.json holding the receiver's identity key")
+    h.add_argument("--receiver", default=None, help="pinned receiver name (required in v2)")
+    h.add_argument("--ek-sig", default=None, help="signature of the receiver key (default <ek>.sig)")
     h.add_argument("--force", action="store_true", help="replace existing output files")
     h.set_defaults(fn=cmd_hide)
     e = sub.add_parser("extract", parents=[common])
@@ -268,6 +295,15 @@ def build_parser():
     e.add_argument("--ecc", action="store_true", help="container v2: the file was hidden with --ecc")
     e.add_argument("--force", action="store_true", help="replace an existing output file")
     e.set_defaults(fn=cmd_extract)
+    se = sub.add_parser("sign-ek", parents=[common], help="receiver: sign your public key")
+    se.add_argument("--ek", required=True)
+    se.add_argument("--sign", required=True, help="your identity .sigsk.enc")
+    se.add_argument("--out", default=None)
+    se.add_argument("--force", action="store_true")
+    se.set_defaults(fn=cmd_sign_ek)
+    sk = sub.add_parser("stego-keygen", parents=[common])
+    sk.add_argument("--out", default="stego.key")
+    sk.set_defaults(fn=cmd_stego_keygen)
     c = sub.add_parser("capacity", parents=[common])
     c.add_argument("--carrier", required=True)
     c.add_argument("--level", type=int, default=768, choices=(512, 768, 1024))

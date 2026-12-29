@@ -20,8 +20,8 @@ from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 from .interface import FIPS203_SIZES, KeyLayerError, check_level
 
 EK_MAGIC, DK_MAGIC, VERSION = b"PQEK", b"PQDK", 1
-MIN_PASSPHRASE = 8
-DEFAULT_LOG2_N = 15      # 32 MiB of scrypt memory; tests use a smaller value
+MIN_PASSPHRASE = 12      # for NEW keys (F-05); old key files still open
+DEFAULT_LOG2_N = 17      # 128 MiB of scrypt memory; tests use a smaller value
 _HDR = 4 + 1 + 2 + 1 + 16 + 3 + 12   # 39 bytes before the ciphertext
 
 

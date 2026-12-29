@@ -34,6 +34,7 @@ from key_layer import KeyLayerError, QkdKeyFileError, ek_file_info  # noqa: E402
 from key_layer import PinnedVerifier, PinStore, SenderAuthError, Signer  # noqa: E402
 from key_layer.sender_auth import available as sig_available, generate_sender_keys, signature_size  # noqa: E402
 from key_layer.dk_storage import read_ek  # noqa: E402
+from key_layer.receiver_auth import ReceiverAuthError, sign_receiver_key, verify_receiver_key  # noqa: E402
 from scipy.io import wavfile  # noqa: E402
 
 FacadeError = F.FacadeError
@@ -139,6 +140,16 @@ def sign_keygen(out_dir, passphrase, name="sender"):
     return info["vk_path"], info["sk_path"]
 
 
+def sign_ek(ek, sign_key, passphrase, out=None, overwrite=False):
+    """Receiver: sign the public key file with the identity signing key. -> signature path."""
+    _need_sign()
+    try:
+        with Signer.from_file(sign_key, passphrase or "") as s:
+            return sign_receiver_key(ek, s, out, overwrite)
+    except KeyLayerError as exc:
+        raise SigningKeyError(str(exc)) from None
+
+
 def pin_add(store, name, vk, fingerprint, replace=False):
     """Receiver: pin the sender key. Nothing is stored unless the fingerprint matches the key file."""
     try:
@@ -161,7 +172,8 @@ def max_payload_bytes(carrier, level, mode, gcm=False, signed=False, ecc=False):
 
 
 def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="auto", gcm=False,
-         ct_file=None, sign_key=None, sign_passphrase=None, sig_out=None, ecc=False):
+         ct_file=None, sign_key=None, sign_passphrase=None, sig_out=None, ecc=False,
+         receiver_pins=None, receiver=None, ek_sig=None):
     F._check_mode(mode)
     F._check_level(level)
     backend = F.normalize_backend(backend)
@@ -185,6 +197,17 @@ def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="a
     try:
         ek_level, ek_hybrid = ek_file_info(ek)
         _, ek_bytes = read_ek(ek)
+        verified_ek = None
+        if receiver_pins or receiver:              # F-04: check before any encapsulation
+            if not (receiver_pins and receiver):
+                raise FacadeError("receiver check needs both the pin store and the receiver name")
+            _need_sign()
+            try:
+                _, verified_ek = verify_receiver_key(ek, receiver_pins, receiver, ek_sig)
+            except ReceiverAuthError as exc:
+                raise KeyMismatchError(str(exc)) from None
+            if verified_ek != ek_bytes:
+                raise KeyMismatchError("the receiver key file changed while it was being checked")
     except KeyLayerError:
         raise KeyMismatchError("not a valid key file: %s" % ek) from None
     if ek_level != level:
@@ -207,6 +230,8 @@ def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="a
                    C2.sealed_len_for(sig_len, len(payload)), A.capacity(clip))) from None
         try:                                       # Uday's glue: key layer call + pack_v2 in one place
             wire, sealed, k_perm = G.seal(payload, ek_bytes, ek, qkd_key_file, mode, signer, backend=backend)
+            if verified_ek is not None and read_ek(ek)[1] != verified_ek:
+                raise FacadeError("the receiver key file changed while it was being used")
         except QkdKeyFileError:
             raise MissingQkdKeyFileError("the simulated-QKD key file is missing or invalid") from None
         except ContainerError as exc:

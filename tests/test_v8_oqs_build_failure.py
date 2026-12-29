@@ -24,7 +24,13 @@ def test_selector_reports_liboqs_unavailable_and_keeps_pure_python(tmp_path):
         from key_layer import KeyLayerError
         names = list(available_backends())
         assert "liboqs" not in names and "pure-python" in names, names
-        assert select_backend("auto", 768).name == "pure-python"
+        try:                                          # v9 F-13: no silent fallback
+            select_backend("auto", 768)
+        except KeyLayerError:
+            pass
+        else:
+            raise AssertionError("auto fell back")
+        assert select_backend("pure-python", 768).name == "pure-python"
         try:
             select_backend("liboqs", 768)
         except KeyLayerError as exc:

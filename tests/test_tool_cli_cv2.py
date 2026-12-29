@@ -34,7 +34,13 @@ def env(tmp_path, monkeypatch):
             a += ["--sign", str(tmp_path / "alice.sigsk.enc")]
         if a[0] == "extract" and "--pin-store" not in a:
             a += ["--pin-store", str(tmp_path / "pins.json"), "--sender", "alice"]
+        if a[0] == "hide":                       # F-04: sign the receiver key used and pin its signer
+            ek = a[a.index("--ek") + 1]
+            V.sign_ek(ek, tmp_path / "rid.sigsk.enc", SPW, overwrite=True)
+            a += ["--receiver-pins", str(tmp_path / "rpins.json"), "--receiver", "bob"]
         return CLI.main(["--container", "v2"] + a)
+    rid = V.sign_keygen_info(tmp_path, SPW, "rid")
+    V.pin_add(tmp_path / "rpins.json", "bob", rid["vk_path"], rid["fingerprint"])
     assert run("keygen", "--out", tmp_path, "--plain") == 0
     info = V.sign_keygen_info(tmp_path, SPW, "alice")
     assert run("pin-add", "--store", tmp_path / "pins.json", "--name", "alice", "--vk", info["vk_path"],

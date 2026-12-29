@@ -32,7 +32,7 @@ class Core:
         self.interactive = interactive
         self.v = {k: tk.StringVar(self, value=val) for k, val in dict(
             sk_name="sender", sk_pass="", sk_pass2="", pin_store=str(Path("keys") / "pins.json"), pin_vk="", pin_fp="",
-            pin_name="sender", hy_rpins=str(Path("keys") / "receiver_pins.json"), hy_receiver="receiver", hy_sign="", hy_signpass="", ex_ek="", ex_pins=str(Path("keys") / "pins.json"),
+            pin_name="sender", hy_rpins=str(Path("keys") / "receiver_pins.json"), hy_receiver="receiver", rk_vk="", rk_fp="", rx_name="receiver", rx_pass="", rx_pass2="", hy_sign="", hy_signpass="", ex_ek="", ex_pins=str(Path("keys") / "pins.json"),
             ex_sender="sender",
             backend="auto", kg_level="768", kg_out="keys", kg_pass="", kg_pass2="", hy_carrier="", hy_file="", hy_ek="",
             hy_level="768", hy_mode="auto", hy_qkd="", hy_out="", ex_stego="", ex_dk="", ex_qkd="", ex_out="",
@@ -92,8 +92,6 @@ class Core:
         self._row(f, 14, "Sender name", "pin_name")
         self._row(f, 15, "Pin store (pins.json)", "pin_store")
         ttk.Button(f, text="Pin sender", command=self.run_pin).grid(row=16, column=1, sticky="w", pady=4)
-        ttk.Button(f, text="Sign my public key", command=self.run_sign_ek).grid(row=17, column=1, sticky="w", pady=4)
-        ttk.Label(f, text="Uses the .ek on the Hide tab and the signing key and passphrase above.").grid(row=18, column=0, columnspan=3, sticky="w")
 
     def _tab_hide(self, f):
         self._row(f, 0, "Carrier (16-bit mono WAV)", "hy_carrier", browse="open")
@@ -109,6 +107,11 @@ class Core:
         self._row(f, 9, "Pinned receiver name", "hy_receiver")
         ttk.Label(f, textvariable=self.v["info"], foreground="#444").grid(row=11, column=0, columnspan=3, sticky="w", pady=4)
         ttk.Button(f, text="Hide file", command=self.run_hide).grid(row=12, column=1, sticky="w", pady=8)
+        ttk.Label(f, text="Sender, once: pin the receiver (into the store and name above)").grid(
+            row=13, column=0, columnspan=3, sticky="w", pady=(10, 2))
+        self._row(f, 14, "Receiver identity (.sigvk)", "rk_vk", browse="open")
+        self._row(f, 15, "Fingerprint (from receiver)", "rk_fp")
+        ttk.Button(f, text="Pin receiver", command=self.run_pin_receiver).grid(row=16, column=1, sticky="w", pady=4)
 
     def _tab_extract(self, f):
         self._row(f, 0, "Stego WAV", "ex_stego", browse="open")
@@ -120,6 +123,12 @@ class Core:
         self._row(f, 6, "Pin store (pins.json)", "ex_pins", browse="open")
         self._row(f, 7, "Sender name", "ex_sender")
         ttk.Button(f, text="Extract file", command=self.run_extract).grid(row=8, column=1, sticky="w", pady=8)
+        ttk.Label(f, text="Receiver, once: sign your public key (.ek above)").grid(
+            row=9, column=0, columnspan=3, sticky="w", pady=(10, 2))
+        self._row(f, 10, "Your identity name", "rx_name")
+        self._row(f, 11, "Identity passphrase", "rx_pass", show="*")
+        self._row(f, 12, "Repeat (new key only)", "rx_pass2", show="*")
+        ttk.Button(f, text="Sign my public key", command=self.run_sign_ek).grid(row=13, column=1, sticky="w", pady=4)
 
     def _tab_bench(self, f):
         ttk.Label(f, text="Quick benchmark check (3 trials, a dry run: not report data).\nThe real timing runs use tools\\harness.py "
@@ -219,15 +228,37 @@ class Core:
             self.fail(str(exc))
 
     def run_sign_ek(self):
+        """Receiver: make the identity key if there is none, then sign the .ek. The sender's fields stay as they are."""
         try:
-            key = Path(self.v["kg_out"].get()) / (self.v["sk_name"].get() + ".sigsk.enc")
-            out = F.sign_ek(self.v["hy_ek"].get(), str(key), self.v["sk_pass"].get())
+            ek, name, pw = self.v["ex_ek"].get(), self.v["rx_name"].get(), self.v["rx_pass"].get()
+            if not Path(ek).is_file():
+                raise R.FacadeError("Choose your public key (.ek) first.")
+            if not self.may_write(ek + ".sig"):
+                return
+            folder = Path(self.v["kg_out"].get())
+            key = folder / (name + ".sigsk.enc")
+            if not key.exists():
+                if pw != self.v["rx_pass2"].get():
+                    raise R.FacadeError("The two passphrases differ.")
+                info = F.sign_keygen_info(str(folder), pw, name)
+                key = Path(info["sk_path"])
+                self.v["rk_vk"].set(str(info["vk_path"]))
+                self.say("Your fingerprint (tell the sender by voice or in person): %s" % info["fingerprint"])
+            out = F.sign_ek(ek, str(key), pw, overwrite=True)
             self.ok("receiver key signed: %s" % out)
         except (R.FacadeError, ValueError, OSError) as exc:
             self.fail(str(exc))
         finally:
-            self.v["sk_pass"].set("")
-            self.v["sk_pass2"].set("")
+            self.v["rx_pass"].set("")
+            self.v["rx_pass2"].set("")
+
+    def run_pin_receiver(self):
+        try:
+            F.pin_add(self.v["hy_rpins"].get(), self.v["hy_receiver"].get(), self.v["rk_vk"].get(),
+                      self.v["rk_fp"].get().strip())
+            self.ok("receiver pinned: %s" % self.v["hy_receiver"].get())
+        except (R.FacadeError, ValueError, OSError) as exc:
+            self.fail(str(exc))
 
     def run_keygen(self):
         try:

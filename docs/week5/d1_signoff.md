@@ -5,9 +5,15 @@ Tick a box only after reading the spec. After all four are ticked the spec is FR
 
 - [x] sign-off Tarun (author)
 - [x] sign-off Vaibhav (key layer: `sender_session_keys`, `receiver_candidate_keys`, Signer, PinStore)
+<<<<<<< HEAD
+- [ ] sign-off Yatharth (audio layer: `embed_all`, `extract_*`, `header_seed(ek)` placement)
+- [x] sign-off Uday (container v2: `pack_v2`, `read_blob`, `open_with_candidates`, `finalize`)
+- [ ] sir approval (needed before the final tag)
+=======
 - [x] sign-off Yatharth (audio layer: `embed_all`, `extract_*`, `header_seed(ek)` placement)
 - [x] sign-off Uday (container v2: `pack_v2`, `read_blob`, `open_with_candidates`, `finalize`)
 - [x] sir approval (needed before the final tag)
+>>>>>>> cc327a60576520c88ea3eb978ea1af723c892eb3
 
 | Date | Who | Note / spec sha256 |
 |---|---|---|

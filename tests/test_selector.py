@@ -5,12 +5,16 @@ from key_layer.selector import (DK_FIPS, DK_SEED, active_backend_info, available
 from backends_util import AVAILABLE, need
 
 
-def test_auto_prefers_liboqs_then_pure():
-    b = select_backend("auto", 768)
-    assert b.name == ("liboqs" if "liboqs" in AVAILABLE else "pure-python")
+def test_auto_is_liboqs_only():                        # F-13: no silent fallback
+    if "liboqs" in AVAILABLE:
+        assert select_backend("auto", 768).name == "liboqs"
+    else:
+        with pytest.raises(KeyLayerError):
+            select_backend("auto", 768)
 
 
 def test_openssl_never_chosen_by_auto():
+    need("liboqs")
     for lv in (512, 768, 1024):
         assert select_backend("auto", lv).name != "openssl"
 

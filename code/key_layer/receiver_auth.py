@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .dk_storage import read_ek
-from .sender_auth import SIG_ALGS, PinnedVerifier, PinStore, SenderAuthError
+from .sender_auth import MSG_NO_PIN, SIG_ALGS, PinnedVerifier, PinStore, SenderAuthError
 
 MAGIC, VERSION = b"PQRS", 1
 DOMAIN = b"PQC-STEGO receiver-key v1"
@@ -49,7 +49,10 @@ def verify_receiver_key(ek_path, pin_store, name: str, sig_path=None):
     try:
         verifier = PinnedVerifier(PinStore(pin_store), name)
     except SenderAuthError as exc:
-        raise ReceiverAuthError(str(exc)) from None
+        msg = str(exc)
+        if msg == MSG_NO_PIN:
+            msg = "no pinned key for this receiver name"
+        raise ReceiverAuthError(msg) from None
     level, ek = read_ek(ek_path)
     if (data[:6] != MAGIC + bytes([VERSION, SIG_ALGS[verifier.alg][0]])
             or not verifier.verify(_message(level, ek), data[6:])):

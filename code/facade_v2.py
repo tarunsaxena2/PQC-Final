@@ -108,6 +108,8 @@ def _need_sign():
 
 def sign_keygen(out_dir, passphrase, name="sender_sign"):
     _need_sign()
+    if not isinstance(passphrase, str) or len(passphrase) < 12:     # same error and exit code (2) as keygen
+        raise F.WeakPassphraseError("The passphrase must be at least 12 characters.")
     try:
         return SK.generate(out_dir, passphrase, name)
     except SK.SignKeyError as exc:

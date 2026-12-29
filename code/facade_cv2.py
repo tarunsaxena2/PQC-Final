@@ -129,6 +129,8 @@ def _need_sign():
 def sign_keygen_info(out_dir, passphrase, name="sender"):
     """-> {'vk_path','sk_path','fingerprint','alg'}. The receiver compares the fingerprint over a trusted channel."""
     _need_sign()
+    if not isinstance(passphrase, str) or len(passphrase) < 12:     # same error and exit code (2) as keygen
+        raise R.WeakPassphraseError("The passphrase must be at least 12 characters.")
     try:
         return generate_sender_keys(out_dir, passphrase, basename=name)
     except SenderAuthError as exc:

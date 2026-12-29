@@ -37,7 +37,7 @@ def test_t22_swapped_receiver_key_or_signature_is_refused(tmp_path):
         verify_receiver_key(evil, pins, "bob", sign_receiver_key(evil, mallory))
     with pytest.raises(ReceiverAuthError):                       # no signature
         verify_receiver_key(ek, pins, "bob", tmp_path / "none.sig")
-    with pytest.raises(ReceiverAuthError):                       # nothing pinned under this name
+    with pytest.raises(ReceiverAuthError, match="receiver name"):  # nothing pinned under this name
         verify_receiver_key(ek, pins, "carol")
     raw = bytearray(good.read_bytes())
     raw[-1] ^= 1
@@ -95,3 +95,14 @@ def test_stego_key_file_and_seed(tmp_path):
     a.write_bytes(a.read_bytes()[:-1])
     with pytest.raises(KeyLayerError):
         read_stego_key(a)
+
+
+@pytest.mark.parametrize("container", ["v1", "v2"])
+def test_short_passphrase_exit_code_is_2_for_both_keygens(tmp_path, monkeypatch, container):
+    import tool_cli_v2 as CLI
+    if not SA.available():
+        pytest.skip("liboqs without ML-DSA-65")
+    monkeypatch.setenv(CLI.ENV_PASSPHRASE, "eleven-char")
+    monkeypatch.setenv(CLI.ENV_SIGN, "eleven-char")
+    for command in ("keygen", "sign-keygen"):
+        assert CLI.main(["--container", container, command, "--out", str(tmp_path / command)]) == 2

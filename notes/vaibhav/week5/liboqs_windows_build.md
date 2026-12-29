@@ -22,7 +22,9 @@ The second command was run from the **x64 Native Tools Command Prompt for VS 202
 with CMake and MSVC and installs it under the user profile (this takes several minutes and needs internet and Git). No manual cmake flags were needed.
 Check the result:
 ```
-python -c "import oqs; print(oqs.oqs_version()); print([k for k in oqs.get_enabled_kem_mechanisms() if 'ML-KEM' in k]); print([s for s in oqs.get_enabled_sig_mechanisms() if 'ML-DSA' in s])"
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python -c "import oqs; print(oqs.oqs_version())"
 ```
 Expected: `0.16.0`, ML-KEM-512/768/1024 and ML-DSA-44/65/87. (The line "liboqs-python faulthandler is disabled" is harmless.)
 

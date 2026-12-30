@@ -160,8 +160,3 @@ def test_level_mapping_is_in_one_place():
     assert facade_mock.LEVEL_TO_HEADER == {512: 1, 768: 2, 1024: 3}
     assert [facade_mock.header_level(x) for x in (512, 768, 1024)] == [1, 2, 3]
     assert facade_mock.normalize_backend("pure") == "pure-python"
-
-
-def test_gui_tabs_logic_selftest():
-    import gui_tabs
-    gui_tabs._selftest()

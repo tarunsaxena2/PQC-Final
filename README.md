@@ -336,6 +336,16 @@ python code\tool_cli_v2.py extract --stego-key demo\pair.key --stego demo\stego.
 On real use each person keeps only their own secret keys, and fingerprints are compared by phone or in person.
 The `demo` folder holds private keys: do not commit it. An existing output file is kept unless you pass `--force`.
 
+**With the Windows executable** (`tools\\build_exe_v2.bat` makes `dist\\pqc_stego_v2.exe`): use the same commands
+and options, with `dist\\pqc_stego_v2.exe` in place of `python code\\tool_cli_v2.py`. For example:
+```bat
+dist\pqc_stego_v2.exe selftest
+dist\pqc_stego_v2.exe stego-keygen --out demo\pair.key
+dist\pqc_stego_v2.exe keygen --out demo
+dist\pqc_stego_v2.exe hide --carrier CARRIER_60S.wav --file demo\secret.txt --stego-key demo\pair.key --ek demo\receiver_768_hybrid.ek --sign demo\alice.sigsk.enc --receiver-pins demo\receiver_pins.json --receiver bob --out demo\stego.wav
+dist\pqc_stego_v2.exe extract --stego-key demo\pair.key --stego demo\stego.wav --dk demo\receiver_768_hybrid.dk.enc --ek demo\receiver_768_hybrid.ek --pin-store demo\pins.json --sender alice --out demo\recovered.txt
+```
+
 | Option | What it does |
 |:--|:--|
 | `--level` | `512` · `768` · `1024` |

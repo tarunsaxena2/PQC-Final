@@ -75,27 +75,36 @@ def _embed_marker(clip, stego_key, step):
     return A._write(frame, X, F, 3)
 
 
-def _marker_at(stego, off, step):
+def _marker_at(stego, off, marker, step):
+    """(wrong bits, soft distance) of the marker if its frame starts at off; None past the end."""
     frame = stego[off:off + A.FRAME]
     if len(frame) < A.FRAME:
         return None
     _, X = A._transform(frame)
-    return (np.rint(X[0, A.LO:A.LO + SYNC_BITS] / step) % 2).astype(np.uint8)
+    v = X[0, A.LO:A.LO + SYNC_BITS] / step
+    wrong = int(np.count_nonzero((np.rint(v) % 2).astype(np.uint8) != marker))
+    lattice = 2 * np.rint((v - marker) / 2) + marker           # nearest point that carries the marker bit
+    return wrong, float(np.sum((v - lattice) ** 2))
 
 
 def find_sync(stego, stego_key, step=A.DELTA):
-    """Offset of the marker frame (original frame 1) in a possibly start-trimmed file."""
-    marker = sync_marker(stego_key)
-    best_off, best_d = None, SYNC_BITS + 1
+    """Offset of the marker frame (original frame 1) in a possibly start-trimmed file.
+
+    The marker sits at low frequencies, so on real audio a shift of one sample can still give the same hard bits.
+    Among the offsets with few enough wrong bits, the one closest to the lattice is taken.
+    """
+    marker = sync_marker(stego_key).astype(float)
+    best_off, best_soft, best_wrong = None, None, SYNC_BITS
     for off in range(0, A.FRAME + 1):
-        bits = _marker_at(stego, off, step)
-        if bits is None:
+        found = _marker_at(stego, off, marker, step)
+        if found is None:
             break
-        d = int(np.count_nonzero(bits != marker))
-        if d < best_d:
-            best_off, best_d = off, d
-    if best_off is None or best_d > SYNC_MAX_ERRORS:
-        raise SyncError("hidden data not found (best marker distance %d)" % best_d)
+        wrong, soft = found
+        best_wrong = min(best_wrong, wrong)
+        if wrong <= SYNC_MAX_ERRORS and (best_soft is None or soft < best_soft):
+            best_off, best_soft = off, soft
+    if best_off is None:
+        raise SyncError("hidden data not found (best marker distance %d)" % best_wrong)
     return best_off
 
 

@@ -116,7 +116,7 @@ def cmd_pin_add(a):
     if a.container != "v2":
         raise R.FacadeError("pin-add is part of container v2: use  --container v2 pin-add ...")
     fp = F.pin_add(a.store, a.name, a.vk, a.fingerprint, replace=a.replace)
-    print("Pinned sender '%s' (fingerprint %s) in %s" % (a.name, fp, a.store))
+    print("Pinned key for '%s' (fingerprint %s) in %s" % (a.name, fp, a.store))
 
 
 def _ecc(a):

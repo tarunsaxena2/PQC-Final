@@ -23,3 +23,6 @@ tmp_test/
 results/vaibhav/dry_run/
 cover_registry.json
 .pytest_tmp/
+
+# F-15: generated test audio
+audio/stego_tmp/

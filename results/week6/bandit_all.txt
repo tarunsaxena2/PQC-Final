@@ -1,0 +1,1188 @@
+Run started:2026-12-29 15:55:30.155019+00:00
+
+Test results:
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'demo-passphrase-2026'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: code\demo.py:22:18
+21	
+22	DEMO_PASSPHRASE = "demo-passphrase-2026"
+23	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:231:12
+230	            got = extract(st, dk, PW, qkd_key_file=q)
+231	            assert got.read_bytes() == msg.read_bytes(), mode
+232	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:241:8
+240	        st = hide(carrier, msg, ek, 768, "pqc", out=td / "s.bin")
+241	        assert fails(KeyMismatchError, lambda: extract(st, dk2, PW))
+242	        assert fails(WrongPassphraseError, lambda: extract(st, dk, "wrong passphrase"))
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:242:8
+241	        assert fails(KeyMismatchError, lambda: extract(st, dk2, PW))
+242	        assert fails(WrongPassphraseError, lambda: extract(st, dk, "wrong passphrase"))
+243	        assert fails(WeakPassphraseError, lambda: keygen(768, td / "k3", "short"))
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:243:8
+242	        assert fails(WrongPassphraseError, lambda: extract(st, dk, "wrong passphrase"))
+243	        assert fails(WeakPassphraseError, lambda: keygen(768, td / "k3", "short"))
+244	        assert fails(MissingQkdKeyFileError, lambda: hide(carrier, msg, ek, 768, "hybrid-qkdsim"))
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:244:8
+243	        assert fails(WeakPassphraseError, lambda: keygen(768, td / "k3", "short"))
+244	        assert fails(MissingQkdKeyFileError, lambda: hide(carrier, msg, ek, 768, "hybrid-qkdsim"))
+245	        assert fails(FacadeError, lambda: hide(carrier, msg, ek, 768, "bogus"))
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:245:8
+244	        assert fails(MissingQkdKeyFileError, lambda: hide(carrier, msg, ek, 768, "hybrid-qkdsim"))
+245	        assert fails(FacadeError, lambda: hide(carrier, msg, ek, 768, "bogus"))
+246	        assert fails(FacadeError, lambda: hide(carrier, msg, ek, 768, "pqc", backend="nope"))
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:246:8
+245	        assert fails(FacadeError, lambda: hide(carrier, msg, ek, 768, "bogus"))
+246	        assert fails(FacadeError, lambda: hide(carrier, msg, ek, 768, "pqc", backend="nope"))
+247	        big = td / "big.bin"
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:250:8
+249	        target = td / "no_output.bin"
+250	        assert fails(PayloadTooLargeError, lambda: hide(carrier, big, ek, 768, "pqc", out=target))
+251	        assert not target.exists()  # no partial output
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:251:8
+250	        assert fails(PayloadTooLargeError, lambda: hide(carrier, big, ek, 768, "pqc", out=target))
+251	        assert not target.exists()  # no partial output
+252	        assert [header_level(x) for x in LEVELS] == [1, 2, 3]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:252:8
+251	        assert not target.exists()  # no partial output
+252	        assert [header_level(x) for x in LEVELS] == [1, 2, 3]
+253	        assert normalize_backend("pure") == "pure-python"
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:253:8
+252	        assert [header_level(x) for x in LEVELS] == [1, 2, 3]
+253	        assert normalize_backend("pure") == "pure-python"
+254	        b = bytearray(b"secret")
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\facade_mock.py:256:8
+255	        zeroise_all(b)
+256	        assert b == bytearray(6)
+257	    print("facade_mock selftest: PASS")
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: code\gui_real.py:9:0
+8	import queue
+9	import subprocess
+10	import sys
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: ''
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: code\gui_real.py:34:65
+33	        self.v = {k: tk.StringVar(self, value=val) for k, val in dict(
+34	            sk_name="sender", sk_pass="", sk_pass2="", pin_store=str(Path("keys") / "pins.json"), pin_vk="", pin_fp="",
+35	            pin_name="sender", hy_rpins=str(Path("keys") / "receiver_pins.json"), hy_receiver="receiver", rk_vk="", rk_fp="", rx_name="receiver", rx_pass="", rx_pass2="", hy_sign="", hy_signpass="", ex_ek="", ex_pins=str(Path("keys") / "pins.json"),
+36	            ex_sender="sender",
+37	            backend="auto", kg_level="768", kg_out="keys", kg_pass="", kg_pass2="", hy_carrier="", hy_file="", hy_ek="",
+38	            hy_level="768", hy_mode="auto", hy_qkd="", hy_out="", ex_stego="", ex_dk="", ex_qkd="", ex_out="",
+39	            ex_pass="", status="Ready.", banner="", info="").items()}
+40	        self.kg_hybrid = tk.BooleanVar(self, value=True)
+41	        self._q = queue.Queue()
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: code\gui_real.py:330:20
+329	            for cmd in cmds:
+330	                p = subprocess.Popen(cmd, cwd=str(root), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+331	                for line in p.stdout:
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'demo-passphrase-2026'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: code\gui_screenshots.py:23:13
+22	
+23	PASSPHRASE = "demo-passphrase-2026"
+24	
+
+--------------------------------------------------
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html
+   Location: code\gui_screenshots.py:29:4
+28	        ctypes.windll.shcore.SetProcessDpiAwareness(2)        # physical pixels, so the capture box is exact (Windows)
+29	    except Exception:
+30	        pass
+31	
+
+--------------------------------------------------
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html
+   Location: code\gui_screenshots.py:46:4
+45	        app.focus_force()
+46	    except Exception:
+47	        pass
+48	    settle(app, 0.6)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:107:8
+106	        ok, m = run_keygen("768", td / "k", "short", "short")
+107	        assert not ok and "at least 8" in m
+108	        ok, m = run_keygen("768", td / "k", PW, "different one")
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:109:8
+108	        ok, m = run_keygen("768", td / "k", PW, "different one")
+109	        assert not ok and "not the same" in m
+110	        ok, _ = run_keygen("768", td / "k", PW, PW)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:111:8
+110	        ok, _ = run_keygen("768", td / "k", PW, PW)
+111	        assert ok
+112	        ek, dk = td / "k" / "ek_768.bin", td / "k" / "dk_768.bin"
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:117:8
+116	        ok, m = run_hide("", msg, ek, "768", "pqc", "", "")
+117	        assert not ok and "carrier" in m
+118	        ok, _ = run_hide(carrier, msg, ek, "768", "pqc", "", str(td / "s.bin"))
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:119:8
+118	        ok, _ = run_hide(carrier, msg, ek, "768", "pqc", "", str(td / "s.bin"))
+119	        assert ok
+120	        ok, m = run_extract(td / "s.bin", dk_other, PW, "", "")
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:121:8
+120	        ok, m = run_extract(td / "s.bin", dk_other, PW, "", "")
+121	        assert not ok and "Wrong key" in m
+122	        ok, m = run_extract(td / "s.bin", dk, "not the passphrase", "", "")
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:123:8
+122	        ok, m = run_extract(td / "s.bin", dk, "not the passphrase", "", "")
+123	        assert not ok and "Wrong passphrase" in m
+124	        ok, m = run_extract(td / "s.bin", dk, "", "", "")
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:125:8
+124	        ok, m = run_extract(td / "s.bin", dk, "", "", "")
+125	        assert not ok and "passphrase" in m
+126	        ok, _ = run_extract(td / "s.bin", dk, PW, "", str(td / "out.txt"))
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:127:8
+126	        ok, _ = run_extract(td / "s.bin", dk, PW, "", str(td / "out.txt"))
+127	        assert ok and (td / "out.txt").read_bytes() == b"gui test"
+128	        ok, m = run_hide(carrier, msg, ek, "768", "hybrid-qkdsim", "", "")
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:129:8
+128	        ok, m = run_hide(carrier, msg, ek, "768", "hybrid-qkdsim", "", "")
+129	        assert not ok and "simulated-QKD" in m
+130	        ok, _ = run_hide(carrier, msg, ek, "768", "hybrid-qkdsim", str(qkd), str(td / "s2.bin"))
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:131:8
+130	        ok, _ = run_hide(carrier, msg, ek, "768", "hybrid-qkdsim", str(qkd), str(td / "s2.bin"))
+131	        assert ok
+132	        big = td / "big.bin"
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\gui_tabs.py:135:8
+134	        ok, m = run_hide(carrier, big, ek, "768", "pqc", "", "")
+135	        assert not ok and "too big" in m
+136	    print("gui_tabs selftest: PASS")
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: code\key_layer\benchlib.py:14:0
+13	import statistics
+14	import subprocess
+15	import sys
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: code\key_layer\benchlib.py:75:12
+74	    try:
+75	        r = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True, timeout=25)
+76	        return r.stdout.strip() if r.returncode == 0 else ""
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: code\key_layer\benchlib.py:75:12
+74	    try:
+75	        r = subprocess.run(["powershell", "-NoProfile", "-Command", cmd], capture_output=True, text=True, timeout=25)
+76	        return r.stdout.strip() if r.returncode == 0 else ""
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: code\key_layer\benchlib.py:93:14
+92	    try:
+93	        out = subprocess.run(["powercfg", "/getactivescheme"], capture_output=True, text=True, timeout=15).stdout
+94	        m = re.search(r"\(([^)]+)\)\s*$", out.strip())
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: code\key_layer\benchlib.py:93:14
+92	    try:
+93	        out = subprocess.run(["powercfg", "/getactivescheme"], capture_output=True, text=True, timeout=15).stdout
+94	        m = re.search(r"\(([^)]+)\)\s*$", out.strip())
+
+--------------------------------------------------
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html
+   Location: code\key_layer\benchlib.py:114:4
+113	        oqs_ver, oqs_py = oqs.oqs_version(), oqs.oqs_python_version()
+114	    except Exception:
+115	        pass
+116	    meta = dict(
+
+--------------------------------------------------
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html
+   Location: code\key_layer\benchlib.py:142:4
+141	            w.append("laptop is running on battery")
+142	    except Exception:
+143	        pass
+144	    load = psutil.cpu_percent(interval=3)
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: code\key_layer\dk_storage.py:12:0
+11	import os
+12	import subprocess
+13	import sys
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: code\key_layer\dk_storage.py:118:13
+117	    try:
+118	        r1 = subprocess.run(["icacls", str(path), "/inheritance:r"], capture_output=True, timeout=30)
+119	        r2 = subprocess.run(["icacls", str(path), "/grant:r", f"{user}:(R)"], capture_output=True, timeout=30)
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: code\key_layer\dk_storage.py:118:13
+117	    try:
+118	        r1 = subprocess.run(["icacls", str(path), "/inheritance:r"], capture_output=True, timeout=30)
+119	        r2 = subprocess.run(["icacls", str(path), "/grant:r", f"{user}:(R)"], capture_output=True, timeout=30)
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: code\key_layer\dk_storage.py:119:13
+118	        r1 = subprocess.run(["icacls", str(path), "/inheritance:r"], capture_output=True, timeout=30)
+119	        r2 = subprocess.run(["icacls", str(path), "/grant:r", f"{user}:(R)"], capture_output=True, timeout=30)
+120	        return r1.returncode == 0 and r2.returncode == 0
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: code\key_layer\dk_storage.py:119:13
+118	        r1 = subprocess.run(["icacls", str(path), "/inheritance:r"], capture_output=True, timeout=30)
+119	        r2 = subprocess.run(["icacls", str(path), "/grant:r", f"{user}:(R)"], capture_output=True, timeout=30)
+120	        return r1.returncode == 0 and r2.returncode == 0
+
+--------------------------------------------------
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html
+   Location: code\key_layer\selector.py:74:8
+73	            out[n] = _probe(n)
+74	        except Exception:
+75	            pass
+76	    return out
+
+--------------------------------------------------
+>> Issue: [B112:try_except_continue] Try, Except, Continue detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b112_try_except_continue.html
+   Location: code\key_layer\selector.py:86:12
+85	                b = _probe(n)
+86	            except Exception:
+87	                continue
+88	            if level in b.levels:
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: code\pqc_stego_benchmark.py:49:0
+48	import time
+49	import subprocess
+50	import tempfile
+
+--------------------------------------------------
+>> Issue: [B112:try_except_continue] Try, Except, Continue detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b112_try_except_continue.html
+   Location: code\pqc_stego_benchmark.py:328:16
+327	                    break
+328	                except Exception:
+329	                    continue
+330	            if self._alg is None:
+
+--------------------------------------------------
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html
+   Location: code\pqc_stego_benchmark.py:382:8
+381	            out.append("liboqs")
+382	        except Exception:
+383	            pass
+384	    if HAVE_OPENSSL_MLKEM and level in (768, 1024):
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\pqc_stego_benchmark.py:651:8
+650	        ss2, t3 = tm(kem.decaps, sk, ct)
+651	        assert ss == ss2, "KEM shared-secret mismatch"
+652	        parts.append(ss)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\pqc_stego_benchmark.py:825:16
+824	                ss2, c = tm(kem.decaps, sk, ct)
+825	                assert ss == ss2
+826	                kg.append(a); en.append(b); de.append(c)
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: code\pqc_stego_benchmark.py:997:16
+996	            log(f"[isolated] {label}")
+997	            p = subprocess.run(cmd, capture_output=True, text=True)
+998	            if p.returncode != 0 or not out_path.exists():
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: code\pqc_stego_benchmark.py:1356:4
+1355	    """Start the Streamlit dashboard on http://localhost:8501 (read-only, reads results/final_results.json)."""
+1356	    import subprocess
+1357	    app = Path(__file__).resolve().parents[1] / "dashboard" / "app.py"
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: code\pqc_stego_benchmark.py:1364:11
+1363	        return 2
+1364	    return subprocess.call([sys.executable, "-m", "streamlit", "run", str(app)])
+1365	
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'selftest-sign-1'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: code\selftest_v2.py:25:12
+24	        r = F.hide(d / "c.wav", d / "m.txt", ek, 768, "pqc", out=d / "s.wav", ct_file=d / "ct.bin",
+25	                   sign_key=sk, sign_passphrase="selftest-sign-1")
+26	        e = F.extract(r.stego, dk, "selftest-pass-1", ct_file=r.ct_file, verify_key=vk, sig_file=r.sig_file,
+27	                      out=d / "o.txt")
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\selftest_v2.py:28:8
+27	                      out=d / "o.txt")
+28	        assert e.out.read_bytes() == b"week5 selftest" and e.signature == "valid"
+29	        try:                                           # error 1: ciphertext file missing
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: code\selftest_v2.py:40:12
+39	        except F.BadSignatureError:
+40	            assert not (d / "y.txt").exists()
+41	        print("selftest_v2: OK")
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'PQC_STEGO_PASSPHRASE'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: code\tool_cli.py:26:17
+25	BACKEND_CHOICES = list(facade.BACKENDS) + ["pure"]
+26	ENV_PASSPHRASE = "PQC_STEGO_PASSPHRASE"
+27	ENV_NO_PROMPT = "PQC_STEGO_NO_PROMPT"   # set to 1 to forbid prompting (tests, scripts)
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: code\tool_cli_real.py:16:0
+15	import os
+16	import subprocess
+17	import sys
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'PQC_STEGO_PASSPHRASE'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: code\tool_cli_real.py:25:17
+24	
+25	ENV_PASSPHRASE = "PQC_STEGO_PASSPHRASE"
+26	BACKENDS = ("auto", "liboqs", "openssl", "pure-python")
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: code\tool_cli_real.py:100:13
+99	def cmd_selftest(a):
+100	    sys.exit(subprocess.run([sys.executable, str(HERE / "e2e_real_modes.py")]).returncode)
+101	
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: code\tool_cli_v2.py:24:0
+23	import os
+24	import subprocess
+25	import sys
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: code\tool_cli_v2.py:231:13
+230	        return
+231	    sys.exit(subprocess.run([sys.executable, str(HERE / "selftest_v2.py")]).returncode)
+232	
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: tools\build_report_text.py:193:11
+192	ecc_rows = [(p, coded_len(p), coded_len(p) - p, f"{100 * (coded_len(p) - p) / p:.1f}%") for p in (1024, 4096, 16384)]
+193	chap = f"""# Audio chapters: text to update for v2 (4.5 to 4.7, 5.4, 5.5, 6.9) - Yatharth
+194	
+195	{BANNER}Replace the v7 statements listed in "Remove" and add the "New text". Numbers come from results\\v2 and docs\\v8.
+196	
+197	## Remove or rewrite
+198	- Any sentence saying the header has a magic value or sits at fixed positions.
+199	- The capacity figure 51,652 B for a 20 s clip. Reference-layer figure now: {CAP20} B. **Recompute it from your real layer.**
+200	- Any sentence saying small bit damage or a trimmed start scrambles the permutation (V8-6 handles these).
+201	
+202	## New text: V8-1 keyed, masked header
+203	The receiver first obtains the shared secret (KEM ciphertext is sent separately), derives K_hdr, K_perm and K_mask with
+204	separate HKDF labels, and reads the 8-byte header from the first {HDR_LEN * 8} slots of a permutation seeded by K_hdr. The header
+205	is XOR-masked with a key-derived stream, so it contains no fixed bits. The body uses a second permutation, seeded by K_perm,
+206	over the remaining slots. Header layout: version (1 B), mode (1 B), flags (1 B), reserved (1 B), payload length (4 B).
+207	
+208	## New text: V8-6 sync marker and Reed-Solomon
+209	Frame 0 is a guard frame. Frame 1 carries a {SYNC_BITS}-bit marker derived from K_hdr. The extractor tries every sample offset from
+210	0 to N ({N}) and takes the best Hamming match (at most 8 wrong bits). The body is Reed-Solomon coded with nsym={NSYM}, correcting up
+211	to {NSYM // 2} wrong bytes per 255-byte block. ECC sits outside the container. Capacity cost:
+212	
+213	{md_table(["Container B", "Coded B", "Extra B", "Overhead"], ecc_rows)}
+214	
+215	Limits: substituted bit errors and start trims below N samples are recovered. End trims and inserted samples fail cleanly
+216	(SyncError or EccError).
+217	
+218	## New text: V8-4 low-payload policy and input validation
+219	Payloads above {int(MAX_FRACTION * 100)}% of capacity are rejected before embedding (20 s clip: capacity {CAP20} B, limit {LIM20} B). Only mono,
+220	16-bit integer PCM at 44.1 kHz is accepted. Float, stereo, 8/24-bit, other sample rates, damaged files and clips above the clipping guard are
+221	rejected with a clear error, and the output file is written atomically so a failure leaves no partial file. Covers are single-use
+222	(hash registry, docs/v8/private_cover_rules.md).
+223	
+224	## 6.9 Robustness (E7), v2 rerun
+225	{e7_table}
+226	
+227	Recovered unchanged: {', '.join(ok_attacks) or 'none'}.
+228	Not recovered: {', '.join(bad_attacks) or 'none'}.
+229	Partial: {', '.join(mid_attacks) or 'none'}.
+230	Skipped: {', '.join(skipped) or 'none'}.
+231	Report the failures plainly. QIM is fragile to heavy processing.
+232	"""
+233	(OUT / "audio_chapters_v2.md").write_text(chap, encoding="utf-8")
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'correct horse'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: tools\capture_gui_shots.py:31:13
+30	
+31	PASSPHRASE = "correct horse"   # test passphrase for the screenshots
+32	
+
+--------------------------------------------------
+>> Issue: [B110:try_except_pass] Try, Except, Pass detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html
+   Location: tools\capture_gui_shots.py:38:4
+37	        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+38	    except Exception:
+39	        pass
+40	
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\collect_machine_spec.py:13:0
+12	import platform
+13	import subprocess
+14	import sys
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\collect_machine_spec.py:24:14
+23	    try:
+24	        out = subprocess.run(cmd, capture_output=True, text=True, timeout=20)
+25	        return out.stdout.strip() or None
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: tools\e11_tool.py:20:0
+19	magic = args.magic.encode()
+20	assert len(magic) >= 4, "magic must be at least 4 bytes (shorter patterns give chance hits)"
+21	
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\e1_key_exchange.py:12:0
+11	import json
+12	import subprocess
+13	import sys
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\e1_key_exchange.py:34:8
+33	           "--trials", str(trials)]
+34	    r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+35	    for line in r.stdout.splitlines():
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\e1_v2_rerun.py:15:0
+14	import json
+15	import subprocess
+16	import sys
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\e1_v2_rerun.py:74:8
+73	    cmd = [sys.executable, str(Path(__file__).resolve()), *extra]
+74	    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+75	    for line in r.stdout.splitlines():
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\e1_v2_rerun.py:139:12
+138	               "--backend", backend, "--trials", str(trials)]
+139	        r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+140	        for line in r.stdout.splitlines():
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\e2_pipeline.py:18:0
+17	import statistics
+18	import subprocess
+19	import sys
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\e2_pipeline.py:211:8
+210	        cmd += ["--carrier", args.carrier]
+211	    r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+212	    for line in r.stdout.splitlines():
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\e7_robustness.py:4:0
+3	import shutil
+4	import subprocess
+5	import tempfile
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\e7_robustness.py:53:8
+52	        write_wav_atomic(d / "a.wav", x)
+53	        subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", str(d / "a.wav"),
+54	                        "-b:a", "128k", str(d / "a.mp3")], check=True)
+55	        subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", str(d / "a.mp3"), "-ar", "44100",
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\e7_robustness.py:55:8
+54	                        "-b:a", "128k", str(d / "a.mp3")], check=True)
+55	        subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", str(d / "a.mp3"), "-ar", "44100",
+56	                        "-ac", "1", "-sample_fmt", "s16", str(d / "b.wav")], check=True)
+57	        s, _ = read_wav_strict(d / "b.wav")
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\extract_snippets.py:8:0
+7	import ast
+8	import subprocess
+9	from pathlib import Path
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: tools\extract_snippets.py:26:15
+25	    try:
+26	        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
+27	    except Exception:
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\extract_snippets.py:26:15
+25	    try:
+26	        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
+27	    except Exception:
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\final_check.py:10:0
+9	import json
+10	import subprocess
+11	import sys
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: tools\final_check.py:21:8
+20	def git(root, *args):
+21	    r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=60)
+22	    return r.returncode, r.stdout
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\final_check.py:21:8
+20	def git(root, *args):
+21	    r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=60)
+22	    return r.returncode, r.stdout
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\final_check.py:80:12
+79	    if run_tests:
+80	        r = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q"], cwd=root, capture_output=True, text=True)
+81	        add("full test suite", "PASS" if r.returncode == 0 else "FAIL", (r.stdout.strip().splitlines() or [""])[-1])
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\harness.py:12:0
+11	import argparse
+12	import subprocess
+13	import sys
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\harness.py:81:13
+80	        t = time.time()
+81	        rc = subprocess.run(command_for(exp, args)).returncode
+82	        status[exp] = "ok" if rc == 0 else f"FAILED (exit {rc})"
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\harness.py:88:13
+87	        print("\n===== merge =====")
+88	        rc = subprocess.run([sys.executable, str(TOOLS / "merge_final_results.py")]).returncode
+89	        status["merge"] = "ok" if rc == 0 else f"FAILED (exit {rc})"
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\make_test_table.py:8:0
+7	import argparse
+8	import subprocess
+9	import sys
+
+--------------------------------------------------
+>> Issue: [B405:blacklist] Using xml.etree.ElementTree to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree with the equivalent defusedxml package, or make sure defusedxml.defuse_stdlib() is called.
+   Severity: Low   Confidence: High
+   CWE: CWE-20 (https://cwe.mitre.org/data/definitions/20.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b405-import-xml-etree
+   Location: tools\make_test_table.py:10:0
+9	import sys
+10	import xml.etree.ElementTree as ET
+11	from pathlib import Path
+
+--------------------------------------------------
+>> Issue: [B314:blacklist] Using xml.etree.ElementTree.parse to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.parse with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called
+   Severity: Medium   Confidence: High
+   CWE: CWE-20 (https://cwe.mitre.org/data/definitions/20.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b313-b320-xml-bad-elementtree
+   Location: tools\make_test_table.py:37:14
+36	    res = {}
+37	    for tc in ET.parse(junit).getroot().iter("testcase"):
+38	        stem = tc.get("classname", "").split(".")[-1] if tc.get("classname") else ""
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\make_test_table.py:75:8
+74	        Path(a.junit).parent.mkdir(parents=True, exist_ok=True)
+75	        subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", f"--junitxml={a.junit}"], cwd=ROOT)
+76	    if not Path(a.junit).is_file():
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: tools\patch_e7_ber.py:17:8
+16	    for old, new in reps:
+17	        assert old in t, "anchor not found: " + old[:50]
+18	        t = t.replace(old, new, 1)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: tools\patch_fix.py:11:4
+10	if "flag_c == len(cover9) and flag_s" not in t:
+11	    assert old in t, "anchor not found"
+12	    p.write_text(t.replace(old, new, 1), encoding="utf-8")
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: tools\patch_layer_switch.py:7:4
+6	    pat = re.compile(r'from audio_v2_ref import \(.*?\)\nLAYER = "[^"]*"', re.S)
+7	    assert pat.search(t), "import block not found"
+8	    new = '''import os
+
+--------------------------------------------------
+>> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
+   Severity: Medium   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
+   Location: tools\refs_download.py:31:9
+30	    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (student project)"})
+31	    with urllib.request.urlopen(req, timeout=60) as r:
+32	        data = r.read()
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: tools\spike_keyed_header.py:24:4
+23	    h3, b3 = layout(b"B" * 32, C)
+24	    assert (h1 == h2).all() and (b1 == b2).all(), "not deterministic"
+25	    assert not (h1 == h3).all(), "not key-dependent"
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: tools\spike_keyed_header.py:25:4
+24	    assert (h1 == h2).all() and (b1 == b2).all(), "not deterministic"
+25	    assert not (h1 == h3).all(), "not key-dependent"
+26	    assert len(set(h1) & set(b1)) == 0, "header/body overlap"
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: tools\spike_keyed_header.py:26:4
+25	    assert not (h1 == h3).all(), "not key-dependent"
+26	    assert len(set(h1) & set(b1)) == 0, "header/body overlap"
+27	    assert len(h1) + len(b1) == C, "slots lost"
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: tools\spike_keyed_header.py:27:4
+26	    assert len(set(h1) & set(b1)) == 0, "header/body overlap"
+27	    assert len(h1) + len(b1) == C, "slots lost"
+28	    print("OK: deterministic, key-dependent, disjoint, complete")
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\test_summary_v2.py:12:0
+11	import re
+12	import subprocess
+13	import sys
+
+--------------------------------------------------
+>> Issue: [B405:blacklist] Using xml.etree.ElementTree to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree with the equivalent defusedxml package, or make sure defusedxml.defuse_stdlib() is called.
+   Severity: Low   Confidence: High
+   CWE: CWE-20 (https://cwe.mitre.org/data/definitions/20.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b405-import-xml-etree
+   Location: tools\test_summary_v2.py:14:0
+13	import sys
+14	import xml.etree.ElementTree as ET
+15	from collections import OrderedDict
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\test_summary_v2.py:53:4
+52	    print("Running:", " ".join(cmd))
+53	    subprocess.run(cmd, cwd=ROOT)
+54	
+
+--------------------------------------------------
+>> Issue: [B314:blacklist] Using xml.etree.ElementTree.parse to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.parse with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called
+   Severity: Medium   Confidence: High
+   CWE: CWE-20 (https://cwe.mitre.org/data/definitions/20.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b313-b320-xml-bad-elementtree
+   Location: tools\test_summary_v2.py:58:14
+57	    per = {}
+58	    for tc in ET.parse(path).getroot().iter("testcase"):
+59	        cn = tc.get("classname", "")
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\v2_timing_window.py:16:0
+15	import statistics
+16	import subprocess
+17	import sys
+
+--------------------------------------------------
+>> Issue: [B607:start_process_with_partial_path] Starting a process with a partial executable path
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html
+   Location: tools\v2_timing_window.py:103:14
+102	    try:
+103	        out = subprocess.run(["powercfg", "/getactivescheme"], capture_output=True, text=True, timeout=15).stdout
+104	        ok = any(w in out.lower() for w in ("high performance", "ultimate performance", "hohe leistung"))
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\v2_timing_window.py:103:14
+102	    try:
+103	        out = subprocess.run(["powercfg", "/getactivescheme"], capture_output=True, text=True, timeout=15).stdout
+104	        ok = any(w in out.lower() for w in ("high performance", "ultimate performance", "hohe leistung"))
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\v2_timing_window.py:113:8
+112	    print(">", " ".join(map(str, cmd)))
+113	    r = subprocess.run([str(c) for c in cmd], cwd=ROOT)
+114	    if r.returncode != 0:
+
+--------------------------------------------------
+>> Issue: [B404:blacklist] Consider possible security implications associated with the subprocess module.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess
+   Location: tools\v9_redteam_d4.py:8:0
+7	import re
+8	import subprocess
+9	import sys
+
+--------------------------------------------------
+>> Issue: [B603:subprocess_without_shell_equals_true] subprocess call - check for execution of untrusted input.
+   Severity: Low   Confidence: High
+   CWE: CWE-78 (https://cwe.mitre.org/data/definitions/78.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html
+   Location: tools\v9_redteam_d4.py:24:8
+23	    e = {**os.environ, "PQC_STEGO_PASSPHRASE": PW, "PQC_STEGO_SIGN_PASSPHRASE": SPW, **(env or {})}
+24	    r = subprocess.run(CLI + [str(a) for a in args], capture_output=True, text=True, env=e, timeout=600)
+25	    text = r.stdout + r.stderr
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'eleven-char'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: tools\v9_redteam_d4.py:79:59
+78	        check("extract without pinned sender is refused", rc == 2 and not (d / "a6.txt").exists(), out)
+79	        rc, out = run("keygen", "--out", d / "short", env={"PQC_STEGO_PASSPHRASE": "eleven-char"})
+80	        check("11-character passphrase refused at keygen", rc != 0 and not list((d / "short").glob("*.dk.enc"))
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 11001
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 107
+		Medium: 4
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 8
+		High: 102
+Files skipped (0):

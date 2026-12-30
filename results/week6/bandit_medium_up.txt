@@ -1,0 +1,100 @@
+Run started:2026-12-29 15:55:32.902990+00:00
+
+Test results:
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Low
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: tools\build_report_text.py:193:11
+192	ecc_rows = [(p, coded_len(p), coded_len(p) - p, f"{100 * (coded_len(p) - p) / p:.1f}%") for p in (1024, 4096, 16384)]
+193	chap = f"""# Audio chapters: text to update for v2 (4.5 to 4.7, 5.4, 5.5, 6.9) - Yatharth
+194	
+195	{BANNER}Replace the v7 statements listed in "Remove" and add the "New text". Numbers come from results\\v2 and docs\\v8.
+196	
+197	## Remove or rewrite
+198	- Any sentence saying the header has a magic value or sits at fixed positions.
+199	- The capacity figure 51,652 B for a 20 s clip. Reference-layer figure now: {CAP20} B. **Recompute it from your real layer.**
+200	- Any sentence saying small bit damage or a trimmed start scrambles the permutation (V8-6 handles these).
+201	
+202	## New text: V8-1 keyed, masked header
+203	The receiver first obtains the shared secret (KEM ciphertext is sent separately), derives K_hdr, K_perm and K_mask with
+204	separate HKDF labels, and reads the 8-byte header from the first {HDR_LEN * 8} slots of a permutation seeded by K_hdr. The header
+205	is XOR-masked with a key-derived stream, so it contains no fixed bits. The body uses a second permutation, seeded by K_perm,
+206	over the remaining slots. Header layout: version (1 B), mode (1 B), flags (1 B), reserved (1 B), payload length (4 B).
+207	
+208	## New text: V8-6 sync marker and Reed-Solomon
+209	Frame 0 is a guard frame. Frame 1 carries a {SYNC_BITS}-bit marker derived from K_hdr. The extractor tries every sample offset from
+210	0 to N ({N}) and takes the best Hamming match (at most 8 wrong bits). The body is Reed-Solomon coded with nsym={NSYM}, correcting up
+211	to {NSYM // 2} wrong bytes per 255-byte block. ECC sits outside the container. Capacity cost:
+212	
+213	{md_table(["Container B", "Coded B", "Extra B", "Overhead"], ecc_rows)}
+214	
+215	Limits: substituted bit errors and start trims below N samples are recovered. End trims and inserted samples fail cleanly
+216	(SyncError or EccError).
+217	
+218	## New text: V8-4 low-payload policy and input validation
+219	Payloads above {int(MAX_FRACTION * 100)}% of capacity are rejected before embedding (20 s clip: capacity {CAP20} B, limit {LIM20} B). Only mono,
+220	16-bit integer PCM at 44.1 kHz is accepted. Float, stereo, 8/24-bit, other sample rates, damaged files and clips above the clipping guard are
+221	rejected with a clear error, and the output file is written atomically so a failure leaves no partial file. Covers are single-use
+222	(hash registry, docs/v8/private_cover_rules.md).
+223	
+224	## 6.9 Robustness (E7), v2 rerun
+225	{e7_table}
+226	
+227	Recovered unchanged: {', '.join(ok_attacks) or 'none'}.
+228	Not recovered: {', '.join(bad_attacks) or 'none'}.
+229	Partial: {', '.join(mid_attacks) or 'none'}.
+230	Skipped: {', '.join(skipped) or 'none'}.
+231	Report the failures plainly. QIM is fragile to heavy processing.
+232	"""
+233	(OUT / "audio_chapters_v2.md").write_text(chap, encoding="utf-8")
+
+--------------------------------------------------
+>> Issue: [B314:blacklist] Using xml.etree.ElementTree.parse to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.parse with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called
+   Severity: Medium   Confidence: High
+   CWE: CWE-20 (https://cwe.mitre.org/data/definitions/20.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b313-b320-xml-bad-elementtree
+   Location: tools\make_test_table.py:37:14
+36	    res = {}
+37	    for tc in ET.parse(junit).getroot().iter("testcase"):
+38	        stem = tc.get("classname", "").split(".")[-1] if tc.get("classname") else ""
+
+--------------------------------------------------
+>> Issue: [B310:blacklist] Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.
+   Severity: Medium   Confidence: High
+   CWE: CWE-22 (https://cwe.mitre.org/data/definitions/22.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen
+   Location: tools\refs_download.py:31:9
+30	    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (student project)"})
+31	    with urllib.request.urlopen(req, timeout=60) as r:
+32	        data = r.read()
+
+--------------------------------------------------
+>> Issue: [B314:blacklist] Using xml.etree.ElementTree.parse to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.parse with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called
+   Severity: Medium   Confidence: High
+   CWE: CWE-20 (https://cwe.mitre.org/data/definitions/20.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b313-b320-xml-bad-elementtree
+   Location: tools\test_summary_v2.py:58:14
+57	    per = {}
+58	    for tc in ET.parse(path).getroot().iter("testcase"):
+59	        cn = tc.get("classname", "")
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 11001
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 107
+		Medium: 4
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 1
+		Medium: 8
+		High: 102
+Files skipped (0):

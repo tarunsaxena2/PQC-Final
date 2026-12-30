@@ -40,6 +40,7 @@ def timed(fn, *a, **k):
 
 
 def one_trial(clip, payload, level, mode, ek, dk, qkd, signer, verifier, backend):
+    skey = bytes(range(32))                              # fixed benchmark stego key (audio layer v3)
     _, ek_bytes = read_ek(ek)
     clevel = F.LEVEL_OF[level]
     t = {}
@@ -54,18 +55,18 @@ def one_trial(clip, payload, level, mode, ek, dk, qkd, signer, verifier, backend
 
     (wire, sealed, k_perm), total_seal = timed(G.seal, payload, ek_bytes, ek, qkd, mode, sign, backend=backend)
     t["seal_ms"] = total_seal - t["sign_ms"]              # KEM encapsulation + key derivation + AES-GCM
-    stego, t["embed_ms"] = timed(F.AudioAdapter.embed, clip, wire, sealed, k_perm, ek_bytes)
+    stego, t["embed_ms"] = timed(F.AudioAdapter.embed, clip, wire, sealed, k_perm, ek_bytes, stego_key=skey)
     n = C2.blob_len(clevel)
 
     def header():
-        raw = F.AudioAdapter.read_blob(stego, n, ek_bytes)
+        raw = F.AudioAdapter.read_blob(stego, n, ek_bytes, stego_key=skey)
         return C2.read_blob(raw, ek_bytes, clevel, F.A.capacity(stego) - n)
 
     blob, t["header_ms"] = timed(header)
     (cands, keys), t["receiver_key_ms"] = timed(G.receiver_candidates, blob, dk, PW, qkd, backend)
     try:
         opened, t["open_ms"] = timed(C2.open_with_candidates, blob, cands,
-                                     F.AudioAdapter.read_sealed(stego, n, ek_bytes))
+                                     F.AudioAdapter.read_sealed(stego, n, ek_bytes, stego_key=skey))
         result = C2.finalize(opened, blob, ek_bytes, verify=verify, require_signature=True)
     finally:
         for k in keys.values():
@@ -80,7 +81,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="E2 on container v2")
     ap.add_argument("--trials", type=int, default=30)
     ap.add_argument("--seconds", type=int, default=60, help="length of the synthetic carrier")
-    ap.add_argument("--payload-kb", default="1,4,8,16,32")
+    ap.add_argument("--payload-kb", default="1,2,4,8")
     ap.add_argument("--backend", default="auto")
     ap.add_argument("--out", default=str(ROOT / "results" / "e2_v2"))
     ap.add_argument("--quick", action="store_true", help="1 KB only")
@@ -106,7 +107,8 @@ def main(argv=None):
                     args = (clip, payload, level, mode, ek, dk, qkd, signer, verifier, backend)
                     try:
                         F.AudioAdapter.check_fits(clip, C2.blob_len(F.LEVEL_OF[level]),
-                                                  C2.sealed_len_for(F.signature_size(), len(payload)))
+                                                  C2.sealed_len_for(F.signature_size(), len(payload)),
+                                                  stego_key=bytes(32))
                     except (F.V2.LowPayloadPolicyError, F.A.PayloadTooLargeError):
                         print("skip %s %d KB: over the payload limit for a %d s carrier" % (name, kb, a.seconds))
                         continue

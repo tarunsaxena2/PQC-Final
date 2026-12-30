@@ -67,13 +67,18 @@ PW, SECRET = "tester-pass-1", b"x" * 400
 def env(tmp_path, monkeypatch):
     import tool_cli_v2 as CLI
     monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
-    t = np.arange(44100 * 12)
+    t = np.arange(44100 * 45)          # v3 allows 10% of the capacity, so the carrier is long
     wavfile.write(str(tmp_path / "c.wav"), 44100,
                   (6000 * np.sin(t / 7.0) + np.random.default_rng(2).normal(0, 300, t.size)).astype(np.int16))
     (tmp_path / "m.txt").write_bytes(SECRET)
 
+    from key_layer.stego_key import write_stego_key
+    write_stego_key(tmp_path / "pair.key")        # F-11: v2 hide and extract need the pair's stego key
+
     def run(*args):
         a = [str(x) for x in args]
+        if a[0] in ("hide", "extract"):
+            a += ["--stego-key", str(tmp_path / "pair.key")]
         if SIGN.available() and a[0] == "hide":
             a += ["--sign", str(tmp_path / "alice.sigsk.enc")]
         if a[0] == "extract":
@@ -116,24 +121,20 @@ def test_ecc_roundtrip_without_damage(env):
 
 
 @needs_liboqs
-def test_light_noise_breaks_plain_but_ecc_recovers(env):
+def test_light_noise_is_recovered_without_any_flag(env):     # v3: Reed-Solomon is built in
     run, d = env
     assert _hide(run, d) == 0
     _noise(d, 1)
-    assert _extract(run, d, "n.wav") != 0                       # without ECC the changed bits break authentication
-    assert _hide(run, d, "--ecc", "--force") == 0
-    _noise(d, 1)
-    (d / "o.txt").unlink(missing_ok=True)
-    assert _extract(run, d, "n.wav", "--ecc") == 0
+    assert _extract(run, d, "n.wav") == 0
     assert (d / "o.txt").read_bytes() == SECRET
 
 
 @needs_liboqs
-def test_ecc_flag_must_match_on_both_sides(env):
+def test_ecc_flag_is_accepted_and_changes_nothing(env):
     run, d = env
     assert _hide(run, d, "--ecc") == 0
-    assert _extract(run, d, "s.wav") != 0                        # receiver forgot --ecc: no output
-    assert not (d / "o.txt").exists()
+    assert _extract(run, d, "s.wav") == 0
+    assert (d / "o.txt").read_bytes() == SECRET
 
 
 @needs_liboqs
@@ -145,13 +146,13 @@ def test_ecc_needs_container_v2(env):
 
 
 @needs_liboqs
-def test_ecc_capacity_estimate_is_safe(env):
+def test_capacity_estimate_is_safe_for_v3(env):
     import facade_cv2 as V
     run, d = env
-    plain = V.max_payload_bytes(d / "c.wav", 768, "pqc", signed=True)
-    coded = V.max_payload_bytes(d / "c.wav", 768, "pqc", ecc=True, signed=True)
-    assert 0 < coded < plain
-    (d / "big.bin").write_bytes(os.urandom(coded))
-    assert run("hide", "--carrier", d / "c.wav", "--file", d / "big.bin", "--ek", d / "receiver_768.ek", "--out", d / "b.wav", "--ecc") == 0
-    (d / "big2.bin").write_bytes(os.urandom(coded + 400))
-    assert run("hide", "--carrier", d / "c.wav", "--file", d / "big2.bin", "--ek", d / "receiver_768.ek", "--out", d / "b2.wav", "--ecc") == 7
+    room = V.max_payload_bytes(d / "c.wav", 768, "pqc", signed=True, stego_key=bytes(32))
+    assert room > 0
+    (d / "big.bin").write_bytes(os.urandom(room))
+    assert run("hide", "--carrier", d / "c.wav", "--file", d / "big.bin", "--ek", d / "receiver_768.ek", "--out", d / "b.wav") == 0
+    (d / "big2.bin").write_bytes(os.urandom(room + 400))
+    assert run("hide", "--carrier", d / "c.wav", "--file", d / "big2.bin", "--ek", d / "receiver_768.ek", "--out", d / "b2.wav") == 7
+

@@ -26,6 +26,8 @@ import container_v2_glue as G  # noqa: E402
 import facade_real as F  # noqa: E402
 import facade_v2 as R  # noqa: E402
 
+from audio_layer import audio_v3 as V3
+from key_layer.stego_key import read_stego_key
 from audio_layer import audio_core as A  # noqa: E402
 from audio_layer import audio_v2 as V2  # noqa: E402
 from audio_layer import ecc_rs as RS  # noqa: E402
@@ -61,19 +63,28 @@ class AudioAdapter:
         return RS.coded_len(n) if ecc else n
 
     @staticmethod
-    def embed(clip, blob_wire, sealed, k_perm, ek, ecc=False):
+    def embed(clip, blob_wire, sealed, k_perm, ek, ecc=False, stego_key=None):
+        if stego_key is not None:                    # v3 adds its own Reed-Solomon
+            return V3.embed_all_v3(clip, blob_wire, sealed, k_perm, stego_key)
         if ecc:
             blob_wire, sealed = RS.encode(blob_wire), RS.encode(sealed)
         return V2.embed_all_v2(clip, blob_wire, sealed, k_perm, V2.header_seed(ek))
 
     @staticmethod
-    def check_fits(clip, blob_len, sealed_len, ecc=False):
+    def check_fits(clip, blob_len, sealed_len, ecc=False, stego_key=None):
+        if stego_key is not None:
+            hl, bl = V3.coded_len(blob_len), V3.coded_len(sealed_len)
+            V3.check_policy(clip, hl + bl)
+            A.check_fits(clip[2 * A.FRAME:], hl, bl)   # guard frame and sync frame carry no data
+            return
         bl, sl = AudioAdapter.stored(blob_len, ecc), AudioAdapter.stored(sealed_len, ecc)
         A.check_fits(clip, bl, sl)
         V2.check_policy(clip, bl, sl)
 
     @staticmethod
-    def read_blob(clip, n, ek, ecc=False):
+    def read_blob(clip, n, ek, ecc=False, stego_key=None):
+        if stego_key is not None:
+            return V3.extract_header_v3(clip, stego_key, n)
         raw = V2.extract_header_v2(clip, AudioAdapter.stored(n, ecc), V2.header_seed(ek))
         if not ecc:
             return raw
@@ -83,7 +94,14 @@ class AudioAdapter:
             raise ContainerError("header damaged beyond repair") from None
 
     @staticmethod
-    def read_sealed(clip, blob_len, ek, ecc=False):
+    def read_sealed(clip, blob_len, ek, ecc=False, stego_key=None):
+        if stego_key is not None:
+            def read_v3(k_perm, n):
+                try:
+                    return V3.extract_body_v3(clip, k_perm, stego_key, blob_len, n)
+                except V3.EccError:                    # wrong key candidate or too much damage: authentication fails
+                    return bytes(n)
+            return read_v3
         seed = V2.header_seed(ek)
         hl = AudioAdapter.stored(blob_len, ecc)
         if not ecc:
@@ -98,10 +116,20 @@ class AudioAdapter:
         return read
 
 
+def load_stego_key(path):
+    """The secret 32-byte stego key file (one per sender-receiver pair)."""
+    try:
+        return read_stego_key(path)
+    except (KeyLayerError, OSError) as exc:
+        raise KeyMismatchError("stego key rejected: %s" % exc) from None
+
+
 _AUDIO_ERRORS = {   # exception class name (audio layer, Yatharth V8-4 / V8-6) -> (facade error, message)
     "AudioFormatError": (BadCarrierError, "the audio must be a mono 16-bit PCM WAV file (float, stereo, 8/24-bit, wrong sample rate "
                                           "or a damaged file are not accepted)"),
     "PolicyError": (PayloadTooLargeError, "the payload is above the low-payload limit of this audio layer"),
+    "LowPayloadPolicyError": (PayloadTooLargeError, "the payload is above the low-payload limit of this audio layer"),
+    "StegoKeyError": (KeyMismatchError, "the stego key is not usable"),
     "CapacityError": (PayloadTooLargeError, "the payload does not fit into this carrier"),
     "CoverReuseError": (FacadeError, "this cover audio was already used for a stego file; use a different cover "
                                      "(or allow reuse, if the tool offers it)"),
@@ -160,11 +188,12 @@ def pin_add(store, name, vk, fingerprint, replace=False):
         raise SigningKeyError(str(exc)) from None
 
 
-def max_payload_bytes(carrier, level, mode, gcm=False, signed=False, ecc=False):
+def max_payload_bytes(carrier, level, mode, gcm=False, signed=False, ecc=False, stego_key=None):
     """Largest payload: capacity - key blob - nonce - plaintext header - tag (- signature when signed)."""
     cap = F.capacity(carrier)
     sig = signature_size() if signed else 0
-    cap = int(cap * V2.MAX_EMBED_FRACTION)          # low-payload policy (V8-4): only this part of the clip may be used
+    cap = int(cap * (V2.MAX_EMBED_FRACTION if stego_key is None else V3.MAX_EMBED_FRACTION))
+    ecc = ecc or stego_key is not None                # v3 always stores Reed-Solomon parity
     blob = C2.blob_len(LEVEL_OF[level])
     if ecc:                                          # Reed-Solomon parity: header and body are stored longer
         room = cap - RS.coded_len(blob)
@@ -175,7 +204,7 @@ def max_payload_bytes(carrier, level, mode, gcm=False, signed=False, ecc=False):
 
 def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="auto", gcm=False,
          ct_file=None, sign_key=None, sign_passphrase=None, sig_out=None, ecc=False,
-         receiver_pins=None, receiver=None, ek_sig=None):
+         receiver_pins=None, receiver=None, ek_sig=None, stego_key=None):
     F._check_mode(mode)
     F._check_level(level)
     backend = F.normalize_backend(backend)
@@ -222,7 +251,7 @@ def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="a
     try:
         sig_len = signature_size() if signer else 0
         try:
-            AudioAdapter.check_fits(clip, C2.blob_len(clevel), C2.sealed_len_for(sig_len, len(payload)), ecc)
+            AudioAdapter.check_fits(clip, C2.blob_len(clevel), C2.sealed_len_for(sig_len, len(payload)), ecc, stego_key)
         except V2.LowPayloadPolicyError as exc:
             raise PayloadTooLargeError(str(exc)) from None
         except A.PayloadTooLargeError:
@@ -244,7 +273,7 @@ def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="a
         if ct_file:                                # the ciphertext leaves the audio: random bytes take its place
             wire = os.urandom(C2.CT_LEN[clevel]) + wire[C2.CT_LEN[clevel]:]
         try:
-            stego = AudioAdapter.embed(clip, wire, sealed, k_perm, ek_bytes, ecc)
+            stego = AudioAdapter.embed(clip, wire, sealed, k_perm, ek_bytes, ecc, stego_key)
         except A.PayloadTooLargeError as exc:
             raise PayloadTooLargeError(str(exc)) from None
         except A.ClippingError as exc:
@@ -273,7 +302,7 @@ def hide(carrier, file, ek, level, mode, qkd_key_file=None, out=None, backend="a
 
 
 def extract(stego, dk, passphrase, qkd_key_file=None, out=None, backend="auto",
-            ct_file=None, verify_key=None, sig_file=None, ek=None, verify=False, pin_store=None, sender=None, ecc=False):
+            ct_file=None, verify_key=None, sig_file=None, ek=None, verify=False, pin_store=None, sender=None, ecc=False, stego_key=None):
     F.check_passphrase(passphrase)
     backend = F.normalize_backend(backend)
     stego, dk = Path(stego), Path(dk)
@@ -302,7 +331,7 @@ def extract(stego, dk, passphrase, qkd_key_file=None, out=None, backend="auto",
         raise BadStegoFileError("not a valid stego file")
     out = Path(out) if out else stego.with_name(stego.stem + "_extracted.bin")
     try:
-        blob = C2.read_blob(AudioAdapter.read_blob(clip, n, ek_bytes, ecc), ek_bytes, clevel, A.capacity(clip) - n)
+        blob = C2.read_blob(AudioAdapter.read_blob(clip, n, ek_bytes, ecc, stego_key), ek_bytes, clevel, A.capacity(clip) - n)
     except ContainerError:
         raise BadStegoFileError("not a valid stego file, or not made for this receiver key") from None
     except Exception as exc:
@@ -331,7 +360,7 @@ def extract(stego, dk, passphrase, qkd_key_file=None, out=None, backend="auto",
         except ContainerError:
             raise KeyMismatchError("wrong key or damaged stego file (authentication failed).") from None
         try:
-            opened = C2.open_with_candidates(blob, cands, AudioAdapter.read_sealed(clip, n, ek_bytes, ecc))
+            opened = C2.open_with_candidates(blob, cands, AudioAdapter.read_sealed(clip, n, ek_bytes, ecc, stego_key))
         except ContainerError:
             hint = "" if ct_file else " If the file was hidden with --ct-file, pass the same --ct-file."
             if qkd_key_file is None and not hybrid:

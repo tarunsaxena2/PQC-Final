@@ -23,8 +23,10 @@ def _fingerprint(app):
 @pytest.mark.skipif(not SIGN.available(), reason="needs liboqs with ML-DSA-65")
 def test_full_flow_with_receiver_check(tmp_path):
     wavfile.write(str(tmp_path / "c.wav"), 44100,
-                  np.random.default_rng(2).normal(0, 1500, 12 * 44100).astype(np.int16))
+                  np.random.default_rng(2).normal(0, 1500, 45 * 44100).astype(np.int16))
     (tmp_path / "m.txt").write_bytes(b"gui receiver check")
+    from key_layer.stego_key import write_stego_key
+    write_stego_key(tmp_path / "pair.key")
     try:
         app = G.App(interactive=False)
     except tk.TclError:
@@ -51,7 +53,7 @@ def test_full_flow_with_receiver_check(tmp_path):
         assert app.v["hy_sign"].get() == sender_key          # the receiver's key must not replace it
         put(rk_fp=_fingerprint(app))
         app.run_pin_receiver(); ok()
-        put(hy_carrier=tmp_path / "c.wav", hy_file=tmp_path / "m.txt", hy_out=tmp_path / "s.wav", hy_signpass=PW)
+        put(hy_carrier=tmp_path / "c.wav", hy_file=tmp_path / "m.txt", hy_out=tmp_path / "s.wav", hy_signpass=PW, stego_key=tmp_path / "pair.key")
         app.run_hide(); ok()
         put(ex_pass=PW, ex_out=tmp_path / "o.txt")
         app.run_extract(); ok()

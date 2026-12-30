@@ -22,13 +22,18 @@ pytestmark = pytest.mark.skipif(not SIGN.available(), reason="liboqs without ML-
 def env(tmp_path, monkeypatch):
     monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
     monkeypatch.setenv(CLI.ENV_SIGN, SPW)
-    t = np.arange(44100 * 12)
+    t = np.arange(44100 * 45)          # v3 allows 10% of the capacity, so the carrier is long
     wavfile.write(str(tmp_path / "c.wav"), 44100,
                   (6000 * np.sin(t / 7.0) + np.random.default_rng(2).normal(0, 300, t.size)).astype(np.int16))
     (tmp_path / "m.txt").write_bytes(SECRET)
 
+    from key_layer.stego_key import write_stego_key
+    write_stego_key(tmp_path / "pair.key")        # F-11: v2 hide and extract need the pair's stego key
+
     def run(*args):
         a = [str(x) for x in args]
+        if a[0] in ("hide", "extract") and "--stego-key" not in a:
+            a += ["--stego-key", str(tmp_path / "pair.key")]
         # v9: v2 hide must be signed and extract needs the pinned sender; add them unless the test sets its own
         if a[0] == "hide" and "--sign" not in a:
             a += ["--sign", str(tmp_path / "alice.sigsk.enc")]
@@ -81,7 +86,8 @@ def test_sign_inside_container_no_sig_file(env, capsys):
 
 def test_unsigned_file_with_verify_exit3(env):
     run, d = env
-    V.hide(d / "c.wav", d / "m.txt", d / "receiver_768.ek", 768, "pqc", out=d / "s.wav")   # CLI refuses unsigned
+    V.hide(d / "c.wav", d / "m.txt", d / "receiver_768.ek", 768, "pqc", out=d / "s.wav",   # CLI refuses unsigned
+           stego_key=V.load_stego_key(d / "pair.key"))
     assert extract(run, d, "--verify", "--pin-store", d / "pins.json", "--sender", "alice") == 3 and not (d / "o.txt").exists()
 
 
@@ -178,7 +184,7 @@ def test_failed_sign_leaves_no_files(env, monkeypatch):
 
 def test_max_payload_estimate_is_honest(env):
     run, d = env
-    n = V.max_payload_bytes(d / "c.wav", 768, "pqc", signed=True)
+    n = V.max_payload_bytes(d / "c.wav", 768, "pqc", signed=True, stego_key=bytes(32))
     (d / "edge.bin").write_bytes(os.urandom(n))
     assert run("hide", "--carrier", d / "c.wav", "--file", d / "edge.bin", "--ek", d / "receiver_768.ek",
                "--out", d / "e.wav") == 0
@@ -230,7 +236,7 @@ def test_t20_t21_cli_rejects_oversize_float_stereo_and_policy(env):
     for bad in ("f.wav", "st.wav"):
         assert run("hide", "--carrier", d / bad, "--file", d / "m.txt", "--ek", d / "receiver_768.ek", "--out", d / "x.wav") == 6
         assert not (d / "x.wav").exists()
-    (d / "big.bin").write_bytes(os.urandom(V.max_payload_bytes(d / "c.wav", 768, "pqc", signed=True) + 50))
+    (d / "big.bin").write_bytes(os.urandom(V.max_payload_bytes(d / "c.wav", 768, "pqc", signed=True, stego_key=bytes(32)) + 50))
     assert run("hide", "--carrier", d / "c.wav", "--file", d / "big.bin", "--ek", d / "receiver_768.ek", "--out", d / "x.wav") == 7
     assert not (d / "x.wav").exists()
 
@@ -243,11 +249,10 @@ def test_header_is_not_a_fixed_pattern_in_the_stego(env):
     _, s = wf.read(str(d / "s.wav"))
     n = 100
     assert A.extract_header(s, n)[:4] != b"PQCS"
-    # the fixed-position reader and a second embed of the same file with another receiver key give different first bytes
-    assert run("keygen", "--out", d / "o", "--plain") == 0
-    assert hide(run, d, out="s2.wav", ek="o/receiver_768.ek") == 0
-    _, s2 = wf.read(str(d / "s2.wav"))
-    assert A.extract_header(s, n) != A.extract_header(s2, n)
+    # F-11: the positions come from the secret stego key, so another key finds nothing
+    from key_layer.stego_key import write_stego_key
+    write_stego_key(d / "other.key")
+    assert extract(run, d, "--stego-key", d / "other.key") == 6 and not (d / "o.txt").exists()
 
 
 # ---- audio-layer errors from the ported layer (V8-4, V8-6): clean messages and exit codes -----------------------------

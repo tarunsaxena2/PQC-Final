@@ -20,11 +20,16 @@ lines, outputs = [], []
 
 
 def run(*args, env=None):
+    if ("hide" in args or "extract" in args) and STEGO_KEY:
+        args = (*args, "--stego-key", STEGO_KEY[0])
     e = {**os.environ, "PQC_STEGO_PASSPHRASE": PW, "PQC_STEGO_SIGN_PASSPHRASE": SPW, **(env or {})}
     r = subprocess.run(CLI + [str(a) for a in args], capture_output=True, text=True, env=e, timeout=600)
     text = r.stdout + r.stderr
     outputs.append(text)
     return r.returncode, text
+
+
+STEGO_KEY = []
 
 
 def check(name, ok, detail=""):
@@ -35,10 +40,13 @@ def check(name, ok, detail=""):
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        t = np.arange(44100 * 12)
+        t = np.arange(44100 * 45)
         audio = 6000 * np.sin(t / 7.0) + np.random.default_rng(3).normal(0, 300, t.size)
         wavfile.write(str(d / "c.wav"), 44100, audio.astype(np.int16))
         (d / "m.txt").write_text(SECRET, encoding="utf-8")
+        sys.path.insert(0, str(ROOT / "code"))
+        from key_layer.stego_key import write_stego_key
+        STEGO_KEY[:] = [str(write_stego_key(d / "pair.key"))]
         for who in ("bob", "mallory"):
             run("keygen", "--out", d / who)
         ek = {w: next((d / w).glob("*.ek")) for w in ("bob", "mallory")}

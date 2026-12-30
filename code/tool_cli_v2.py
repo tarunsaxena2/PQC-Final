@@ -120,12 +120,24 @@ def cmd_pin_add(a):
 
 
 def _ecc(a):
-    """--ecc (Reed-Solomon, container v2 only). Both sides must use it, so the receiver passes --ecc too."""
-    if not getattr(a, "ecc", False):
+    """v2 (audio layer v3) always uses Reed-Solomon, so --ecc adds nothing; it is accepted for old scripts."""
+    if getattr(a, "ecc", False):
+        if a.container != "v2":
+            raise R.FacadeError("--ecc needs --container v2")
+        print("Note: error correction is built in; --ecc is not needed.", file=sys.stderr)
+    return {}
+
+
+def stego_key_for(a):
+    """F-11: container v2 always uses audio layer v3, which needs the pair's secret stego key."""
+    if a.container != "v2":
+        if a.stego_key:
+            raise R.FacadeError("--stego-key needs --container v2")
         return {}
-    if a.container != "v2" or a.mock:
-        raise R.FacadeError("--ecc needs --container v2 (real audio layer v2)")
-    return {"ecc": True}
+    if not a.stego_key:
+        raise R.FacadeError("pass --stego-key PAIR.key (make one with stego-keygen)")
+    import facade_cv2 as V2
+    return {"stego_key": V2.load_stego_key(a.stego_key)}
 
 
 def cmd_hide(a):
@@ -137,6 +149,7 @@ def cmd_hide(a):
     out = Path(a.out) if a.out else Path(a.carrier).with_name(Path(a.carrier).stem + "_stego.wav")
     sig = (a.sig_out or str(out) + ".sig") if a.sign and a.container == "v1" else None
     refuse_overwrite(a.force, out, a.ct_file, sig)     # before any passphrase prompt
+    skey = stego_key_for(a)
     if a.container == "v2" and not (a.receiver_pins and a.receiver):
         raise R.FacadeError("the receiver key must be verified: pass --receiver-pins pins.json and --receiver NAME")
     sp = ask_sign_passphrase() if a.sign else None
@@ -150,7 +163,7 @@ def cmd_hide(a):
             except Exception:
                 mode = "pqc"
     r = F.hide(a.carrier, a.file, a.ek, a.level, mode, qkd_key_file=a.qkd_key_file, out=a.out, backend=a.backend,
-               gcm=a.gcm, ct_file=a.ct_file, sign_key=a.sign, sign_passphrase=sp, sig_out=a.sig_out, **_ecc(a),
+               gcm=a.gcm, ct_file=a.ct_file, sign_key=a.sign, sign_passphrase=sp, sig_out=a.sig_out, **_ecc(a), **skey,
                **({"receiver_pins": a.receiver_pins, "receiver": a.receiver, "ek_sig": a.ek_sig}
                   if a.container == "v2" else {}))
     print(F.backend_banner(a.backend))
@@ -176,11 +189,11 @@ def cmd_extract(a):
     refuse_overwrite(a.force, a.out or Path(a.stego).with_name(Path(a.stego).stem + "_extracted.bin"))
     try:
         r = F.extract(a.stego, a.dk, ask_passphrase(), qkd_key_file=a.qkd_key_file, out=a.out, backend=a.backend,
-                      ct_file=a.ct_file, **extra, **_ecc(a))
+                      ct_file=a.ct_file, **extra, **_ecc(a), **stego_key_for(a))
     except R.BadStegoFileError as exc:
         if a.container != "v2":
             raise
-        hint = "" if a.ecc else " If it was hidden with --ecc, pass --ecc."
+        hint = " Check that --stego-key is the file the sender used."
         raise R.BadStegoFileError("%s.%s For an old v1 file use --container v1." % (str(exc).rstrip("."), hint)) from None
     if a.container == "v2" or a.verify:
         print("Sender signature: VALID")
@@ -204,13 +217,13 @@ def cmd_stego_keygen(a):
     except KeyLayerError as exc:
         raise R.FacadeError(str(exc)) from None
     print("Secret stego key written: %s (share over a trusted channel only)" % out)
-    print("Note: hide and extract do not use this key yet (audio layer, F-11).")
 
 
 def cmd_capacity(a):
     need_file(a.carrier, "carrier")
     print("Total capacity: %d bytes (header + body)" % F.capacity(a.carrier))
-    signed = {"signed": True} if a.container == "v2" else {}     # v2 hide is always signed
+    # v2 hide is always signed and uses v3; the zero key only selects the v3 limit, it is never used to embed
+    signed = {"signed": True, "stego_key": bytes(32)} if a.container == "v2" else {}
     for mode in ("pqc", "hybrid-qkdsim", "hybrid-x25519"):
         for gcm in (False, True):
             print("  largest file, level %d, %-14s %-9s: %d bytes" % (
@@ -278,6 +291,7 @@ def build_parser():
     h.add_argument("--receiver", default=None, help="pinned receiver name (required in v2)")
     h.add_argument("--ek-sig", default=None, help="signature of the receiver key (default <ek>.sig)")
     h.add_argument("--force", action="store_true", help="replace existing output files")
+    h.add_argument("--stego-key", help="secret stego key file of this sender-receiver pair (v2)")
     h.set_defaults(fn=cmd_hide)
     e = sub.add_parser("extract", parents=[common])
     e.add_argument("--stego", required=True)
@@ -294,6 +308,7 @@ def build_parser():
     e.add_argument("--ek", default=None, help="receiver public key; REQUIRED with --container v2")
     e.add_argument("--ecc", action="store_true", help="container v2: the file was hidden with --ecc")
     e.add_argument("--force", action="store_true", help="replace an existing output file")
+    e.add_argument("--stego-key", help="secret stego key file of this sender-receiver pair (v2)")
     e.set_defaults(fn=cmd_extract)
     se = sub.add_parser("sign-ek", parents=[common], help="receiver: sign your public key")
     se.add_argument("--ek", required=True)

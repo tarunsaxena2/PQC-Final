@@ -23,7 +23,12 @@ PASS_A, PASS_S = "flowcheck-pass-1", "flowcheck-sign-1"
 results = []
 
 
+STEGO_KEY = []                                            # F-11: the pair's stego key, set in main()
+
+
 def run(cmd, env_extra=None):
+    if ("hide" in cmd or "extract" in cmd) and "--stego-key" not in cmd and STEGO_KEY:
+        cmd = cmd + ["--stego-key", STEGO_KEY[0]]
     env = dict(os.environ, PQC_STEGO_PASSPHRASE=PASS_A, PQC_STEGO_SIGN_PASSPHRASE=PASS_S, PYTHONWARNINGS="ignore")
     env.update(env_extra or {})
     r = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=900)
@@ -35,7 +40,7 @@ def check(name, ok, detail=""):
     print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else "   -> " + detail[-300:]))
 
 
-def write_wav(path, seconds=20, channels=1, width=2, rate=44100):
+def write_wav(path, seconds=45, channels=1, width=2, rate=44100):
     import random
     rnd = random.Random(1)
     n = seconds * rate * channels
@@ -58,6 +63,10 @@ def main():
     cli = base + ["--container", "v2"]
     tmp = Path(tempfile.mkdtemp(prefix="v2flow_"))
     try:
+        sys.path.insert(0, str(ROOT / "code"))
+        from key_layer.stego_key import write_stego_key
+        STEGO_KEY.append(str(write_stego_key(tmp / "pair.key")))
+        write_stego_key(tmp / "other.key")
         write_wav(tmp / "c.wav")
         write_wav(tmp / "stereo.wav", seconds=2, channels=2)
         (tmp / "s.txt").write_text("hello-secret", encoding="utf-8")
@@ -113,8 +122,8 @@ def main():
         check("extract --ecc, file identical", rc == 0 and (tmp / "o7.txt").is_file() and
               (tmp / "o7.txt").read_bytes() == (tmp / "s.txt").read_bytes(), out)
         rc, out = run(cli + ["extract", "--dk", str(dk), "--ek", str(ek), "--ct-file", str(tmp / "ct7.bin"), "--stego", str(tmp / "st7.wav")] + pin + [
-                             "--out", str(tmp / "o8.txt")])
-        check("extract of an --ecc file WITHOUT --ecc fails cleanly (exit != 0, no output)", rc != 0 and not (tmp / "o8.txt").exists(), out)
+                             "--out", str(tmp / "o8.txt"), "--stego-key", str(tmp / "other.key")])
+        check("wrong stego key -> exit 6, no output", rc == 6 and not (tmp / "o8.txt").exists(), out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     bad = results.count(False)

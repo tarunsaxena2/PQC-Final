@@ -299,6 +299,15 @@ python code\tool_cli_v2.py backends
 Run from the project folder. Passphrases are asked with a hidden prompt (at least 12 characters). Carriers must be
 mono, 16-bit, 44.1 kHz PCM WAV. Container version 2 is the default.
 
+**Carrier length:** only 10% of a clip's capacity may be used, so use a clip of **60 s** (below about 40 s even a
+tiny file does not fit). The 20 s clips in `audio\carriers` are too short.
+
+**Stego key:** each sender-receiver pair has its **own** secret stego key file. Make it once, give it to the other
+person over a trusted channel, and do not commit it. Without it the hidden data cannot be found.
+```bat
+python code\tool_cli_v2.py stego-keygen --out demo\pair.key
+```
+
 **1. Receiver, once:** make the key pair, an identity key, and sign the public key.
 ```bat
 python code\tool_cli_v2.py keygen --out demo
@@ -320,8 +329,8 @@ python code\tool_cli_v2.py pin-add --store demo\pins.json --name alice --vk demo
 **4. Sender hides, receiver extracts.**
 ```bat
 echo Hello PQC> demo\secret.txt
-python code\tool_cli_v2.py hide --carrier audio\carriers\speech1.wav --file demo\secret.txt --ek demo\receiver_768_hybrid.ek --sign demo\alice.sigsk.enc --receiver-pins demo\receiver_pins.json --receiver bob --out demo\stego.wav
-python code\tool_cli_v2.py extract --stego demo\stego.wav --dk demo\receiver_768_hybrid.dk.enc --ek demo\receiver_768_hybrid.ek --pin-store demo\pins.json --sender alice --out demo\recovered.txt
+python code\tool_cli_v2.py hide --carrier CARRIER_60S.wav --file demo\secret.txt --stego-key demo\pair.key --ek demo\receiver_768_hybrid.ek --sign demo\alice.sigsk.enc --receiver-pins demo\receiver_pins.json --receiver bob --out demo\stego.wav
+python code\tool_cli_v2.py extract --stego-key demo\pair.key --stego demo\stego.wav --dk demo\receiver_768_hybrid.dk.enc --ek demo\receiver_768_hybrid.ek --pin-store demo\pins.json --sender alice --out demo\recovered.txt
 ```
 
 On real use each person keeps only their own secret keys, and fingerprints are compared by phone or in person.
@@ -339,7 +348,7 @@ The `demo` folder holds private keys: do not commit it. An existing output file 
 | `--pin-store F --sender NAME` | required to `extract`: the signature is checked with the **pinned** sender key |
 | `--receiver-pins F --receiver NAME` | required to `hide`: the receiver public key must carry the pinned receiver signature |
 | `--force` | replace an existing output file |
-| `--ecc` | Reed-Solomon error correction; the receiver must also pass `--ecc` |
+| `--stego-key F` | required in version 2: the pair's secret stego key (error correction is built in) |
 | `--ek RECEIVER.ek` | `extract` with container v2: the public key is needed to find the key blob |
 
 **Exit codes**
@@ -469,7 +478,7 @@ Technical University, Lucknow), session 2026-27. Project guide: **Diwakar Shriva
   pin a wrong fingerprint, nothing protects you. The dashboard does not check the receiver key yet.
 - ✍️ Signatures cover the embedded bytes, not the waveform: audio noise that QIM tolerates is not reported.
 - 🎚️ QIM embedding **does not survive** noise of 1 LSB or more, MP3 compression, most trimming and resampling. Use lossless channels.
-  `--ecc` repairs a damaged burst, not re-encoding.
+  Built-in error correction repairs small damage, not re-encoding.
 - 🔍 **Statistical tests detect the embedding** (E9, at every payload ratio we tested). The tool hides the *header position* from a blind
   scan; it does not claim to be undetectable. An attacker who knows the receiver's public key can still find the key blob.
 - 🧮 Capacity: the tool embeds at most 50 % of what a clip can hold (a provisional policy). Signing costs about 3.3 KB of payload room.

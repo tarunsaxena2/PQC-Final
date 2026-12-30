@@ -32,7 +32,7 @@ class Core:
         self.interactive = interactive
         self.v = {k: tk.StringVar(self, value=val) for k, val in dict(
             sk_name="sender", sk_pass="", sk_pass2="", pin_store=str(Path("keys") / "pins.json"), pin_vk="", pin_fp="",
-            pin_name="sender", hy_rpins=str(Path("keys") / "receiver_pins.json"), hy_receiver="receiver", rk_vk="", rk_fp="", rx_name="receiver", rx_pass="", rx_pass2="", hy_sign="", hy_signpass="", ex_ek="", ex_pins=str(Path("keys") / "pins.json"),
+            pin_name="sender", hy_rpins=str(Path("keys") / "receiver_pins.json"), hy_receiver="receiver", rk_vk="", rk_fp="", rx_name="receiver", stego_key="", rx_pass="", rx_pass2="", hy_sign="", hy_signpass="", ex_ek="", ex_pins=str(Path("keys") / "pins.json"),
             ex_sender="sender",
             backend="auto", kg_level="768", kg_out="keys", kg_pass="", kg_pass2="", hy_carrier="", hy_file="", hy_ek="",
             hy_level="768", hy_mode="auto", hy_qkd="", hy_out="", ex_stego="", ex_dk="", ex_qkd="", ex_out="",
@@ -102,6 +102,7 @@ class Core:
         self._row(f, 5, "Simulated-QKD key file", "hy_qkd", browse="open")
         self._row(f, 6, "Output stego WAV", "hy_out", browse="save")
         self._row(f, 7, "Signing key (.sigsk.enc)", "hy_sign", browse="open")
+        self._row(f, 17, "Secret stego key file", "stego_key", browse="open")
         self._row(f, 10, "Signing passphrase", "hy_signpass", show="*")
         self._row(f, 8, "Receiver pin store", "hy_rpins", browse="open")
         self._row(f, 9, "Pinned receiver name", "hy_receiver")
@@ -122,6 +123,7 @@ class Core:
         self._row(f, 5, "Receiver public key (.ek)", "ex_ek", browse="open")
         self._row(f, 6, "Pin store (pins.json)", "ex_pins", browse="open")
         self._row(f, 7, "Sender name", "ex_sender")
+        self._row(f, 14, "Secret stego key file", "stego_key", browse="open")
         ttk.Button(f, text="Extract file", command=self.run_extract).grid(row=8, column=1, sticky="w", pady=8)
         ttk.Label(f, text="Receiver, once: sign your public key (.ek above)").grid(
             row=9, column=0, columnspan=3, sticky="w", pady=(10, 2))
@@ -178,7 +180,7 @@ class Core:
         try:
             lv, mode = int(self.v["hy_level"].get()), self.mode()
             cap = F.capacity(self.v["hy_carrier"].get())
-            mx = F.max_payload_bytes(self.v["hy_carrier"].get(), lv, mode, signed=True)
+            mx = F.max_payload_bytes(self.v["hy_carrier"].get(), lv, mode, signed=True, stego_key=bytes(32))
             self.v["info"].set("Carrier capacity %d B; largest file for this setting: %d B" % (cap, mx))
         except R.FacadeError as exc:
             self.v["info"].set(str(exc))
@@ -192,6 +194,12 @@ class Core:
             return "hybrid-x25519" if ek_file_info(self.v["hy_ek"].get())[1] else "pqc"
         except Exception:
             return "pqc"
+
+    def stego_key(self):
+        """F-11: the secret file that this sender and receiver share."""
+        if not self.v["stego_key"].get():
+            raise R.FacadeError("Choose the secret stego key file (make one with: tool_cli_v2.py stego-keygen).")
+        return F.load_stego_key(self.v["stego_key"].get())
 
     def may_write(self, path):
         """F-14c: ask before replacing a file; without a person to ask, refuse."""
@@ -290,7 +298,7 @@ class Core:
             r = F.hide(str(carrier), self.v["hy_file"].get(), self.v["hy_ek"].get(), int(self.v["hy_level"].get()),
                        self.mode(), qkd_key_file=self.v["hy_qkd"].get() or None, out=out,
                        backend=self.v["backend"].get(), sign_key=self.v["hy_sign"].get(),
-                       sign_passphrase=self.v["hy_signpass"].get(),
+                       sign_passphrase=self.v["hy_signpass"].get(), stego_key=self.stego_key(),
                        receiver_pins=self.v["hy_rpins"].get(), receiver=self.v["hy_receiver"].get())
             self.v["ex_stego"].set(str(r.stego))
             self.ok("signed stego file written: %s" % r.stego)
@@ -308,7 +316,7 @@ class Core:
             r = F.extract(str(stego), self.v["ex_dk"].get(), self.v["ex_pass"].get(),
                           qkd_key_file=self.v["ex_qkd"].get() or None, out=out, backend=self.v["backend"].get(),
                           ek=self.v["ex_ek"].get() or None, verify=True, pin_store=self.v["ex_pins"].get(),
-                          sender=self.v["ex_sender"].get())
+                          sender=self.v["ex_sender"].get(), stego_key=self.stego_key())
             self.ok("signature valid, file recovered: %s" % r.out)
         except (R.FacadeError, ValueError, OSError) as exc:
             self.fail(str(exc))

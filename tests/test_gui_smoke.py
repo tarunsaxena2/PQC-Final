@@ -31,8 +31,10 @@ def app(tmp_path):
 
 @pytest.fixture()
 def files(tmp_path):
-    wavfile.write(str(tmp_path / "c.wav"), 44100, np.random.default_rng(2).normal(0, 1500, 8 * 44100).astype(np.int16))
+    wavfile.write(str(tmp_path / "c.wav"), 44100, np.random.default_rng(2).normal(0, 1500, 45 * 44100).astype(np.int16))
     (tmp_path / "m.txt").write_bytes(b"gui secret " * 40)
+    from key_layer.stego_key import write_stego_key
+    write_stego_key(tmp_path / "pair.key")
     return tmp_path
 
 
@@ -61,11 +63,13 @@ def test_keygen_hide_extract_through_the_gui(app, files):
     app.v["hy_rpins"].set(str(files / "rpins.json"))
     app.v["hy_receiver"].set("bob")
     app.v["hy_signpass"].set(PW)
+    app.v["stego_key"].set(str(files / "pair.key"))
     app.v["hy_carrier"].set(str(files / "c.wav"))
     app.v["hy_file"].set(str(files / "m.txt"))
     app.v["hy_out"].set(str(files / "s.wav"))
     app.show_capacity()
-    assert "20640" in app.v["info"].get()
+    room = G.F.max_payload_bytes(files / "c.wav", 768, "hybrid-x25519", signed=True, stego_key=bytes(32))
+    assert str(room) in app.v["info"].get()
     app.run_hide()
     assert app.v["status"].get().startswith("OK") and (files / "s.wav").exists()
     app.v["ex_out"].set(str(files / "o.txt"))

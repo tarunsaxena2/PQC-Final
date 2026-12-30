@@ -59,12 +59,10 @@ def capture_all(out_dir, with_benchmark=True, backend="auto"):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="pqc_gui_shots_"))
-    carrier = ROOT / "audio" / "carriers" / "speech1.wav"
-    if not carrier.is_file():
-        carrier = work / "carrier.wav"
-        t = np.arange(20 * 44100) / 44100.0
-        wavfile.write(str(carrier), 44100, (6000 * np.sin(2 * np.pi * 220 * t) + 2500 * np.sin(2 * np.pi * 523 * t)
-                                           + np.random.default_rng(1).normal(0, 300, t.size)).astype(np.int16))
+    carrier = work / "carrier.wav"                       # v3 needs more than 40 s; the project clips are 20 s
+    t = np.arange(60 * 44100) / 44100.0
+    wavfile.write(str(carrier), 44100, (6000 * np.sin(2 * np.pi * 220 * t) + 2500 * np.sin(2 * np.pi * 523 * t)
+                                       + np.random.default_rng(1).normal(0, 300, t.size)).astype(np.int16))
     (work / "secret.txt").write_text("Top secret demo message: hybrid ML-KEM audio steganography.\n" * 20, encoding="utf-8")
     app = G.App(interactive=False)
     app.geometry("820x700+60+40")
@@ -99,6 +97,8 @@ def capture_all(out_dir, with_benchmark=True, backend="auto"):
 
         app.select_tab("Hide")
         app.v["hy_signpass"].set(PASSPHRASE)
+        from key_layer.stego_key import write_stego_key
+        app.v["stego_key"].set(str(write_stego_key(work / "keys" / "pair.key")))
         app.v["hy_carrier"].set(str(carrier))
         app.v["hy_file"].set(str(work / "secret.txt"))
         app.v["hy_out"].set(str(work / "stego.wav"))

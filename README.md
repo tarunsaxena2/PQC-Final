@@ -275,8 +275,8 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 > skipped, and timings are not headline results.
 
 > [!WARNING]
-> If `import oqs` fails, the tool may fall back to the pure-Python back-end, and every result is then labelled
-> **"NOT the liboqs result"**. Only liboqs results are headline results.
+> The default back-end is liboqs and there is no silent fallback: if `import oqs` fails, choose another back-end
+> explicitly with `--backend`. Its results are labelled **"NOT the liboqs result"**.
 
 **Check the installation**
 ```bat
@@ -293,30 +293,52 @@ python code\tool_cli_v2.py backends
 
 ## ⌨️ Command line
 
+> [!NOTE]
+> This section follows `main` (Week 6 security fixes, in progress). The results above belong to release `v2-hardening-final`.
+
+Run from the project folder. Passphrases are asked with a hidden prompt (at least 12 characters). Carriers must be
+mono, 16-bit, 44.1 kHz PCM WAV. Container version 2 is the default.
+
+**1. Receiver, once:** make the key pair, an identity key, and sign the public key.
 ```bat
-set PQC_STEGO_PASSPHRASE=your-passphrase
-set PQC_STEGO_SIGN_PASSPHRASE=your-signing-passphrase
-python code\tool_cli_v2.py --container v2 keygen --out keys
-python code\tool_cli_v2.py --container v2 sign-keygen --out keys --name alice
-python code\tool_cli_v2.py --container v2 hide --carrier audio\carriers\speech1.wav --file secret.txt --ek keys\receiver_768_hybrid.ek --out stego.wav --ct-file ct.bin --sign keys\alice.sigsk.enc
-python code\tool_cli_v2.py --container v2 pin-add --store pins.json --name alice --vk keys\alice.sigvk --fingerprint <fingerprint printed by sign-keygen>
-python code\tool_cli_v2.py --container v2 extract --stego stego.wav --dk keys\receiver_768_hybrid.dk.enc --ek keys\receiver_768_hybrid.ek --ct-file ct.bin --verify --pin-store pins.json --sender alice --out recovered.txt
-python code\tool_cli_v2.py capacity --carrier audio\carriers\speech1.wav
+python code\tool_cli_v2.py keygen --out demo
+python code\tool_cli_v2.py sign-keygen --out demo --name bob
+python code\tool_cli_v2.py sign-ek --ek demo\receiver_768_hybrid.ek --sign demo\bob.sigsk.enc
 ```
 
-Without the two environment variables the passphrase is asked with a hidden prompt (new keys need at least 12 characters). `keygen` makes the hybrid
-X25519 + ML-KEM-768 pair by default; add `--plain` for the classical ML-KEM pair (then the files are `receiver_768.*`).
+**2. Sender, once:** make a signing key, and pin the receiver with the fingerprint that step 1 printed.
+```bat
+python code\tool_cli_v2.py sign-keygen --out demo --name alice
+python code\tool_cli_v2.py pin-add --store demo\receiver_pins.json --name bob --vk demo\bob.sigvk --fingerprint BOB_FINGERPRINT
+```
+
+**3. Receiver, once:** pin the sender with the fingerprint that step 2 printed.
+```bat
+python code\tool_cli_v2.py pin-add --store demo\pins.json --name alice --vk demo\alice.sigvk --fingerprint ALICE_FINGERPRINT
+```
+
+**4. Sender hides, receiver extracts.**
+```bat
+echo Hello PQC> demo\secret.txt
+python code\tool_cli_v2.py hide --carrier audio\carriers\speech1.wav --file demo\secret.txt --ek demo\receiver_768_hybrid.ek --sign demo\alice.sigsk.enc --receiver-pins demo\receiver_pins.json --receiver bob --out demo\stego.wav
+python code\tool_cli_v2.py extract --stego demo\stego.wav --dk demo\receiver_768_hybrid.dk.enc --ek demo\receiver_768_hybrid.ek --pin-store demo\pins.json --sender alice --out demo\recovered.txt
+```
+
+On real use each person keeps only their own secret keys, and fingerprints are compared by phone or in person.
+The `demo` folder holds private keys: do not commit it. An existing output file is kept unless you pass `--force`.
 
 | Option | What it does |
 |:--|:--|
 | `--level` | `512` · `768` · `1024` |
 | `--mode` | `pqc` · `hybrid-x25519` · `hybrid-qkdsim` |
 | `--backend` | `auto` · `liboqs` · `openssl` · `pure-python` |
-| `--container v2` | new container: no magic, AES-256-GCM, signature inside the encrypted block (without it you get version 1) |
+| `--container v1` | legacy container; the default is version 2 (AES-256-GCM, signature inside the encrypted block) |
 | `--ct-file F` | the KEM ciphertext goes to a separate file; give the same file to `extract` |
-| `--sign NAME.sigsk.enc` | sign the embedded bytes with ML-DSA-65 |
+| `--sign NAME.sigsk.enc` | sign with ML-DSA-65; required to `hide` |
 | `pin-add` | the receiver pins the sender key; get the fingerprint over a trusted channel |
-| `--verify --pin-store F --sender NAME` | `extract` checks the signature with the **pinned** key before decrypting |
+| `--pin-store F --sender NAME` | required to `extract`: the signature is checked with the **pinned** sender key |
+| `--receiver-pins F --receiver NAME` | required to `hide`: the receiver public key must carry the pinned receiver signature |
+| `--force` | replace an existing output file |
 | `--ecc` | Reed-Solomon error correction; the receiver must also pass `--ecc` |
 | `--ek RECEIVER.ek` | `extract` with container v2: the public key is needed to find the key blob |
 
@@ -443,8 +465,8 @@ Technical University, Lucknow), session 2026-27. Project guide: **Diwakar Shriva
 > [!CAUTION]
 > This is a student research project. Read these before trusting it with real secrets.
 
-- 🔐 A key exchange alone does not authenticate the receiver. Pin the sender's ML-DSA key fingerprint over a trusted channel; if you
-  pin a wrong fingerprint, nothing protects you.
+- 🔐 A key exchange alone does not authenticate anyone. Pin both ML-DSA fingerprints over a trusted channel; if you
+  pin a wrong fingerprint, nothing protects you. The dashboard does not check the receiver key yet.
 - ✍️ Signatures cover the embedded bytes, not the waveform: audio noise that QIM tolerates is not reported.
 - 🎚️ QIM embedding **does not survive** noise of 1 LSB or more, MP3 compression, most trimming and resampling. Use lossless channels.
   `--ecc` repairs a damaged burst, not re-encoding.
@@ -458,8 +480,8 @@ Technical University, Lucknow), session 2026-27. Project guide: **Diwakar Shriva
   pipeline timing uses container version 1. Container version 2 is timed by E8 (pack and unpack only, and end to end with signing).
   The sheets E5, E6, E7, key exchange and QBER sweep are from before the Week 5 changes and are marked **PRE-V2** in the workbook.
 - 🧰 The clean-install test (T15) passed on a developer Windows account; the liboqs build was reused, not built from zero again.
-- 🔑 The key file is only as strong as its passphrase (minimum 8 characters is a floor, not advice). There is no replay protection,
-  and without `--sign` anyone who knows the receiver's public key can send a message that looks valid.
+- 🔑 The key file is only as strong as its passphrase (new keys need at least 12 characters, a floor rather than advice). There is no replay protection yet:
+  an old valid stego file is accepted again.
 - 💻 Windows 10 / 11 and Python 3.14 only for the results. The security checks were also run on Linux.
 
 Full list: [`docs/week5/limitations_v2.md`](docs/week5/limitations_v2.md).

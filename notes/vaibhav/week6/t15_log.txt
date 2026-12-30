@@ -1,0 +1,18 @@
+T15 12/30/2026 17:12:13 on Microsoft Windows NT 10.0.26300.0
+PASS  backends (exit 0)
+PASS  keygen (exit 0)
+PASS  sign-keygen bob (exit 0)
+PASS  sign-keygen alice (exit 0)
+PASS  sign-ek (exit 0)
+PASS  pin bob (exit 0)
+PASS  pin alice (exit 0)
+PASS  stego-keygen pair (exit 0)
+PASS  stego-keygen wrong (exit 0)
+PASS  hide (exit 0)
+PASS  extract (exit 0)
+PASS  recovered file identical
+PASS  WRONG stego key refused (exit 6)
+PASS  NO stego key refused (exit 2)
+PASS  DAMAGED stego key refused (exit 4)
+PASS  wrong passphrase refused (exit 4)
+0 failed

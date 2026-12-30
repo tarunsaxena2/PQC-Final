@@ -16,8 +16,8 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         rng = np.random.default_rng(1)
-        t = np.arange(16000 * 8)
-        wavfile.write(str(d / "c.wav"), 16000, (6000 * np.sin(t / 7.0) + rng.normal(0, 300, t.size)).astype(np.int16))
+        t = np.arange(44100 * 8)
+        wavfile.write(str(d / "c.wav"), 44100, (6000 * np.sin(t / 7.0) + rng.normal(0, 300, t.size)).astype(np.int16))
         (d / "m.txt").write_bytes(b"week5 selftest")
         ek, dk = F.keygen(768, d, "selftest-pass-1")
         vk, sk = F.sign_keygen(d, "selftest-sign-1")

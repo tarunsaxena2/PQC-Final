@@ -20,3 +20,13 @@ def test_bad_carrier_exits_6(tmp_path, capsys, kind):
         wavfile.write(str(c), 16000, np.zeros(16000, dtype=np.int16))
     assert CLI.main(["capacity", "--carrier", str(c)]) == 6
     assert "carrier rejected" in capsys.readouterr().err
+
+
+def test_v2_selftest_runs_with_the_checked_loader():
+    """The README's installation check: its own carrier must pass load_wav."""
+    from key_layer import signing as SIGN
+    if not SIGN.available():
+        pytest.skip("needs liboqs with ML-DSA-65")
+    with pytest.raises(SystemExit) as done:          # cmd_selftest exits with the child's return code
+        CLI.main(["selftest"])
+    assert done.value.code == 0

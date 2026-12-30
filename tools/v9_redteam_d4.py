@@ -35,9 +35,9 @@ def check(name, ok, detail=""):
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        t = np.arange(16000 * 12)
+        t = np.arange(44100 * 12)
         audio = 6000 * np.sin(t / 7.0) + np.random.default_rng(3).normal(0, 300, t.size)
-        wavfile.write(str(d / "c.wav"), 16000, audio.astype(np.int16))
+        wavfile.write(str(d / "c.wav"), 44100, audio.astype(np.int16))
         (d / "m.txt").write_text(SECRET, encoding="utf-8")
         for who in ("bob", "mallory"):
             run("keygen", "--out", d / who)

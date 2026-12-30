@@ -1,7 +1,7 @@
 # 6.12a Threat model and sender authentication
 
 Owner: Vaibhav Gautam. Figure 6.12a-1: `report/figures/vaibhav_fig_6_12a_v8_sender_auth.png`.
-The E1 v2 numbers come from `results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json`; `[ref: ...]` markers are
+The E1 v2 numbers come from `results/vaibhav/v2/e1_v2_vaibhav-laptop_20261229.json`; `[ref: ...]` markers are
 mapped to the reference list by the reference-list owner.
 
 ## 6.12a.1 Threat model
@@ -57,7 +57,7 @@ The receiver works in this order: read the key blob, decapsulate and derive the 
   attacker's own key, the attacker's key file offered as the sender's, and an unpinned sender name.
 * Cost: signature 3,309 B (6.41 % of the 51,652 B capacity of a 20 s clip) plus a 2 B length prefix; with the assumed v2 layout the
   fixed overhead of ML-KEM-768 with ML-DSA-65 is 4,434 B (8.58 %), against 1,147 B (2.22 %) in v7 (Table 6.12a-1, byte table v2).
-  Measured on the timing machine (E1 v2, liboqs 0.16.0, 30 trials after 3 warm-ups, High performance power plan): ML-DSA-65 key generation 0.501 ms, signing 2.17 ms (sd 1.51), verification 0.573 ms (sd 0.045) (Table 6.12a-2). For comparison, one X25519+ML-KEM-768 key exchange takes 0.754 ms (sd 0.011) on the same machine. Sender authentication therefore adds about 2.2 ms to hide and 0.6 ms to extract.
+  Measured on the timing machine (E1 v2, liboqs 0.16.0, 30 trials after 3 warm-ups, High performance power plan): ML-DSA-65 key generation 0.465 ms, signing 1.89 ms (sd 0.85), verification 0.527 ms (sd 0.011) (Table 6.12a-2). For comparison, one X25519+ML-KEM-768 key exchange takes 0.770 ms (sd 0.026) on the same machine. Sender authentication therefore adds about 1.9 ms to hide and 0.5 ms to extract. The percentages are of total capacity; version 3 allows only 10 % of capacity, counted after error correction, so signed files need a carrier of about 60 s.
 
 | Table 6.12a-1: ML-DSA sizes (FIPS 204) | verification key | signing key | signature | % of 51,652 B |
 |---|---|---|---|---|
@@ -67,13 +67,13 @@ The receiver works in this order: read the key blob, decapsulate and derive the 
 
 | Table 6.12a-2: ML-DSA timing (mean, sd; 30 trials; liboqs 0.16.0) | keygen ms | sign ms (sd) | verify ms (sd) |
 |---|---|---|---|
-| ML-DSA-44 | 0.290 | 1.227 (0.662) | 0.376 (0.029) |
-| ML-DSA-65 (default) | 0.501 | 2.168 (1.507) | 0.573 (0.045) |
-| ML-DSA-87 | 0.772 | 2.299 (1.182) | 0.880 (0.041) |
+| ML-DSA-44 | 0.270 | 1.271 (0.826) | 0.351 (0.009) |
+| ML-DSA-65 (default) | 0.465 | 1.888 (0.850) | 0.527 (0.011) |
+| ML-DSA-87 | 0.730 | 2.511 (1.414) | 0.829 (0.020) |
 
-Signing time varies more than verification (the standard deviation is about 70 % of the mean for ML-DSA-65): ML-DSA signing repeats an
+Signing time varies more than verification (the standard deviation is about 45 % of the mean for ML-DSA-65): ML-DSA signing repeats an
 internal step until a candidate signature is accepted, so some signatures take longer. Verification is stable. Source:
-`results/vaibhav/v2/e1_v2_vaibhav-laptop_20261216.json`, run 2026-12-16 17:21:53, Intel Core i5-12450H (8 cores, 12 threads), 15.73 GiB RAM,
+`results/vaibhav/v2/e1_v2_vaibhav-laptop_20261229.json`, run 2026-12-29 13:11:30, Intel Core i5-12450H (8 cores, 12 threads), 15.73 GiB RAM,
 Windows 11 (10.0.26300), Python 3.14.5, cryptography 50.0.2, liboqs 0.16.0 (liboqs-python 0.16.0.2); no pre-flight warnings.
 
 ## 6.12a.4 Hardened encryption and key use
@@ -94,18 +94,30 @@ signature, a missing signature or an unpinned name stops the operation and write
 The hybrid combiner now also hashes both ciphertexts and both receiver public keys. New key files need a passphrase of at
 least 12 characters and use scrypt with N = 2^17. The default back-end is liboqs, with no silent fallback.
 
-## 6.12a.6 Replay
+## 6.12a.6 Secret stego key (version 3)
+
+Each sender-receiver pair shares a secret 32-byte stego key over a trusted channel. The audio layer derives the header
+positions and a synchronisation marker from it, so the receiver's public key is no longer enough to locate the header.
+Hide and extract require the key. It is not an encryption key, its file is not passphrase-protected, and it does not make
+the hidden data undetectable. Positions depend on the stego key only, so each pair needs its own key.
+
+**Clean-account test (T15, 30 December 2026).** The packaged program (SHA-256 `73ce490a...7ea97477`) was run in a new
+Windows user account on the project laptop. The scripted run had 0 failures: the file was recovered identically, and a
+wrong, missing or damaged stego key and a wrong passphrase were refused. A manual run also recovered the file with a
+valid sender signature. This was not a separate clean machine (`notes/vaibhav/week6/t15_log.txt`).
+
+## 6.12a.7 Replay
 
 A valid signed file that is sent a second time is still accepted. A signed timestamp, a message ID and a list of seen IDs
-(F-08) are planned and are **not yet implemented**.
+(F-08) are written as container version 3 (`code/container_v3.py`), but the tool **does not use it yet**.
 
-## 6.12a.7 Remaining limits (stated, not hidden)
+## 6.12a.8 Remaining limits (stated, not hidden)
 
 * **The trusted-channel step is part of the security.** If the receiver pins a fingerprint that an attacker supplied, the attacker
   is "Alice". Authentication moves the trust to one fingerprint comparison; it does not remove it.
 * **The receiver check is a tool rule.** It is enforced by the v2 command line and the Tk GUI, not by the dashboard, the
   benchmark scripts or the legacy v1 container. A receiver key signature has no expiry.
-* **Header position.** It is still derived from the receiver's public key. A secret stego key is designed but not yet used.
+* **Stego key handling.** Anyone who obtains a pair's stego key can locate its headers. There is no rotation or revocation.
 * **A stolen signing key is a stolen identity.** There is no revocation: a pin is removed by hand. The signing-key file is
   passphrase-protected, and a weak passphrase weakens it.
 * **The signature costs payload space** (6.41 % of a 20 s clip with ML-DSA-65), on top of the header, and Reed-Solomon parity.

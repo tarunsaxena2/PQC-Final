@@ -93,7 +93,7 @@ def test_properties_are_computed():
 def _hide_audio(tmp_path, secret):
     import pipeline as P
     from scipy.io import wavfile as wf
-    wf.write(str(tmp_path / "c.wav"), 16000, clip(16000 * 40))
+    wf.write(str(tmp_path / "c.wav"), 44100, clip(44100 * 40))
     run = P.run_hide(tmp_path / "c.wav", secret, tmp_path / "w", "passphrase-1")
     run["cover_bytes"] = run["carrier"].read_bytes()
     return run

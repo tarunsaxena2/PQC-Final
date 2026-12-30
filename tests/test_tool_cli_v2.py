@@ -24,9 +24,9 @@ needs_dsa = pytest.mark.skipif(not SIGN.available(), reason="liboqs without ML-D
 def env(request, tmp_path, monkeypatch):
     monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
     monkeypatch.setenv(CLI.ENV_SIGN, SPW)
-    t = np.arange(16000 * 8)
+    t = np.arange(44100 * 8)
     audio = (6000 * np.sin(t / 7.0) + np.random.default_rng(2).normal(0, 300, t.size)).astype(np.int16)
-    wavfile.write(str(tmp_path / "c.wav"), 16000, audio)
+    wavfile.write(str(tmp_path / "c.wav"), 44100, audio)
     (tmp_path / "m.txt").write_bytes(SECRET)
     pre = ["--mock"] if request.param == "mock" else []
 
@@ -111,7 +111,7 @@ def test_wrong_passphrase_exit4(env, monkeypatch):
 
 def test_unsupported_audio_exit6(env):
     run, d = env
-    wavfile.write(str(d / "st.wav"), 16000, np.zeros((16000, 2), dtype=np.int16))
+    wavfile.write(str(d / "st.wav"), 44100, np.zeros((44100, 2), dtype=np.int16))
     assert run("hide", "--carrier", d / "st.wav", "--file", d / "m.txt", "--ek", d / "receiver_768.ek",
                "--out", d / "z.wav") == 6
 
@@ -152,8 +152,8 @@ def test_exit_code_table_covers_every_error_class():
 def test_real_signature_bound_to_this_stego(tmp_path, monkeypatch):
     """Real modules: a damaged signature file, or the signature of ANOTHER hide, must be refused with no output.
     (Small audio noise is NOT detected: QIM tolerates it, and the signature covers the embedded bytes - see limitations.)"""
-    t = np.arange(16000 * 8)
-    wavfile.write(str(tmp_path / "c.wav"), 16000, (6000 * np.sin(t / 7.0)).astype(np.int16))
+    t = np.arange(44100 * 8)
+    wavfile.write(str(tmp_path / "c.wav"), 44100, (6000 * np.sin(t / 7.0)).astype(np.int16))
     (tmp_path / "m.txt").write_bytes(SECRET)
     ek, dk = R.keygen(768, tmp_path, PW)
     vk, sk = R.sign_keygen(tmp_path, SPW)

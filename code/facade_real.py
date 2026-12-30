@@ -26,6 +26,7 @@ import numpy as np  # noqa: E402
 from scipy.io import wavfile  # noqa: E402
 
 from audio_layer import audio_core as A  # noqa: E402
+from audio_layer.audio_io import WavFormatError, load_wav  # noqa: E402
 from container_crypto import body_length, pack_bytes, unpack_bytes  # noqa: E402
 from container_header import (MODE_NAMES as HEADER_MODE_NAMES, PREFIX_LEN, ContainerError, Header,  # noqa: E402
                               header_decode, header_encode, peek_header_len)
@@ -112,15 +113,14 @@ def _check_qkd(mode, qkd_key_file):
 
 
 def _read_wav(path, exc, what):
+    """F-02: every tool WAV read goes through the checked loader (mono 16-bit 44.1 kHz)."""
     path = Path(path)
     if not path.is_file():
         raise exc("%s not found: %s" % (what, path))
     try:
-        rate, data = wavfile.read(str(path))
-    except Exception:
-        raise exc("%s is not a readable WAV file" % what) from None
-    if data.dtype != np.int16 or data.ndim != 1:
-        raise exc("%s must be a 16-bit mono PCM WAV file" % what)
+        data, rate = load_wav(path)
+    except WavFormatError as err:
+        raise exc("%s rejected: %s" % (what, err)) from None
     return rate, data
 
 

@@ -22,8 +22,8 @@ pytestmark = pytest.mark.skipif(not SIGN.available(), reason="liboqs without ML-
 def env(tmp_path, monkeypatch):
     monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
     monkeypatch.setenv(CLI.ENV_SIGN, SPW)
-    t = np.arange(16000 * 12)
-    wavfile.write(str(tmp_path / "c.wav"), 16000,
+    t = np.arange(44100 * 12)
+    wavfile.write(str(tmp_path / "c.wav"), 44100,
                   (6000 * np.sin(t / 7.0) + np.random.default_rng(2).normal(0, 300, t.size)).astype(np.int16))
     (tmp_path / "m.txt").write_bytes(SECRET)
 
@@ -163,7 +163,7 @@ def test_gcm_free_payload_too_large_exit7_and_unsupported_audio_exit6(env):
     (d / "big.bin").write_bytes(os.urandom(300000))
     assert run("hide", "--carrier", d / "c.wav", "--file", d / "big.bin", "--ek", d / "receiver_768.ek",
                "--out", d / "z.wav") == 7
-    wavfile.write(str(d / "st.wav"), 16000, np.zeros((16000, 2), dtype=np.int16))
+    wavfile.write(str(d / "st.wav"), 44100, np.zeros((44100, 2), dtype=np.int16))
     assert run("hide", "--carrier", d / "st.wav", "--file", d / "m.txt", "--ek", d / "receiver_768.ek",
                "--out", d / "z.wav") == 6
     assert extract(run, d, stego="c.wav") in (4, 6)
@@ -224,9 +224,9 @@ def test_explicit_backend_is_passed_through_the_glue(env):
 def test_t20_t21_cli_rejects_oversize_float_stereo_and_policy(env):
     run, d = env
     from scipy.io import wavfile as wf
-    t = np.arange(16000 * 12)
-    wf.write(str(d / "f.wav"), 16000, (0.1 * np.sin(t / 7.0)).astype(np.float32))
-    wf.write(str(d / "st.wav"), 16000, np.stack([(3000 * np.sin(t / 7.0)).astype(np.int16)] * 2, axis=1))
+    t = np.arange(44100 * 12)
+    wf.write(str(d / "f.wav"), 44100, (0.1 * np.sin(t / 7.0)).astype(np.float32))
+    wf.write(str(d / "st.wav"), 44100, np.stack([(3000 * np.sin(t / 7.0)).astype(np.int16)] * 2, axis=1))
     for bad in ("f.wav", "st.wav"):
         assert run("hide", "--carrier", d / bad, "--file", d / "m.txt", "--ek", d / "receiver_768.ek", "--out", d / "x.wav") == 6
         assert not (d / "x.wav").exists()

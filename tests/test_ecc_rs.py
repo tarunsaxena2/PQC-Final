@@ -67,8 +67,8 @@ PW, SECRET = "tester-pass-1", b"x" * 400
 def env(tmp_path, monkeypatch):
     import tool_cli_v2 as CLI
     monkeypatch.setenv(CLI.ENV_PASSPHRASE, PW)
-    t = np.arange(16000 * 12)
-    wavfile.write(str(tmp_path / "c.wav"), 16000,
+    t = np.arange(44100 * 12)
+    wavfile.write(str(tmp_path / "c.wav"), 44100,
                   (6000 * np.sin(t / 7.0) + np.random.default_rng(2).normal(0, 300, t.size)).astype(np.int16))
     (tmp_path / "m.txt").write_bytes(SECRET)
 

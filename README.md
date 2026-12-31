@@ -499,8 +499,7 @@ Technical University, Lucknow), session 2026-27. Project guide: **Diwakar Shriva
   pipeline timing uses container version 1. Container version 2 is timed by E8 (pack and unpack only, and end to end with signing).
   The sheets E5, E6, E7, key exchange and QBER sweep are from before the Week 5 changes and are marked **PRE-V2** in the workbook.
 - 🧰 The clean-install test (T15) passed on a developer Windows account; the liboqs build was reused, not built from zero again.
-- 🔑 The key file is only as strong as its passphrase (new keys need at least 12 characters, a floor rather than advice). There is no replay protection yet:
-  an old valid stego file is accepted again.
+- 🔑 The key file is only as strong as its passphrase (new keys need at least 12 characters, a floor rather than advice). A stego file is accepted once: it expires after 7 days and the receiver records it in `<secret key>.seen.db` (keep that file; deleting it allows a replay).
 - 💻 Windows 10 / 11 and Python 3.14 only for the results. The security checks were also run on Linux.
 
 Full list: [`docs/week5/limitations_v2.md`](docs/week5/limitations_v2.md).

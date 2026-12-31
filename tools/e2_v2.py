@@ -1,4 +1,4 @@
-"""E2 on container v2 (Week 6, G-02): time each stage of signed hide and verified extract, in memory.
+"""E2 on container v3 (Week 6, G-02): time each stage of signed hide and verified extract, in memory.
 
     python tools/e2_v2.py                     30 trials, synthetic 60 s carrier -> results/e2_v2/
     python tools/e2_v2.py --trials 2 --quick  smoke run
@@ -21,8 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code"))
 
 import facade_cv2 as F                  # noqa: E402
-import container_v2 as C2               # noqa: E402
 import container_v2_glue as G           # noqa: E402
+import container_v3 as C2               # noqa: E402  (the tool writes container v3)
+import container_v3_glue as G3          # noqa: E402
 from key_layer.dk_storage import read_ek  # noqa: E402
 from key_layer.interface import write_qkd_keyfile  # noqa: E402
 from pqc_stego_benchmark import make_payload, make_synthetic_audio, psnr_db  # noqa: E402
@@ -53,14 +54,15 @@ def one_trial(clip, payload, level, mode, ek, dk, qkd, signer, verifier, backend
         ok, t["verify_ms"] = timed(verifier.verify, message, sig)
         return ok
 
-    (wire, sealed, k_perm), total_seal = timed(G.seal, payload, ek_bytes, ek, qkd, mode, sign, backend=backend)
+    (wire, sealed, k_perm), total_seal = timed(G3.seal, payload, ek_bytes, ek, qkd, mode, sign,
+                                             stego_key=skey, backend=backend)
     t["seal_ms"] = total_seal - t["sign_ms"]              # KEM encapsulation + key derivation + AES-GCM
     stego, t["embed_ms"] = timed(F.AudioAdapter.embed, clip, wire, sealed, k_perm, ek_bytes, stego_key=skey)
     n = C2.blob_len(clevel)
 
     def header():
         raw = F.AudioAdapter.read_blob(stego, n, ek_bytes, stego_key=skey)
-        return C2.read_blob(raw, ek_bytes, clevel, F.A.capacity(stego) - n)
+        return C2.read_blob(raw, ek_bytes, clevel, F.A.capacity(stego) - n, C2.derive_mask_seed(skey, ek_bytes))
 
     blob, t["header_ms"] = timed(header)
     (cands, keys), t["receiver_key_ms"] = timed(G.receiver_candidates, blob, dk, PW, qkd, backend)

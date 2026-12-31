@@ -26,3 +26,6 @@ cover_registry.json
 
 # F-15: generated test audio
 audio/stego_tmp/
+
+# F-08: receiver's seen-message stores
+*.seen.db

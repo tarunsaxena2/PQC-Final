@@ -189,7 +189,7 @@ def cmd_extract(a):
     refuse_overwrite(a.force, a.out or Path(a.stego).with_name(Path(a.stego).stem + "_extracted.bin"))
     try:
         r = F.extract(a.stego, a.dk, ask_passphrase(), qkd_key_file=a.qkd_key_file, out=a.out, backend=a.backend,
-                      ct_file=a.ct_file, **extra, **_ecc(a), **stego_key_for(a))
+                      ct_file=a.ct_file, **extra, **_ecc(a), **stego_key_for(a), **({"replay_store": a.replay_store} if a.replay_store else {}))
     except R.BadStegoFileError as exc:
         if a.container != "v2":
             raise
@@ -309,6 +309,7 @@ def build_parser():
     e.add_argument("--ecc", action="store_true", help="container v2: the file was hidden with --ecc")
     e.add_argument("--force", action="store_true", help="replace an existing output file")
     e.add_argument("--stego-key", help="secret stego key file of this sender-receiver pair (v2)")
+    e.add_argument("--replay-store", help="seen-message file (default: next to the secret key, *.seen.db)")
     e.set_defaults(fn=cmd_extract)
     se = sub.add_parser("sign-ek", parents=[common], help="receiver: sign your public key")
     se.add_argument("--ek", required=True)

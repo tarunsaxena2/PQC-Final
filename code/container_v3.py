@@ -8,6 +8,7 @@ Two byte strings go to the audio layer:
 AAD = "PQCS3" + level + plain key blob. The signed message contains the timestamp and the message id.
 """
 import hashlib
+import hmac
 import os
 import sqlite3
 import time
@@ -100,11 +101,18 @@ def overhead(level, sig_len=0):
     return blob_len(level) + sealed_len_for(sig_len, 0)
 
 
-def _mask(ek, n, stego_key=b""):
-    stego_key = bytes(stego_key)
-    if len(stego_key) > 255:
+def derive_mask_seed(stego_key, ek):
+    """Mask seed from the shared stego key: HMAC-SHA256(stego_key, label + SHA256(ek)). The label differs from the
+    position seed's label, so the raw stego key is never used twice."""
+    return hmac.new(bytes(stego_key), b"PQC-STEGO container-mask v3" + hashlib.sha256(bytes(ek)).digest(),
+                    hashlib.sha256).digest()
+
+
+def _mask(ek, n, mask_seed=b""):
+    mask_seed = bytes(mask_seed)
+    if len(mask_seed) > 255:
         raise ContainerError("bad stego key")
-    return hashlib.shake_256(b"PQCS3-blob-mask" + bytes([len(stego_key)]) + stego_key + bytes(ek)).digest(n)
+    return hashlib.shake_256(b"PQCS3-blob-mask" + bytes([len(mask_seed)]) + mask_seed + bytes(ek)).digest(n)
 
 
 def _xor(a, b):
@@ -118,7 +126,7 @@ def signature_message(level, mode, kem_ct, slot32, timestamp, msg_id, payload, e
             + hashlib.sha3_256(bytes(ek)).digest())
 
 
-def pack_v3(payload, k_aes, level, mode, kem_ct, ek, slot32=None, signer=None, stego_key=b"",
+def pack_v3(payload, k_aes, level, mode, kem_ct, ek, slot32=None, signer=None, mask_seed=b"",
             now=None, msg_id=None):
     """Return (key_blob_wire, sealed_block). signer(message) -> signature bytes, or None for unsigned."""
     payload = bytes(payload)
@@ -157,15 +165,15 @@ def pack_v3(payload, k_aes, level, mode, kem_ct, ek, slot32=None, signer=None, s
     plain_blob = bytes(kem_ct) + slot32 + slen.to_bytes(LEN_FIELD, "big")
     nonce = os.urandom(NONCE_LEN)
     sealed = nonce + AESGCM(bytes(k_aes)).encrypt(nonce, pt, b"PQCS3" + bytes([level]) + plain_blob)
-    return _xor(plain_blob, _mask(ek, len(plain_blob), stego_key)), sealed
+    return _xor(plain_blob, _mask(ek, len(plain_blob), mask_seed)), sealed
 
 
-def read_blob(wire, ek, level, max_sealed, stego_key=b""):
+def read_blob(wire, ek, level, max_sealed, mask_seed=b""):
     """Unmask and check the key blob. max_sealed = audio capacity in bytes (checked before any large read)."""
     n = blob_len(level)
     if len(wire) != n:
         raise ContainerError(_FAIL)
-    plain = _xor(bytes(wire), _mask(ek, n, stego_key))
+    plain = _xor(bytes(wire), _mask(ek, n, mask_seed))
     sealed_len = int.from_bytes(plain[-LEN_FIELD:], "big")
     if not MIN_SEALED <= sealed_len <= max_sealed:
         raise ContainerError(_FAIL)

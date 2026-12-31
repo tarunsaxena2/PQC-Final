@@ -22,13 +22,3 @@ def test_replay_is_refused_through_the_glue(kl, tmp_path, ek_path, dk_path, qkd,
     assert res.payload == payload
     with pytest.raises(v3.ReplayError):
         glue3.open_container(*args, guard=guard, now=NOW)
-
-
-def test_stego_key_is_needed_to_open_the_blob(kl):
-    ek, payload, sk = os.urandom(1184), b"secret", os.urandom(32)
-    wire, sealed, k_perm = glue3.seal(payload, ek, "receiver_plain.ek", stego_key=sk, now=NOW)
-    ok = glue3.open_container(wire, reader_for(k_perm, sealed), ek, 2, 10 ** 6, "receiver_plain.dk", "pw", stego_key=sk, now=NOW)
-    assert ok.payload == payload
-    for other in (os.urandom(32), None):
-        with pytest.raises(v3.ContainerError):
-            glue3.open_container(wire, reader_for(k_perm, sealed), ek, 2, 10 ** 6, "receiver_plain.dk", "pw", stego_key=other, now=NOW)

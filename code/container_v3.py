@@ -302,3 +302,8 @@ class ReplayGuard:
             except sqlite3.IntegrityError:
                 raise ReplayError(_REPLAY) from None
         self._run(work)
+
+    def forget(self, msg_id):
+        """Undo commit() when the output file could not be put in place, so the message can be tried again.
+        Only the tool calls this, after a failed write; it never runs on outside input."""
+        self._run(lambda con: con.execute("DELETE FROM seen WHERE id = ?", (bytes(msg_id),)))

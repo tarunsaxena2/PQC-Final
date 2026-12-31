@@ -45,3 +45,16 @@ def open_container(wire, read_sealed, ek, level, max_sealed, dk_path, passphrase
     finally:
         for keys in cands.values():
             keys.zeroise()
+
+
+def body_reader(extract_body_v3, stego, stego_key, header_len, candidate_errors, ecc=True):
+    """Adapter for open_with_candidates."""
+    def read_sealed(k_perm, n):
+        try:
+            return extract_body_v3(
+                stego, k_perm, stego_key, header_len, n, ecc=ecc
+            )
+        except candidate_errors:
+            raise v3.ContainerError(v3._FAIL) from None
+
+    return read_sealed

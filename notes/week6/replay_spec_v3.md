@@ -106,3 +106,16 @@ One stego key file (read with read_stego_key). Two different subkeys come from i
 - positions of the key blob: key_layer.stego_key.position_seed(stego_key, ek) (Yatharth's audio layer);
 - mask of the key blob: derive_mask_seed(stego_key, ek) = HMAC-SHA256(stego_key, "PQC-STEGO container-mask v3" + SHA256(ek)).
 Without the stego key (tests only) the mask falls back to a value derived from ek alone. The facade has no stego key parameter yet; the name is to be fixed with Yatharth and Tarun. The receiver-key check (F-04) is done inside facade_cv2.hide before encapsulation, so container_v3_glue does not take receiver pins.
+
+## 11. As shipped in the facade (agreed with Tarun, Week 6)
+- Store location: <receiver dk file>.seen.db, next to the receiver key file. This replaces the %LOCALAPPDATA% default of section 5: keeping the
+  store with the key it belongs to is simpler. Condition: the key folder must be on a local disk. SQLite can be locked or damaged in a OneDrive
+  or network folder, and the store then fails closed (extraction is refused). The README must say so.
+- The store is bound to SHA3-256(ek), so a copied or renamed file is refused by another receiver key.
+- Exit code 3 is used for a replay, as it is for a wrong sender. The two cases are told apart by the message text
+  ("this message was already received" and "sender signature invalid or missing"). Scripts that need to tell them apart must read the message.
+- Rename failure: the facade writes a temporary file, commits the id, then renames. If the rename fails, it calls guard.forget(message_id),
+  deletes the temporary file and reports that the message was not used up. Without forget() a failed rename would use up the id.
+- Dashboard: it must use the same store and the same order (temporary file, commit, rename), so a file opened in the CLI cannot be replayed
+  through the dashboard or the other way round.
+

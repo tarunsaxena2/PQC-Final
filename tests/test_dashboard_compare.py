@@ -10,7 +10,7 @@ from scipy.io import wavfile
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dashboard"))
 sys.path.insert(0, str(ROOT / "code"))
-import compare as C  # noqa: E402
+import compare as C  # type: ignore # noqa: E402
 
 
 def wav(x, rate=16000):
@@ -91,7 +91,7 @@ def test_properties_are_computed():
 
 
 def _hide_audio(tmp_path, secret):
-    import pipeline as P
+    import pipeline as P # type: ignore
     from scipy.io import wavfile as wf
     wf.write(str(tmp_path / "c.wav"), 44100, clip(44100 * 40))
     run = P.run_hide(tmp_path / "c.wav", secret, tmp_path / "w", "passphrase-1")
@@ -100,7 +100,7 @@ def _hide_audio(tmp_path, secret):
 
 
 def _open_compare(run):
-    from streamlit.testing.v1 import AppTest
+    from streamlit.testing.v1 import AppTest # type: ignore
     at = AppTest.from_file(str(ROOT / "dashboard" / "stego_app.py"), default_timeout=240)
     at.session_state["run"] = run
     at.run()
@@ -113,7 +113,7 @@ def _open_compare(run):
 
 def test_three_audio_page_with_hidden_audio(tmp_path):
     pytest.importorskip("streamlit")
-    import compare_ui as CU
+    import compare_ui as CU # type: ignore
     secret = CU._demo_wav(0.5)
     run = _hide_audio(tmp_path, secret)
     assert run["message"] == secret
@@ -144,7 +144,7 @@ def test_three_audio_page_when_hidden_data_is_not_audio(tmp_path):
 
 def test_pdf_report_builds():
     pytest.importorskip("streamlit")
-    import compare_ui as CU
+    import compare_ui as CU # type: ignore
     x = clip()
     y = (x.astype(np.int32) + np.random.default_rng(3).integers(-1, 2, x.size)).astype(np.int16)
     rows = C.parameters(x, y, 16000)

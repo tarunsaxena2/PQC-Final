@@ -14,6 +14,7 @@ Audio placement: AudioAdapter uses audio_v2 (V2.header_seed(ek) places the blob 
 """
 import os
 import sys
+import tempfile
 from dataclasses import replace
 from pathlib import Path
 
@@ -130,6 +131,27 @@ def default_replay_store(dk):
 def _container(stego_key):
     """With a stego key the tool writes container v3 (timestamp + message id); without one, the older v2."""
     return C2 if stego_key is None else C3
+
+
+def _deliver(out, result, guard):
+    """F-08 order: temp file in the same folder, record the id, rename. A failed rename gives the id back."""
+    fd, name = tempfile.mkstemp(prefix=out.name + ".", suffix=".tmp", dir=str(out.parent))
+    tmp = Path(name)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(result.payload)
+        if guard is not None:
+            guard.commit(result.msg_id, result.timestamp)       # ReplayError if another run got there first
+        try:
+            os.replace(tmp, out)
+        except OSError as exc:
+            if guard is None:
+                raise
+            guard.forget(result.msg_id)                          # not delivered: do not use up the id
+            raise FacadeError("could not write the output file (%s); the message was not used up, try again"
+                              % exc.strerror) from None
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def load_stego_key(path):
@@ -409,12 +431,7 @@ def extract(stego, dk, passphrase, qkd_key_file=None, out=None, backend="auto",
                 result = C3.finalize(opened, blob, ek_bytes, verify=verifier,
                                      require_signature=verifier is not None, guard=guard)
 
-            def write(p):                            # F-08 order: temp file, record the id, then rename
-                p.write_bytes(result.payload)
-                if guard is not None:
-                    guard.commit(result.msg_id, result.timestamp)
-
-            F._atomic_write(out, write)
+            _deliver(out, result, guard)
         except C2.SignatureError:
             raise BadSignatureError("sender signature is not valid (wrong sender key, unsigned file, or changed file)") from None
         except (C3.ReplayError, C3.ExpiredError, C3.FutureError) as exc:

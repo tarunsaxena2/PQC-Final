@@ -56,3 +56,17 @@ def test_failed_write_does_not_use_up_the_message(sent):
         extract("no_such_folder/o.txt")
     extract("ok.txt")
     assert (d / "ok.txt").read_bytes() == b"only once"
+
+
+def test_failed_rename_gives_the_message_back(sent, monkeypatch):
+    d, _, extract = sent
+
+    def locked(*a, **k):
+        raise PermissionError(13, "file is open in another program")
+    with monkeypatch.context() as m:
+        m.setattr(V.os, "replace", locked)
+        with pytest.raises(R.FacadeError, match="not used up"):
+            extract("locked.txt")
+    assert not (d / "locked.txt").exists() and not list(d.glob("*.tmp"))
+    extract("ok.txt")                                                    # the same message still works
+    assert (d / "ok.txt").read_bytes() == b"only once"

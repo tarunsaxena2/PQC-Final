@@ -6,8 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "code"))
 import numpy as np
 import pytest
 
-from audio_layer import audio_v3 as V
-from audio_layer.audio_io import WavFormatError, load_wav, write_wav_atomic
+from audio_layer import audio_v3 as V # type: ignore
+from audio_layer.audio_io import WavFormatError, load_wav, write_wav_atomic # type: ignore
 
 rng = np.random.default_rng(33)
 SK = bytes(range(32))

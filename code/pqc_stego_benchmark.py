@@ -549,13 +549,11 @@ def make_synthetic_audio(seconds=20, fs=44100, seed=1):
 
 
 def load_audio(path):
-    from scipy.io import wavfile
-    fs, x = wavfile.read(path)
-    if x.ndim > 1:
-        x = x[:, 0]
-    if x.dtype != np.int16:
-        x = (x.astype(np.float64) / (np.abs(x).max() or 1) * 0.6 * 32767).astype(np.int16)
-    return x
+    """F-02: benchmark carriers go through the same checked loader as the tool (mono 16-bit 44.1 kHz)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from audio_layer.audio_io import load_wav
+
+    return load_wav(path)[0]
 
 
 def capacity_bits(n_samples):
@@ -1340,7 +1338,7 @@ def run_gui():
     ttk.Button(left, text="Stop", command=lambda: state.update(stop=True)).grid(row=11, column=1, sticky="w")
     ttk.Button(left, text="ML-KEM self-test", command=run_selftest).grid(row=13, column=0, columnspan=2, sticky="w")
     try:
-        import gui_tabs  # Keygen / Hide / Extract tabs (mock facade until integration day)
+        import gui_tabs  # Keygen / Hide / Extract tabs (real v2 facade)
         gui_tabs.build_tabs(root, notebook=main_nb)
     except Exception as err:
         log(f"Keygen/Hide/Extract tabs not loaded: {err}")

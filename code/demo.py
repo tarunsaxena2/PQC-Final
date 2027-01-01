@@ -18,6 +18,7 @@ import numpy as np  # noqa: E402
 from scipy.io import wavfile  # noqa: E402
 
 import facade_real as F  # noqa: E402
+from audio_layer.audio_io import load_wav  # noqa: E402
 
 DEMO_PASSPHRASE = "demo-passphrase-2026"
 
@@ -71,8 +72,8 @@ def main():
 
     step("2. Sender hides the file inside the audio (mode %s, %s)" % (a.mode, "AES-GCM" if a.gcm else "AES-CBC + HMAC"))
     stego = F.hide(carrier, secret, ek, 768, a.mode, qkd_key_file=qkd, out=out / "stego.wav", backend=a.backend, gcm=a.gcm)
-    _, x = wavfile.read(str(carrier))
-    _, y = wavfile.read(str(stego))
+    x, _ = load_wav(carrier)
+    y, _ = load_wav(stego)
     print("hidden %d bytes; stego file %s; PSNR original vs stego: %.1f dB (higher = less audible change)" % (
         secret.stat().st_size, stego.name, psnr(x, y)))
 
@@ -99,7 +100,7 @@ def main():
             ok = False
         except F.MissingQkdKeyFileError as exc:
             print("%-24s refused: %s" % ("missing QKD key file", exc))
-    rate, z = wavfile.read(str(stego))
+    z, rate = load_wav(stego)
     z = z.copy()
     z[len(z) // 3: len(z) // 3 + 120000] += 40
     wavfile.write(str(out / "tampered.wav"), rate, z)

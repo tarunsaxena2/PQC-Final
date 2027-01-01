@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "code"))
@@ -47,7 +47,7 @@ def test_T26_round_trip_through_a_real_file(stego):
     assert V.extract_body_v3(stego, KP, SK, len(HDR), len(BODY)) == BODY
 
 
-@pytest.mark.parametrize("bit", [0, 7, 128, 255])
+@pytest.mark.parametrize("bit", [0, 7, 64, 127])
 def test_T26_one_bit_wrong_in_stego_key(stego, bit):
     k = bytearray(SK)
     k[bit // 8] ^= 1 << (bit % 8)

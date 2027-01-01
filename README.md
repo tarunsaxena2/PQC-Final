@@ -336,6 +336,16 @@ python code\tool_cli_v2.py extract --stego-key demo\pair.key --stego demo\stego.
 On real use each person keeps only their own secret keys, and fingerprints are compared by phone or in person.
 The `demo` folder holds private keys: do not commit it. An existing output file is kept unless you pass `--force`.
 
+**With the Windows executable** (`tools\\build_exe_v2.bat` makes `dist\\pqc_stego_v2.exe`): use the same commands
+and options, with `dist\\pqc_stego_v2.exe` in place of `python code\\tool_cli_v2.py`. For example:
+```bat
+dist\pqc_stego_v2.exe selftest
+dist\pqc_stego_v2.exe stego-keygen --out demo\pair.key
+dist\pqc_stego_v2.exe keygen --out demo
+dist\pqc_stego_v2.exe hide --carrier CARRIER_60S.wav --file demo\secret.txt --stego-key demo\pair.key --ek demo\receiver_768_hybrid.ek --sign demo\alice.sigsk.enc --receiver-pins demo\receiver_pins.json --receiver bob --out demo\stego.wav
+dist\pqc_stego_v2.exe extract --stego-key demo\pair.key --stego demo\stego.wav --dk demo\receiver_768_hybrid.dk.enc --ek demo\receiver_768_hybrid.ek --pin-store demo\pins.json --sender alice --out demo\recovered.txt
+```
+
 | Option | What it does |
 |:--|:--|
 | `--level` | `512` · `768` · `1024` |
@@ -489,8 +499,7 @@ Technical University, Lucknow), session 2026-27. Project guide: **Diwakar Shriva
   pipeline timing uses container version 1. Container version 2 is timed by E8 (pack and unpack only, and end to end with signing).
   The sheets E5, E6, E7, key exchange and QBER sweep are from before the Week 5 changes and are marked **PRE-V2** in the workbook.
 - 🧰 The clean-install test (T15) passed on a developer Windows account; the liboqs build was reused, not built from zero again.
-- 🔑 The key file is only as strong as its passphrase (new keys need at least 12 characters, a floor rather than advice). There is no replay protection yet:
-  an old valid stego file is accepted again.
+- 🔑 The key file is only as strong as its passphrase (new keys need at least 12 characters, a floor rather than advice). A stego file is accepted once: it expires after 7 days and the receiver records it in `<secret key>.seen.db` (keep that file; deleting it allows a replay). Keep the key folder on a local disk: in a OneDrive or network folder the store can be locked, and extraction is then refused.
 - 💻 Windows 10 / 11 and Python 3.14 only for the results. The security checks were also run on Linux.
 
 Full list: [`docs/week5/limitations_v2.md`](docs/week5/limitations_v2.md).

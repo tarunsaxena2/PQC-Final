@@ -29,11 +29,11 @@ import container_v3_glue as G3  # noqa: E402
 import facade_real as F  # noqa: E402
 import facade_v2 as R  # noqa: E402
 
-from audio_layer import audio_v3 as V3
+from audio_layer import audio_v4 as V3
 from key_layer.stego_key import position_seed, read_stego_key
 from audio_layer import audio_core as A  # noqa: E402
 from audio_layer import audio_v2 as V2  # noqa: E402
-from audio_layer import ecc_rs as RS  # noqa: E402
+from audio_layer import ecc_rs as RS  # noqa: E40
 from container_header import LEVEL_OF, ContainerError  # noqa: E402
 from key_layer import KeyLayerError, QkdKeyFileError, ek_file_info  # noqa: E402
 from key_layer import PinnedVerifier, PinStore, SenderAuthError, Signer  # noqa: E402

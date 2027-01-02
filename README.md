@@ -139,7 +139,7 @@ old version 1 control was flagged in **20 of 20**.
 |:--|:--|:--|
 | 🔑 **Key layer** | ML-KEM-512/768/1024, hybrid modes, HKDF, ML-DSA-65 sender signatures, passphrase-protected key files | `code/key_layer/` |
 | 📦 **Container** | Authenticated container; version 2 has no magic value, AES-256-GCM, signature inside the encrypted block | `code/container_v2.py` |
-| 🎵 **Audio layer** | DCT, keyed QIM, keyed header position, 50 % embed limit, optional Reed-Solomon error correction | `code/audio_layer/` |
+| 🎵 **Audio layer** | DCT, keyed QIM, keyed-dither QIM (v4), secret stego key, 10 % embed limit, built-in Reed-Solomon error correction | `code/audio_layer/` |
 | 🧰 **Tool** | Command line with exit codes, Windows app, Streamlit dashboard, benchmarks | `code/tool_cli_v2.py`, `dashboard/` |
 
 ### Modes
@@ -189,9 +189,19 @@ We tried to break our own tool. The full write-up with tables is in
 
 <p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
+### Audio layer v4: keyed dither
+
+Each changed DCT coefficient gets a secret offset derived from the stego key, so values no longer sit on a public grid.
+In a small test (30 ten-second clips from 6 recordings, random forest, tested on a recording not used in training),
+detector AUC fell from 1.00 to about 0.68 (0.50 is guessing). Hidden data can **still be detected**. The test used the audio
+layer alone. Stego files made before v4 cannot be opened. The result tables in this file were measured before v4.
+
 <a id="dashboard"></a>
 
 ## 📊 Live dashboard
+
+The **Hide → Full tool** view always signs, checks the pinned keys, uses a stego key and rejects replays. The **Key trace** view and
+the **Decrypt and measure** page still use the old version 1 pipeline and are for learning only.
 
 One Streamlit app shows everything: the machine, liboqs and every back-end, hiding and extracting, attacks, results and release status.
 
@@ -490,8 +500,8 @@ Technical University, Lucknow), session 2026-27. Project guide: **Diwakar Shriva
 - 🎚️ QIM embedding **does not survive** noise of 1 LSB or more, MP3 compression, most trimming and resampling. Use lossless channels.
   Built-in error correction repairs small damage, not re-encoding.
 - 🔍 **Statistical tests detect the embedding** (E9, at every payload ratio we tested). The tool hides the *header position* from a blind
-  scan; it does not claim to be undetectable. An attacker who knows the receiver's public key can still find the key blob.
-- 🧮 Capacity: the tool embeds at most 50 % of what a clip can hold (a provisional policy). Signing costs about 3.3 KB of payload room.
+  scan; it does not claim to be undetectable. Finding the hidden data also needs the secret stego key; the public key alone is not enough.
+- 🧮 Capacity: the tool embeds at most 10 % of what a clip can hold. Signing costs about 3.3 KB of payload room.
 - 🌀 `hybrid-qkdsim` is a **simulation** of BB84, not quantum security.
 - 🐢 The pure-Python ML-KEM is not constant-time and is for validation only. A liboqs build made with MSVC warns that constant-time
   behaviour is not guaranteed by the compiler. Wiping keys from memory is best effort in Python.

@@ -111,7 +111,7 @@ def test_input_clip_not_modified():
 
 def test_with_real_position_seed_from_key_layer():
     sk = pytest.importorskip("key_layer.stego_key")
-    s = sk.position_seed(SK, EK)
+    s = sk.position_seed(bytes(range(32)), EK)
     assert len(bytes(s)) >= 16
     stego = V.embed_all_v3(COVER, HDR, BODY, KP, bytes(s)[:16])
     assert V.extract_header_v3(stego, bytes(s)[:16], len(HDR)) == HDR

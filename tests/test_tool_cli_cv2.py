@@ -10,9 +10,9 @@ from scipy.io import wavfile
 CODE = Path(__file__).resolve().parents[1] / "code"
 sys.path.insert(0, str(CODE))
 
-import facade_cv2 as V  # noqa: E402
-import tool_cli_v2 as CLI  # noqa: E402
-from key_layer import signing as SIGN  # noqa: E402
+import facade_cv2 as V  # type: ignore # noqa: E402
+import tool_cli_v2 as CLI  # type: ignore # noqa: E402
+from key_layer import signing as SIGN  # type: ignore # noqa: E402
 
 PW, SPW, SECRET = "tester-pass-1", "signer-pass-1", b"week5 secret on container v2"
 pytestmark = pytest.mark.skipif(not SIGN.available(), reason="liboqs without ML-DSA-65")
@@ -27,7 +27,7 @@ def env(tmp_path, monkeypatch):
                   (6000 * np.sin(t / 7.0) + np.random.default_rng(2).normal(0, 300, t.size)).astype(np.int16))
     (tmp_path / "m.txt").write_bytes(SECRET)
 
-    from key_layer.stego_key import write_stego_key
+    from key_layer.stego_key import write_stego_key # type: ignore
     write_stego_key(tmp_path / "pair.key")        # F-11: v2 hide and extract need the pair's stego key
 
     def run(*args):
@@ -72,7 +72,7 @@ def test_no_v1_magic_in_embedded_bytes(env):
     run, d = env
     hide(run, d)
     _, clip = wavfile.read(str(d / "s.wav"))
-    from audio_layer import audio_core as A
+    from audio_layer import audio_core as A # type: ignore
     assert b"PQCS" not in A.extract_header(clip, 2000)
 
 
@@ -245,12 +245,12 @@ def test_header_is_not_a_fixed_pattern_in_the_stego(env):
     run, d = env
     assert hide(run, d) == 0
     from scipy.io import wavfile as wf
-    from audio_layer import audio_core as A
+    from audio_layer import audio_core as A # type: ignore
     _, s = wf.read(str(d / "s.wav"))
     n = 100
     assert A.extract_header(s, n)[:4] != b"PQCS"
     # F-11: the positions come from the secret stego key, so another key finds nothing
-    from key_layer.stego_key import write_stego_key
+    from key_layer.stego_key import write_stego_key # type: ignore
     write_stego_key(d / "other.key")
     assert extract(run, d, "--stego-key", d / "other.key") == 6 and not (d / "o.txt").exists()
 
@@ -296,3 +296,22 @@ def test_hide_maps_audio_format_error_and_leaves_no_file(env, monkeypatch, capsy
     monkeypatch.setattr(V.AudioAdapter, "embed", staticmethod(boom))
     assert hide(run, d) == 6
     assert "mono 16-bit PCM" in capsys.readouterr().err and not (d / "s.wav").exists()
+
+
+def test_facade_passes_position_seed(env, monkeypatch):
+    run, d = env
+    made, used = [], []
+    real_seed, real_embed = V.position_seed, V.V3.embed_all_v3
+
+    def seed_spy(*a):
+        made.append(real_seed(*a))
+        return made[-1]
+
+    def embed_spy(*a, **k):
+        used.append(a[4])
+        return real_embed(*a, **k)
+
+    monkeypatch.setattr(V, "position_seed", seed_spy)
+    monkeypatch.setattr(V.V3, "embed_all_v3", embed_spy)
+    assert hide(run, d) == 0
+    assert used[0] in made and len(used[0]) == 16

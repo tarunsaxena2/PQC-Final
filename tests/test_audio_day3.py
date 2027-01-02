@@ -10,7 +10,7 @@ from audio_layer import audio_v3 as V # type: ignore
 from audio_layer.audio_io import WavFormatError, load_wav, write_wav_atomic # type: ignore
 
 rng = np.random.default_rng(33)
-SK = bytes(range(32))
+SK = bytes(range(16))
 KP = bytes(range(16, 32))
 HDR = rng.bytes(1088)
 BODY = rng.bytes(2000)

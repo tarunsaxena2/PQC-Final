@@ -53,7 +53,7 @@ def stego(cover, frac):
         n -= 1
     if n <= 0:
         raise SystemExit("clip too short for %.1f%% payload" % (frac * 100))
-    return V.embed_all_v3(cover, header, rng.bytes(n), rng.bytes(16), rng.bytes(32), fraction=frac)
+    return V.embed_all_v3(cover, header, rng.bytes(n), rng.bytes(16), rng.bytes(16), fraction=frac)
 
 folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "audio" / "clips60"
 clips = [load_wav(p)[0] for p in sorted(folder.glob("*.wav"))]

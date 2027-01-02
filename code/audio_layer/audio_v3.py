@@ -29,13 +29,13 @@ class EccError(ValueError):
 
 
 class SeedError(ValueError):
-    """The position seed must be at least 16 bytes."""
+    """The position seed must be exactly 16 bytes."""
 
 
 def _seed(seed):
-    if not isinstance(seed, (bytes, bytearray)) or len(seed) < 16:
+    if not isinstance(seed, (bytes, bytearray)) or len(seed) != 16:
         raise SeedError("position seed must be 16 bytes (from position_seed(stego_key, ek))")
-    return bytes(seed)[:16]
+    return bytes(seed)
 
 
 def sync_marker(seed):

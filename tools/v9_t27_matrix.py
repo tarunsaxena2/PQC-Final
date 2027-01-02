@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "code"))
@@ -8,7 +8,7 @@ from audio_layer import audio_v3 as V
 from audio_layer.audio_io import load_wav
 
 rng = np.random.default_rng(27)
-SK, KP = bytes(range(32)), bytes(range(16, 32))
+SK, KP = bytes(range(16)), bytes(range(16, 32))
 HDR, BODY = rng.bytes(1088), rng.bytes(2000)
 
 def to16(x):

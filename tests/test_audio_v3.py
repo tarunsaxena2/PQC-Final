@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 import os
 import sys
 from pathlib import Path
@@ -19,7 +19,7 @@ def seed_of(sk, ek):
 
 
 RNG = np.random.default_rng(5)
-SK, EK = bytes(range(32)), bytes(range(100, 132)) * 37
+SK, EK = bytes(range(16)), bytes(range(100, 132)) * 37
 SEED = seed_of(SK, EK)
 KP = bytes(range(16, 32))
 HDR, BODY = os.urandom(1088), os.urandom(2000)
@@ -61,7 +61,7 @@ def test_T26_no_hidden_data_in_cover():
 def test_positions_depend_on_the_seed_and_are_not_the_fixed_start():
     F = len(COVER) // A.FRAME - 2
     p1 = V2.header_positions(F, SEED, 10)
-    p2 = V2.header_positions(F, seed_of(b"\x01" * 32, EK), 10)
+    p2 = V2.header_positions(F, seed_of(b"\x01" * 16, EK), 10)
     assert not (p1 == p2).all() and not (p1 == np.arange(80)).all()
 
 

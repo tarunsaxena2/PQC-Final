@@ -55,8 +55,6 @@ def test_status_page_has_readiness_table():
 def test_v2_page_end_to_end_with_signature_ecc_and_attacks():
     pytest.importorskip("oqs")
     at = go("Hide")
-    at.checkbox(key="v2_sign").set_value(True)
-    at.checkbox(key="v2_ecc").set_value(True)
     at.checkbox(key="v2_ct").set_value(True)
     at.run()
     at.text_input(key="v2_pass").set_value("receiver-pass-123")
@@ -71,12 +69,13 @@ def test_v2_page_end_to_end_with_signature_ecc_and_attacks():
 
 
 @pytest.mark.parametrize("level,mode", [(768, "hybrid-x25519"), (768, "hybrid-qkdsim"), (512, "pqc"), (1024, "pqc")])
-def test_v2_page_modes_unsigned(level, mode):
+def test_v2_page_modes_signed(level, mode):
     pytest.importorskip("oqs")
     at = go("Hide")
     at.selectbox(key="v2_level").set_value(level).run()
     at.selectbox(key="v2_mode").set_value(mode).run()
     at.text_input(key="v2_pass").set_value("receiver-pass-123").run()
+    at.text_input(key="v2_spass").set_value("sender-pass-12345").run()
     at.button(key="v2_go").click().run()
     assert not at.exception and not at.error, [e.value for e in at.error]
     assert any("equals the original" in s.value for s in at.success)
@@ -96,6 +95,7 @@ def test_hide_page_offers_techniques_and_uses_the_chosen_one(backend):
         pytest.skip("%s not available here" % backend)
     at.selectbox(key="v2_backend").set_value(backend).run()
     at.text_input(key="v2_pass").set_value("receiver-pass-123").run()
+    at.text_input(key="v2_spass").set_value("sender-pass-12345").run()
     at.button(key="v2_go").click().run()
     assert not at.exception and not at.error, [e.value for e in at.error]
     assert any("equals the original" in s.value for s in at.success)

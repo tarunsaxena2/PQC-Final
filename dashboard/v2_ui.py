@@ -17,6 +17,7 @@ import style as UI
 
 import facade_cv2 as F2  # noqa: E402
 from key_layer import write_qkd_keyfile  # noqa: E402
+from key_layer.stego_key import write_stego_key  # noqa: E402
 from key_layer.sender_auth import available as sig_available, signature_size  # noqa: E402
 
 ROOT = P.ROOT
@@ -53,15 +54,12 @@ def attack(name, expect, fn):
 
 def settings():
     backend, levels = BP.pick("v2_backend")
-    c = st.columns(4)
+    c = st.columns(2)
     level = c[0].selectbox("ML-KEM level", [l for l in (768, 512, 1024) if l in levels], key="v2_level")
     modes = ["pqc", "hybrid-x25519", "hybrid-qkdsim"] if level == 768 else ["pqc", "hybrid-qkdsim"]
     mode = c[1].selectbox("Mode", modes, key="v2_mode",
                           help="hybrid-x25519 = X25519 + ML-KEM-768. hybrid-qkdsim uses a SIMULATED QKD key: not quantum security.")
-    sign = c[2].checkbox("Sign (ML-DSA-65)", value=False, disabled=not sig_available(), key="v2_sign",
-                         help="Sender signature inside the container, checked against a pinned sender key.")
-    ecc = c[3].checkbox("Error correction (--ecc)", value=False, key="v2_ecc",
-                        help="Reed-Solomon RS(255,223), 14.3 % parity. The receiver must also use it.")
+    sign, ecc = True, True        # always signed; error correction is built into v3
     c2 = st.columns(2)
     ctf = c2[0].checkbox("Keep KEM ciphertext out of the audio (--ct-file)", value=False, key="v2_ct",
                          help="The real ciphertext goes into a separate file; random bytes take its place in the audio.")
@@ -73,7 +71,7 @@ def settings():
 def inputs(work):
     up = st.file_uploader("Upload a WAV (16-bit mono PCM, up to %d MB)" % MAX_MB, type=["wav"], key="v2_up")
     samples = sorted((ROOT / "audio" / "carriers").glob("*.wav"))
-    pick = st.selectbox("or use a project clip", [p.name for p in samples], disabled=up is not None, key="v2_pick")
+    pick = st.selectbox("or use a 60 s demo clip", [p.name for p in samples if p.name == "music1.wav"], disabled=up is not None, key="v2_pick")
     carrier = None
     if up is not None:
         if up.size > MAX_MB * 1024 * 1024:
@@ -83,6 +81,10 @@ def inputs(work):
             carrier.write_bytes(up.getvalue())
     elif samples:
         carrier = ROOT / "audio" / "carriers" / pick
+        if pick.startswith("music"):          # 20 s clips are too short for the 10 % limit: join three
+            carrier = work / "v2_demo60.wav"
+            parts = [wavfile.read(str(ROOT / "audio" / "carriers" / ("music%d.wav" % i))) for i in (1, 2, 3)]
+            wavfile.write(str(carrier), parts[0][0], np.concatenate([x for _, x in parts]))
     what = st.radio("Hide", ["Text message", "File"], horizontal=True, key="v2_what")
     if what == "File":
         f = st.file_uploader("File to hide", key="v2_secret")
@@ -97,16 +99,16 @@ def inputs(work):
 def capacity_panel(carrier, level, mode, sign, ecc, size):
     try:
         raw = F2.capacity(carrier)
-        room = F2.max_payload_bytes(carrier, level, mode, signed=sign, ecc=ecc)
+        room = F2.max_payload_bytes(carrier, level, mode, signed=True, stego_key=bytes(32))
     except F2.FacadeError as exc:
         st.error(str(exc))
         return False
     ct = KEM_CT[level]
-    over = ct + 74 + (signature_size() if sign else 0)
+    over = ct + 98 + signature_size()
     UI.cards([("Raw capacity", "{:,} B".format(raw), "all of the clip", UI.BLUE),
-              ("Allowed (50 % limit)", "{:,} B".format(int(raw * 0.5)), "provisional policy", UI.TEAL),
+              ("Allowed (10 % limit)", "{:,} B".format(int(raw * 0.1)), "provisional policy", UI.TEAL),
               ("Largest payload", "{:,} B".format(room), "with the settings above", UI.MAGENTA),
-              ("Container overhead", "%s B" % "{:,}".format(over), "KEM ct %d + 74%s" % (ct, " + signature %d" % signature_size() if sign else ""),
+              ("Container overhead", "%s B" % "{:,}".format(over), "KEM ct %d + 98 + signature %d" % (ct, signature_size()),
                UI.ORANGE)])
     if size > room:
         st.error("Payload is %d B but only %d B fit with these settings." % (size, room))
@@ -127,20 +129,28 @@ def run_all(work, carrier, data, backend, level, mode, sign, ecc, ctf, passphras
     if mode == "hybrid-qkdsim":
         qkd = write_qkd_keyfile(d / "qkd_sim.key")
     r["qkd"] = qkd
-    kw = {}
-    if sign:
-        info, r["times"]["sender keygen (ML-DSA)"] = timed(F2.sign_keygen_info, d, sign_pass, "sender")
-        store = d / "pins.json"
-        F2.pin_add(store, "alice", info["vk_path"], info["fingerprint"])
-        kw = {"sign_key": info["sk_path"], "sign_passphrase": sign_pass}
-        r.update(fingerprint=info["fingerprint"], store=store, vk=Path(info["vk_path"]), sk=Path(info["sk_path"]))
+    info, r["times"]["sender keygen (ML-DSA)"] = timed(F2.sign_keygen_info, d, sign_pass, "sender")
+    store = d / "pins.json"
+    F2.pin_add(store, "alice", info["vk_path"], info["fingerprint"])
+    r.update(fingerprint=info["fingerprint"], store=store, vk=Path(info["vk_path"]), sk=Path(info["sk_path"]))
+    # receiver identity: sign the public key, sender pins it (demo: both sides on one computer)
+    bob = F2.sign_keygen_info(d, passphrase, "receiver-id")
+    F2.sign_ek(ek, bob["sk_path"], passphrase)
+    rpins = d / "receiver_pins.json"
+    F2.pin_add(rpins, "bob", bob["vk_path"], bob["fingerprint"])
+    write_stego_key(d / "pair.key")
+    r["skey"] = F2.load_stego_key(d / "pair.key")
+    r["seen_db"] = d / "seen.db"
+    kw = {"sign_key": info["sk_path"], "sign_passphrase": sign_pass, "receiver_pins": rpins,
+          "receiver": "bob", "stego_key": r["skey"]}
     r["ct_path"] = d / "ciphertext.ct" if ctf else None
     h, r["times"]["hide"] = timed(F2.hide, carrier, payload, ek, level, mode, qkd_key_file=qkd, out=d / "stego.wav",
-                                  ct_file=r["ct_path"], ecc=ecc, backend=backend, **kw)
+                                  ct_file=r["ct_path"], backend=backend, **kw)
     r["stego"] = Path(h.stego)
-    vk = dict(verify=True, pin_store=r["store"], sender="alice") if sign else {}
     e, r["times"]["extract"] = timed(F2.extract, r["stego"], dk, passphrase, qkd_key_file=qkd, out=d / "recovered.bin",
-                                     ct_file=r["ct_path"], ek=ek, ecc=ecc, backend=backend, **vk)
+                                     ct_file=r["ct_path"], ek=ek, backend=backend,
+                                     verify=True, pin_store=r["store"], sender="alice", stego_key=r["skey"],
+                                     replay_store=r["seen_db"])
     r["recovered"], r["signature"] = Path(e.out), e.signature if hasattr(e, "signature") else str(e[1])
     r["same"] = r["recovered"].read_bytes() == data
     r["carrier"], r["payload_len"] = Path(carrier), len(data)
@@ -148,9 +158,9 @@ def run_all(work, carrier, data, backend, level, mode, sign, ecc, ctf, passphras
 
 
 def extract_kw(r, **over):
-    base = dict(backend=r["backend"], qkd_key_file=r["qkd"], out=r["dir"] / "attack_out.bin", ct_file=r["ct_path"], ek=r["ek"], ecc=r["ecc"])
-    if r["sign"]:
-        base.update(verify=True, pin_store=r["store"], sender="alice")
+    base = dict(backend=r["backend"], qkd_key_file=r["qkd"], out=r["dir"] / "attack_out.bin", ct_file=r["ct_path"], ek=r["ek"],
+                verify=True, pin_store=r["store"], sender="alice", stego_key=r["skey"],
+                replay_store=r["dir"] / ("attack_%d.db" % time.time_ns()))
     base.update(over)
     return base
 
@@ -195,8 +205,10 @@ def attacks(r):
                                                                            **extract_kw(r, ct_file=d / "nope.ct"))))
         rows.append(attack("No ciphertext file given", "refused (exit 4)",
                            lambda: ex(r["stego"], r["dk"], r["passphrase"], **extract_kw(r, ct_file=None))))
-    rows.append(attack("ECC flag differs from hide", "refused", lambda: ex(r["stego"], r["dk"], r["passphrase"],
-                                                                         **extract_kw(r, ecc=not r["ecc"]))))
+    rows.append(attack("Same file a second time (replay)", "refused (exit 3)",
+                       lambda: ex(r["stego"], r["dk"], r["passphrase"], **extract_kw(r, replay_store=r["seen_db"]))))
+    rows.append(attack("Wrong stego key", "refused",
+                       lambda: ex(r["stego"], r["dk"], r["passphrase"], **extract_kw(r, stego_key=bytes(32)))))
     if r["sign"]:
         sdir = d / "other"
         sdir.mkdir(exist_ok=True)
@@ -261,19 +273,19 @@ def show(r):
 
 def page():
     st.markdown("### Hide and extract (the shipped tool)")
-    st.caption("Same code as the command-line tool: no magic bytes, AES-256-GCM, optional ML-DSA-65 "
-               "signature, optional ECC and separate ciphertext file.")
+    st.caption("Same code as the command-line tool: no magic bytes, AES-256-GCM, ML-DSA-65 "
+               "signature, secret stego key, replay protection, built-in ECC.")
     work = Path(st.session_state.work)
     backend, level, mode, sign, ecc, ctf = settings()
     carrier, data, name = inputs(work)
     c = st.columns(2)
-    passphrase = c[0].text_input("Passphrase for the receiver's secret key (8+ characters)", type="password", key="v2_pass")
-    sign_pass = c[1].text_input("Passphrase for the sender's signing key (8+ characters)", type="password", key="v2_spass",
+    passphrase = c[0].text_input("Passphrase for the receiver's secret key (12+ characters)", type="password", key="v2_pass")
+    sign_pass = c[1].text_input("Passphrase for the sender's signing key (12+ characters)", type="password", key="v2_spass",
                                 disabled=not sign)
     fits = bool(carrier) and capacity_panel(carrier, level, mode, sign, ecc, len(data)) if carrier else False
-    ready = fits and data and len(passphrase) >= 8 and (not sign or len(sign_pass) >= 8)
+    ready = fits and data and len(passphrase) >= 12 and (not sign or len(sign_pass) >= 12)
     if not ready and data:
-        st.caption("Needs: a clip, a message that fits, passphrases of 8+ characters.")
+        st.caption("Needs: a clip, a message that fits, passphrases of 12+ characters.")
     if st.button("Hide, extract and check", type="primary", disabled=not ready, key="v2_go"):
         st.session_state.pop("v2_run", None)
         try:

@@ -30,7 +30,7 @@ import facade_real as F  # noqa: E402
 import facade_v2 as R  # noqa: E402
 
 from audio_layer import audio_v3 as V3
-from key_layer.stego_key import read_stego_key
+from key_layer.stego_key import position_seed, read_stego_key
 from audio_layer import audio_core as A  # noqa: E402
 from audio_layer import audio_v2 as V2  # noqa: E402
 from audio_layer import ecc_rs as RS  # noqa: E402
@@ -68,7 +68,7 @@ class AudioAdapter:
     @staticmethod
     def embed(clip, blob_wire, sealed, k_perm, ek, ecc=False, stego_key=None):
         if stego_key is not None:                    # v3 adds its own Reed-Solomon
-            return V3.embed_all_v3(clip, blob_wire, sealed, k_perm, stego_key)
+            return V3.embed_all_v3(clip, blob_wire, sealed, k_perm, position_seed(stego_key, ek))
         if ecc:
             blob_wire, sealed = RS.encode(blob_wire), RS.encode(sealed)
         return V2.embed_all_v2(clip, blob_wire, sealed, k_perm, V2.header_seed(ek))
@@ -87,7 +87,7 @@ class AudioAdapter:
     @staticmethod
     def read_blob(clip, n, ek, ecc=False, stego_key=None):
         if stego_key is not None:
-            return V3.extract_header_v3(clip, stego_key, n)
+            return V3.extract_header_v3(clip, position_seed(stego_key, ek), n)
         raw = V2.extract_header_v2(clip, AudioAdapter.stored(n, ecc), V2.header_seed(ek))
         if not ecc:
             return raw
@@ -101,7 +101,7 @@ class AudioAdapter:
         if stego_key is not None:
             def read_v3(k_perm, n):
                 try:
-                    return V3.extract_body_v3(clip, k_perm, stego_key, blob_len, n)
+                    return V3.extract_body_v3(clip, k_perm, position_seed(stego_key, ek), blob_len, n)
                 except V3.EccError:                    # wrong key candidate or too much damage: authentication fails
                     return bytes(n)
             return read_v3

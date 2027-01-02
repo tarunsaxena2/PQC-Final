@@ -13,7 +13,7 @@ from audio_layer import audio_v3 as V3  # noqa: E402
 from audio_layer.audio_io import load_wav  # noqa: E402
 
 CLIPS = sorted((ROOT / "audio" / "carriers").glob("*.wav"))
-KEY, K_PERM = bytes(range(32)), bytes(16)
+KEY, K_PERM = bytes(range(16)), bytes(16)
 
 
 @pytest.mark.parametrize("path", CLIPS, ids=lambda p: p.stem)

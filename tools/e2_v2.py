@@ -15,6 +15,7 @@ import statistics
 import sys
 import tempfile
 import time
+import tracemalloc
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +41,7 @@ def timed(fn, *a, **k):
     return r, (time.perf_counter() - t) * 1000.0
 
 
-def one_trial(clip, payload, level, mode, ek, dk, qkd, signer, verifier, backend):
+def one_trial(clip, payload, level, mode, ek, dk, qkd, signer, verifier, backend, measure_psnr=True):
     skey = bytes(range(32))                              # fixed benchmark stego key (audio layer v3)
     _, ek_bytes = read_ek(ek)
     clevel = F.LEVEL_OF[level]
@@ -76,11 +77,25 @@ def one_trial(clip, payload, level, mode, ek, dk, qkd, signer, verifier, backend
     t["total_ms"] = sum(t[s] for s in STAGES)
     stored = len(wire) + len(sealed)
     return dict(t, ok=result.verified and result.payload == payload, stored_bytes=stored,
-                overhead_bytes=stored - len(payload), psnr_db=psnr_db(clip, stego))
+                overhead_bytes=stored - len(payload), psnr_db=psnr_db(clip, stego) if measure_psnr else None)
+
+
+def traced_peak_mib(args):
+    """Peak memory traced by Python (incl. NumPy arrays) during one signed hide + verified extract.
+
+    A separate, untimed trial: tracing slows the code. Memory that liboqs allocates in C is not counted, and the
+    carrier, already loaded before tracing starts, is not included. Not a process (RSS) figure.
+    """
+    tracemalloc.start()
+    try:
+        one_trial(*args, measure_psnr=False)
+        return tracemalloc.get_traced_memory()[1] / 2 ** 20
+    finally:
+        tracemalloc.stop()
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="E2 on container v2")
+    ap = argparse.ArgumentParser(description="E2 on container v3")
     ap.add_argument("--trials", type=int, default=30)
     ap.add_argument("--seconds", type=int, default=60, help="length of the synthetic carrier")
     ap.add_argument("--payload-kb", default="1,2,4,8")
@@ -118,12 +133,13 @@ def main(argv=None):
                     rows = [one_trial(*args) for _ in range(a.trials)]
                     for i, r in enumerate(rows, 1):
                         raw_rows.append(dict(scheme=name, payload_bytes=len(payload), trial=i, **r))
+                    peak = round(traced_peak_mib(args), 2)
                     med = {k: round(statistics.median(r[k] for r in rows), 3)
                            for k in STAGES + ("total_ms", "psnr_db")}
                     summary.append(dict(scheme=name, payload_bytes=len(payload), trials=a.trials,
-                                        overhead_bytes=rows[0]["overhead_bytes"], ok=all(r["ok"] for r in rows), **med))
-                    print("%-14s %2d KB  total %8.1f ms  PSNR %.1f dB  ok=%s"
-                          % (name, kb, med["total_ms"], med["psnr_db"], summary[-1]["ok"]))
+                                        overhead_bytes=rows[0]["overhead_bytes"], ok=all(r["ok"] for r in rows), **med, traced_peak_mib=peak))
+                    print("%-14s %2d KB  total %8.1f ms  PSNR %.1f dB  mem %6.1f MiB  ok=%s"
+                          % (name, kb, med["total_ms"], med["psnr_db"], peak, summary[-1]["ok"]))
         finally:
             signer.zeroise()
 
